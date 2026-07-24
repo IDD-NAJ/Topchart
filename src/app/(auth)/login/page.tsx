@@ -17,8 +17,6 @@ import {
   Eye,
   EyeOff,
   Loader2,
-  ShieldCheck,
-  Lock,
   ArrowRight,
   ShoppingBag,
 } from "lucide-react"
@@ -189,12 +187,7 @@ function LoginPageContent() {
             </p>
           </div>
 
-          {/* Trust badges */}
-          <div className="flex items-center justify-center gap-5 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-            <span className="flex items-center gap-1"><ShieldCheck className="h-3.5 w-3.5 text-green-500" />SSL</span>
-            <span className="flex items-center gap-1"><Lock className="h-3.5 w-3.5 text-green-500" />256-bit</span>
-            <span className="flex items-center gap-1"><ShieldCheck className="h-3.5 w-3.5 text-green-500" />PCI</span>
-          </div>
+
         </div>
       </main>
 
