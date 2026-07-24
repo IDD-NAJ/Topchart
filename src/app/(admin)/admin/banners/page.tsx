@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import useSWR from 'swr'
 import { toast } from 'sonner'
 import { adminFetcher, adminMutate, formatDateTime } from '@/lib/admin-fetcher'
@@ -42,7 +42,143 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog'
-import { Image, RefreshCw, Plus, Pencil, Eye, Trash2 } from 'lucide-react'
+import { Image, RefreshCw, Plus, Pencil, Eye, Trash2, Search, X, UserPlus } from 'lucide-react'
+
+interface UserSearchResult {
+  id: string
+  first_name: string | null
+  last_name: string | null
+  email: string
+}
+
+function UserTargetPicker({
+  value,
+  onChange,
+}: {
+  value: string // comma-separated UUIDs
+  onChange: (v: string) => void
+}) {
+  const [query, setQuery] = useState('')
+  const [results, setResults] = useState<UserSearchResult[]>([])
+  const [searching, setSearching] = useState(false)
+  const [showDropdown, setShowDropdown] = useState(false)
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const selectedIds = value
+    ? value.split(',').map((s) => s.trim()).filter(Boolean)
+    : []
+
+  const [resolvedUsers, setResolvedUsers] = useState<Map<string, string>>(new Map())
+
+  useEffect(() => {
+    if (debounceRef.current) clearTimeout(debounceRef.current)
+    if (query.length < 2) { setResults([]); setShowDropdown(false); return }
+    debounceRef.current = setTimeout(async () => {
+      setSearching(true)
+      try {
+        const res = await fetch(`/api/admin/users?q=${encodeURIComponent(query)}&limit=10`, { credentials: 'include' })
+        const data = await res.json()
+        const users: UserSearchResult[] = Array.isArray(data.users) ? data.users : []
+        setResults(users)
+        setShowDropdown(users.length > 0)
+        // Cache display names
+        setResolvedUsers((prev) => {
+          const next = new Map(prev)
+          users.forEach((u) => {
+            const name = [u.first_name, u.last_name].filter(Boolean).join(' ') || u.email
+            next.set(u.id, name)
+          })
+          return next
+        })
+      } catch {
+        setResults([])
+      } finally {
+        setSearching(false)
+      }
+    }, 300)
+  }, [query])
+
+  const addUser = (user: UserSearchResult) => {
+    if (selectedIds.includes(user.id)) return
+    const name = [user.first_name, user.last_name].filter(Boolean).join(' ') || user.email
+    setResolvedUsers((prev) => new Map(prev).set(user.id, name))
+    onChange([...selectedIds, user.id].join(', '))
+    setQuery('')
+    setResults([])
+    setShowDropdown(false)
+  }
+
+  const removeUser = (id: string) => {
+    onChange(selectedIds.filter((s) => s !== id).join(', '))
+  }
+
+  return (
+    <div className="space-y-2">
+      {/* Selected users */}
+      {selectedIds.length > 0 && (
+        <div className="flex flex-wrap gap-1.5 p-2 rounded-lg border bg-muted/20 min-h-[40px]">
+          {selectedIds.map((id) => (
+            <span
+              key={id}
+              className="inline-flex items-center gap-1 rounded-full bg-primary/10 text-primary text-xs px-2 py-0.5 font-medium"
+            >
+              {resolvedUsers.get(id) ?? id.slice(0, 8) + '…'}
+              <button type="button" onClick={() => removeUser(id)} className="hover:text-destructive transition-colors">
+                <X className="h-2.5 w-2.5" />
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
+
+      {/* Search input */}
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+        <Input
+          className="pl-9 h-9 text-sm"
+          placeholder="Search users by name or email…"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onFocus={() => results.length > 0 && setShowDropdown(true)}
+          onBlur={() => setTimeout(() => setShowDropdown(false), 150)}
+        />
+        {searching && (
+          <RefreshCw className="absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground animate-spin" />
+        )}
+        {showDropdown && (
+          <div className="absolute z-50 top-full mt-1 left-0 right-0 bg-card border border-border rounded-lg shadow-lg overflow-hidden max-h-48 overflow-y-auto">
+            {results.map((user) => {
+              const name = [user.first_name, user.last_name].filter(Boolean).join(' ')
+              const alreadySelected = selectedIds.includes(user.id)
+              return (
+                <button
+                  key={user.id}
+                  type="button"
+                  onMouseDown={() => addUser(user)}
+                  disabled={alreadySelected}
+                  className="w-full text-left px-3 py-2 hover:bg-muted/50 transition-colors flex items-center justify-between gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <div>
+                    <p className="text-sm font-medium">{name || user.email}</p>
+                    <p className="text-xs text-muted-foreground truncate">{user.email}</p>
+                  </div>
+                  {alreadySelected ? (
+                    <Badge variant="secondary" className="text-xs shrink-0">Added</Badge>
+                  ) : (
+                    <UserPlus className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                  )}
+                </button>
+              )
+            })}
+          </div>
+        )}
+      </div>
+      <p className="text-xs text-muted-foreground">
+        {selectedIds.length} user{selectedIds.length !== 1 ? 's' : ''} selected
+      </p>
+    </div>
+  )
+}
 
 interface PopupBanner {
   id: string
@@ -468,14 +604,10 @@ export default function AdminBannersPage() {
 
               {form.target_type === 'specific' && (
                 <div className="space-y-1.5">
-                  <Label>User IDs (comma-separated)</Label>
-                  <Textarea
+                  <Label>Target Users</Label>
+                  <UserTargetPicker
                     value={form.target_user_ids}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, target_user_ids: e.target.value }))
-                    }
-                    placeholder="uuid1, uuid2, uuid3"
-                    rows={2}
+                    onChange={(v) => setForm((f) => ({ ...f, target_user_ids: v }))}
                   />
                 </div>
               )}

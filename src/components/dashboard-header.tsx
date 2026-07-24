@@ -26,6 +26,7 @@ import {
   ShieldAlert,
   GraduationCap,
   Receipt,
+  ChevronRight,
 } from "lucide-react"
 
 import { useAuth } from "@/lib/auth-context"
@@ -127,74 +128,101 @@ export function DashboardHeader({ sidebarCollapsed = false }: DashboardHeaderPro
     }
   }
 
+  const initials = [user?.firstName?.[0], user?.lastName?.[0]].filter(Boolean).join("") || "?"
+
   return (
     <header
       className={cn(
-        "fixed right-0 top-0 z-40 border-b border-border bg-background/95 backdrop-blur-xl transition-all duration-300 ease-out",
+        "fixed right-0 top-0 z-40 transition-all duration-300 ease-out",
         "left-0 lg:left-64",
         sidebarCollapsed && "lg:left-[4.5rem]"
       )}
     >
-      <div className="flex h-16 min-w-0 items-center justify-between gap-4 px-4 md:px-6">
-        {/* Left: logo (mobile) + page title */}
-        <div className="flex min-w-0 flex-1 items-center gap-4">
-          <div className="flex min-w-0 items-center gap-3 lg:hidden">
+      {/* Main header bar */}
+      <div className="flex h-[60px] items-center justify-between gap-3 border-b border-border/60 bg-background/90 backdrop-blur-xl px-4 md:px-6">
+
+        {/* Left: logo (mobile only) + breadcrumb */}
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          {/* Mobile logo */}
+          <div className="flex items-center gap-2.5 lg:hidden min-w-0">
             <Link href="/" className="flex shrink-0 items-center">
-              <LogoVideo width={90} height={26} className="h-7 w-auto" />
+              <LogoVideo width={88} height={26} className="h-6 w-auto" />
             </Link>
-            <div className="h-5 w-px bg-border shrink-0" />
+            <span className="text-border/60 shrink-0">/</span>
             <h1 className="truncate text-sm font-semibold text-foreground">{pageTitle}</h1>
           </div>
 
-          <div className="hidden min-w-0 flex-1 lg:flex lg:flex-col">
-            <h1 className="text-base font-semibold tracking-tight text-foreground truncate">{pageTitle}</h1>
+          {/* Desktop breadcrumb */}
+          <div className="hidden lg:flex items-center gap-1.5 min-w-0">
+            <span className="text-xs text-muted-foreground font-medium shrink-0">Dashboard</span>
+            {pathname !== "/dashboard" && (
+              <>
+                <ChevronRight className="h-3 w-3 text-muted-foreground/50 shrink-0" />
+                <h1 className="text-sm font-semibold text-foreground truncate">{pageTitle}</h1>
+              </>
+            )}
           </div>
         </div>
 
-          {/* Right: live balance + notifications + user + mobile menu */}
-          <div className="flex shrink-0 items-center gap-2">
-            {/* Live wallet balance chip */}
-            {balance !== null && (
-              <Link
-                href="/dashboard/wallet"
-                className={cn(
-                  "hidden md:flex items-center gap-1.5 rounded-lg border border-border bg-muted/50 px-3 py-1.5 transition-colors hover:bg-muted",
-                  balanceRefreshing && "opacity-70"
-                )}
-              >
-                <span className="text-[10px] font-medium text-muted-foreground">Balance</span>
-                <span className="text-xs font-bold text-foreground">{formatCurrency(balance)}</span>
-                {balanceRefreshing && (
-                  <span className="h-1.5 w-1.5 rounded-full bg-primary animate-live-ping shrink-0" />
-                )}
-              </Link>
-            )}
-            <NotificationsPanel />
+        {/* Right: balance + notifications + user avatar + mobile menu */}
+        <div className="flex shrink-0 items-center gap-1.5 md:gap-2">
+          {/* Live wallet balance chip */}
+          {balance !== null && (
+            <Link
+              href="/dashboard/wallet"
+              className={cn(
+                "hidden sm:flex items-center gap-2 rounded-full border border-border bg-muted/40 px-3 py-1.5 transition-all hover:bg-muted hover:border-border/80 group",
+                balanceRefreshing && "opacity-70"
+              )}
+            >
+              <div className="flex flex-col items-end">
+                <span className="text-[10px] leading-none font-medium text-muted-foreground group-hover:text-foreground transition-colors">Wallet</span>
+                <span className="text-xs font-bold text-foreground leading-snug">{formatCurrency(balance)}</span>
+              </div>
+              {balanceRefreshing && (
+                <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse shrink-0" />
+              )}
+            </Link>
+          )}
 
-          {/* User info (desktop) */}
-          <div className="hidden md:flex items-center gap-2.5">
-            <div className="text-right">
-              <p className="text-sm font-semibold text-foreground leading-tight truncate max-w-[160px]">
+          <NotificationsPanel />
+
+          {/* User avatar + name (desktop) */}
+          <div className="hidden md:flex items-center gap-2.5 pl-1">
+            <div className="text-right min-w-0">
+              <p className="text-sm font-semibold text-foreground leading-tight truncate max-w-[140px]">
                 {user?.firstName} {user?.lastName}
               </p>
-              <p className="text-[10px] text-muted-foreground truncate max-w-[160px]">{user?.email}</p>
+              <p className="text-[10px] text-muted-foreground truncate max-w-[140px] leading-tight">{user?.email}</p>
             </div>
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 border border-primary/20 text-sm font-bold text-primary">
-              {user?.firstName?.[0]}{user?.lastName?.[0]}
-            </div>
+            <button
+              onClick={handleLogout}
+              disabled={isLoggingOut}
+              title="Sign out"
+              className={cn(
+                "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-primary/20 bg-primary/10 text-sm font-bold text-primary transition-all hover:border-primary/40 hover:bg-primary/20",
+                isLoggingOut && "opacity-60 cursor-not-allowed"
+              )}
+            >
+              {isLoggingOut
+                ? <div className="h-3.5 w-3.5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+                : initials}
+            </button>
           </div>
 
           {/* Mobile hamburger */}
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild className="lg:hidden">
-              <Button variant="ghost" size="icon" className="h-9 w-9 rounded-lg">
+              <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full hover:bg-muted">
                 <Menu className="h-5 w-5" />
                 <span className="sr-only">Open menu</span>
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="flex w-[280px] flex-col p-0 bg-card border-border">
+            <SheetContent side="left" className="flex w-[280px] flex-col p-0 bg-card border-r border-border">
               <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
-              <div className="flex items-center gap-3 border-b border-border px-5 h-16">
+
+              {/* Mobile sheet header */}
+              <div className="flex items-center gap-3 border-b border-border px-5 h-[60px]">
                 <Link href="/" onClick={() => setOpen(false)} className="flex shrink-0 items-center">
                   <LogoVideo width={110} height={32} className="h-8 w-auto" />
                 </Link>
@@ -204,7 +232,7 @@ export function DashboardHeader({ sidebarCollapsed = false }: DashboardHeaderPro
                 <nav className="space-y-0.5">
                   <p className="px-3 mb-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50">Main</p>
                   {mainNavItems.map((item) => {
-                    const active = pathname === item.href
+                    const active = pathname === item.href || (item.href !== "/dashboard" && pathname?.startsWith(item.href + "/"))
                     const Icon = item.icon
                     return (
                       <Link
@@ -275,10 +303,11 @@ export function DashboardHeader({ sidebarCollapsed = false }: DashboardHeaderPro
                 </nav>
               </div>
 
+              {/* Mobile sheet footer */}
               <div className="border-t border-border p-4">
-                <div className="flex items-center gap-3 mb-4 px-1">
+                <div className="flex items-center gap-3 mb-3 px-1">
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary text-sm font-bold border border-primary/20">
-                    {user?.firstName?.[0]}{user?.lastName?.[0]}
+                    {initials}
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-foreground truncate">{user?.firstName} {user?.lastName}</p>

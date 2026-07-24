@@ -1,77 +1,112 @@
 export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
+import { getDataPackages, resolveNetworkCode, getNetworkDisplayName } from "@/lib/datamart";
 
 export const runtime = "nodejs";
+
+// Fallback plans shown only when DataMart is unreachable
+const FALLBACK_PLANS: Record<string, { id: string; capacity: string; price: number; }[]> = {
+  YELLO: [
+    { id: "mtn-1gb", capacity: "1", price: 5.00 },
+    { id: "mtn-2gb", capacity: "2", price: 10.00 },
+    { id: "mtn-5gb", capacity: "5", price: 23.00 },
+    { id: "mtn-10gb", capacity: "10", price: 44.00 },
+  ],
+  TELECEL: [
+    { id: "tc-1gb", capacity: "1", price: 5.00 },
+    { id: "tc-2gb", capacity: "2", price: 10.00 },
+    { id: "tc-5gb", capacity: "5", price: 23.00 },
+  ],
+  AT_PREMIUM: [
+    { id: "at-1gb", capacity: "1", price: 5.00 },
+    { id: "at-2gb", capacity: "2", price: 10.00 },
+    { id: "at-5gb", capacity: "5", price: 23.00 },
+  ],
+};
+
+function capacityToMb(capacity: string): number {
+  const n = parseFloat(capacity);
+  if (isNaN(n)) return 0;
+  // DataMart capacity is in GB when >= 1, MB otherwise
+  return n >= 1 ? n * 1024 : n * 1024;
+}
+
+function formatSizeLabel(capacity: string): string {
+  const n = parseFloat(capacity);
+  if (isNaN(n)) return capacity;
+  if (n >= 1) return `${n} GB`;
+  return `${Math.round(n * 1024)} MB`;
+}
 
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const network = searchParams.get("network");
+    const networkParam = searchParams.get("network");
 
-    if (!network) {
+    if (!networkParam) {
       return NextResponse.json(
         { success: false, error: "Network parameter required" },
         { status: 400 }
       );
     }
 
-    // Demo/sample plans (DataMart API may be unreachable in test env)
-    const samplePlans: Record<string, any[]> = {
-      MTN: [
-        { id: "mtn-1gb", datamartPlanId: "1", name: "1 GB", price: 2.99, validityDays: 30, isFeatured: true },
-        { id: "mtn-2gb", datamartPlanId: "2", name: "2 GB", price: 5.49, validityDays: 30, isFeatured: true },
-        { id: "mtn-5gb", datamartPlanId: "5", name: "5 GB", price: 12.99, validityDays: 30, isFeatured: false },
-        { id: "mtn-10gb", datamartPlanId: "10", name: "10 GB", price: 24.99, validityDays: 30, isFeatured: false },
-      ],
-      Telecel: [
-        { id: "tc-500mb", datamartPlanId: "500m", name: "500 MB", price: 1.99, validityDays: 7, isFeatured: true },
-        { id: "tc-1gb", datamartPlanId: "1gb", name: "1 GB", price: 3.99, validityDays: 30, isFeatured: true },
-        { id: "tc-5gb", datamartPlanId: "5gb", name: "5 GB", price: 14.99, validityDays: 30, isFeatured: false },
-      ],
-      AirtelTigo: [
-        { id: "at-1gb", datamartPlanId: "1gb", name: "1 GB", price: 2.49, validityDays: 30, isFeatured: true },
-        { id: "at-3gb", datamartPlanId: "3gb", name: "3 GB", price: 6.99, validityDays: 30, isFeatured: true },
-        { id: "at-10gb", datamartPlanId: "10gb", name: "10 GB", price: 22.99, validityDays: 30, isFeatured: false },
-      ],
-    };
+    // Resolve to DataMart network code
+    const networkCode = resolveNetworkCode(networkParam);
+    const networkDisplayName = getNetworkDisplayName(networkCode) || networkParam;
 
-    const networkKey = network.toUpperCase();
-    const rawPlans = samplePlans[networkKey] || samplePlans["MTN"] || [];
+    // Fetch live plans from DataMart
+    const result = await getDataPackages(networkCode);
 
-    // Transform to match checkout page's Bundle interface
-    const bundles = rawPlans.map((plan: any) => {
-      const sizeLabel = plan.name; // e.g. "1 GB"
-      const validityLabel = plan.validityDays
-        ? `${plan.validityDays} Day${plan.validityDays !== 1 ? 's' : ''}`
-        : "30 Days";
+    if (result.success && result.data && result.data.length > 0) {
+      const bundles = result.data
+        .filter((pkg) => pkg.inStock)
+        .map((pkg) => ({
+          id: `${networkCode}-${pkg.capacity}`,
+          capacity: pkg.capacity,
+          network_name: networkDisplayName,
+          network_code: networkCode,
+          size_label: formatSizeLabel(pkg.capacity),
+          size_mb: capacityToMb(pkg.capacity),
+          validity_label: "30 Days",
+          validity_hours: 720,
+          price: parseFloat(pkg.price),
+          is_popular: false,
+        }))
+        .sort((a, b) => a.price - b.price);
 
-      const networkCodes: Record<string, string> = {
-        MTN: "MTN",
-        TELECEL: "TELECEL",
-        AIRTELTIGO: "AIRTELTIGO",
-      };
+      return NextResponse.json({
+        success: true,
+        bundles,
+        network: networkDisplayName,
+        fetchedAt: new Date().toISOString(),
+      });
+    }
 
-      return {
-        id: plan.id,
-        capacity: plan.datamartPlanId, // Used for purchase API
-        network_name: networkKey,
-        network_code: networkCodes[networkKey] || networkKey,
-        size_label: sizeLabel,
-        size_mb: 1024, // Placeholder, would come from real API
-        validity_label: validityLabel,
-        validity_hours: (plan.validityDays || 30) * 24,
-        price: plan.price,
-        is_popular: plan.isFeatured || false,
-      };
-    });
+    // DataMart unavailable — use fallback plans
+    const fallbackKey = (["YELLO", "TELECEL", "AT_PREMIUM"].includes(networkCode)
+      ? networkCode
+      : "YELLO") as keyof typeof FALLBACK_PLANS;
+
+    const fallbackBundles = FALLBACK_PLANS[fallbackKey].map((plan) => ({
+      id: plan.id,
+      capacity: plan.capacity,
+      network_name: networkDisplayName,
+      network_code: networkCode,
+      size_label: formatSizeLabel(plan.capacity),
+      size_mb: capacityToMb(plan.capacity),
+      validity_label: "30 Days",
+      validity_hours: 720,
+      price: plan.price,
+      is_popular: false,
+    }));
 
     return NextResponse.json({
       success: true,
-      bundles,
-      network,
+      bundles: fallbackBundles,
+      network: networkDisplayName,
       fetchedAt: new Date().toISOString(),
-      note: "Sample data (live pricing temporarily unavailable)",
+      note: "Prices are indicative. Live pricing temporarily unavailable.",
     });
   } catch (error) {
     console.error("[guest/bundles] Error:", error);
