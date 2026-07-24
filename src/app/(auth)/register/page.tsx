@@ -18,7 +18,6 @@ import {
   EyeOff,
   Loader2,
   Check,
-  ShieldCheck,
   ArrowRight,
   ShoppingBag,
 } from "lucide-react"
@@ -321,11 +320,7 @@ export default function RegisterPage() {
             </p>
           </div>
 
-          {/* Trust badge */}
-          <p className="flex items-center justify-center gap-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-            <ShieldCheck className="h-3.5 w-3.5 text-green-500" />
-            SSL secured · PCI DSS · 256-bit encrypted
-          </p>
+
         </div>
       </main>
 

@@ -489,10 +489,6 @@ function CheckoutContent() {
             <div className="flex items-center justify-center gap-4 pt-4 border-t border-border text-xs text-muted-foreground flex-wrap">
               <div className="flex items-center gap-1">
                 <CheckCircle2 className="h-4 w-4 text-success" />
-                <span>Secure SSL</span>
-              </div>
-              <div className="flex items-center gap-1">
-                <CheckCircle2 className="h-4 w-4 text-success" />
                 <span>Paystack Verified</span>
               </div>
               <div className="flex items-center gap-1">
