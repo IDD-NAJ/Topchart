@@ -6,14 +6,14 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-export async function POST(request: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const admin = await requireAdmin();
     if (!admin.ok) {
       return NextResponse.json({ success: false, error: admin.error }, { status: admin.status });
     }
 
-    const { id } = params;
+    const { id } = await params;
     const { refundReason } = await request.json();
 
     // Fetch transaction
@@ -38,8 +38,8 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
     const timestamp = new Date().toISOString();
     const refundNotes = {
       refunded_at: timestamp,
-      refunded_by: admin.user?.id || "unknown",
-      refunded_by_email: admin.user?.email || "unknown",
+      refunded_by: admin.userId || "unknown",
+      refunded_by_email: admin.email || "unknown",
       reason: refundReason || "Admin refund",
     };
 

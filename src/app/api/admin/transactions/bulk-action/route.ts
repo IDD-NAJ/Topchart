@@ -30,8 +30,8 @@ export async function POST(request: NextRequest) {
 
       const adminNotes = {
         edited_at: timestamp,
-        edited_by: admin.user?.id || "unknown",
-        edited_by_email: admin.user?.email || "unknown",
+        edited_by: admin.userId || "unknown",
+        edited_by_email: admin.email || "unknown",
         bulk_action: "status-update",
         new_status: status,
       };
@@ -77,8 +77,8 @@ export async function POST(request: NextRequest) {
 
           const refundNotes = {
             refunded_at: timestamp,
-            refunded_by: admin.user?.id || "unknown",
-            refunded_by_email: admin.user?.email || "unknown",
+            refunded_by: admin.userId || "unknown",
+            refunded_by_email: admin.email || "unknown",
             bulk_refund: true,
             reason: reason || "Bulk admin refund",
           };
