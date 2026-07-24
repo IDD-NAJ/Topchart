@@ -95,7 +95,7 @@ export default function DashboardPage() {
 
   const quickActions = [
     { href: "/dashboard/data", label: "Buy Data", icon: Wifi, description: "MTN · Telecel · AT" },
-    { href: "/dashboard/buy-number", label: "Buy Number", icon: Phone, description: "Virtual numbers" },
+    { href: "/dashboard/verification", label: "Buy Number", icon: Phone, description: "Virtual numbers" },
     { href: "/dashboard/bills", label: "Pay Bills", icon: Receipt, description: "Electricity & more" },
     { href: "/dashboard/wallet", label: "My Wallet", icon: CreditCard, description: `GH₵ ${(data?.wallet?.balance ?? 0).toFixed(2)}` },
     { href: "/dashboard/history", label: "History", icon: History, description: "All transactions" },
