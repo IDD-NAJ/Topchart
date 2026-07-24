@@ -44,6 +44,13 @@ function CallbackContent() {
           })
           setState("success")
 
+          // Trigger auto-verify for all pending DataMart orders in the background
+          fetch("/api/datamart/verify-all", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ maxOrders: 100 }),
+          }).catch(err => console.error("Auto-verify failed:", err))
+
           // Auto-redirect to success page after 2.5s
           setTimeout(() => {
             router.replace(`/checkout/success?tracking=${data.tracking_number}`)
