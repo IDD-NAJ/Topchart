@@ -743,22 +743,41 @@ export async function refreshOrderStatus(orderReference: string): Promise<Datama
         balance_before = COALESCE(balance_before, ${data.balanceBefore}),
         balance_after = COALESCE(balance_after, ${data.balanceAfter}),
         processing_method = COALESCE(processing_method, ${data.processingMethod}),
-        delivery_estimated_at = COALESCE(delivery_estimated_at, ${data.expectedDelivery ? new Date(data.expectedDelivery).toISOString() : null}),
         updated_at = NOW(),
         metadata = metadata || '{}'::jsonb || ${JSON.stringify({ lastStatus: data })}::jsonb
     WHERE order_reference = ${orderReference}
   `;
 
-  await sql`
-    UPDATE transactions
-    SET metadata = COALESCE(metadata, '{}'::jsonb) || ${JSON.stringify({
-      order_status: data.orderStatus,
-      order_reference: data.orderReference,
-      provider_updated_at: data.updatedAt,
-    })}::jsonb,
-        updated_at = NOW()
-    WHERE metadata->>'order_reference' = ${orderReference}
-  `;
+  // Update transaction metadata and status if order is completed/delivered
+  const isCompleted = normalizedStatus === 'completed';
+  const deliveredMetadata = {
+    order_status: data.orderStatus,
+    order_reference: data.orderReference,
+    provider_updated_at: data.updatedAt,
+    delivered_at: new Date().toISOString(),
+  };
+  const standardMetadata = {
+    order_status: data.orderStatus,
+    order_reference: data.orderReference,
+    provider_updated_at: data.updatedAt,
+  };
+
+  if (isCompleted) {
+    await sql`
+      UPDATE transactions
+      SET metadata = COALESCE(metadata, '{}'::jsonb) || ${JSON.stringify(deliveredMetadata)}::jsonb,
+          status = 'completed',
+          updated_at = NOW()
+      WHERE metadata->>'order_reference' = ${orderReference}
+    `;
+  } else {
+    await sql`
+      UPDATE transactions
+      SET metadata = COALESCE(metadata, '{}'::jsonb) || ${JSON.stringify(standardMetadata)}::jsonb,
+          updated_at = NOW()
+      WHERE metadata->>'order_reference' = ${orderReference}
+    `;
+  }
 
   return data;
 }
