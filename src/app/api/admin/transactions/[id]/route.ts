@@ -6,14 +6,14 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const admin = await requireAdmin();
     if (!admin.ok) {
       return NextResponse.json({ success: false, error: admin.error }, { status: admin.status });
     }
 
-    const { id } = params;
+    const { id } = await params;
     const rows = await sql`
       SELECT
         t.id,
@@ -45,14 +45,14 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
   }
 }
 
-export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const admin = await requireAdmin();
     if (!admin.ok) {
       return NextResponse.json({ success: false, error: admin.error }, { status: admin.status });
     }
 
-    const { id } = params;
+    const { id } = await params;
     const body = await request.json();
     const { status, amount, currency, description } = body;
 
@@ -82,8 +82,8 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
     const timestamp = new Date().toISOString();
     const adminNotes = {
       edited_at: timestamp,
-      edited_by: admin.user?.id || "unknown",
-      edited_by_email: admin.user?.email || "unknown",
+      edited_by: admin.userId || "unknown",
+      edited_by_email: admin.email || "unknown",
       changes,
     };
 
@@ -110,14 +110,14 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
   }
 }
 
-export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const admin = await requireAdmin();
     if (!admin.ok) {
       return NextResponse.json({ success: false, error: admin.error }, { status: admin.status });
     }
 
-    const { id } = params;
+    const { id } = await params;
 
     const existing = await sql`SELECT id, reference, status FROM transactions WHERE id = ${id}`;
     if (!Array.isArray(existing) || existing.length === 0) {
@@ -127,7 +127,7 @@ export async function DELETE(request: NextRequest, { params }: { params: { id: s
     await sql`DELETE FROM transactions WHERE id = ${id}`;
 
     console.log(
-      `[Admin] Transaction ${id} (${existing[0].reference}) deleted by ${admin.user?.email || admin.user?.id || "unknown"}`
+      `[Admin] Transaction ${id} (${existing[0].reference}) deleted by ${admin.email || admin.userId || "unknown"}`
     );
 
     return NextResponse.json({ success: true, message: "Transaction deleted" }, { status: 200 });
