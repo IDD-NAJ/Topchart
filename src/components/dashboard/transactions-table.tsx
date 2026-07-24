@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { Transaction } from "@/lib/actions/dashboard";
+import { Copy, Check } from "lucide-react";
 
 interface TransactionsTableProps {
   transactions: Transaction[];
@@ -50,6 +52,8 @@ function StatusBadge({ status }: { status: string }) {
 }
 
 export function TransactionsTable({ transactions }: TransactionsTableProps) {
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
   const formatDate = (dateStr: string) => {
     const d = new Date(dateStr);
     return d.toLocaleDateString("en-GH", {
@@ -57,6 +61,12 @@ export function TransactionsTable({ transactions }: TransactionsTableProps) {
       day: "numeric",
       year: "numeric",
     });
+  };
+
+  const handleCopy = (id: string) => {
+    navigator.clipboard.writeText(id);
+    setCopiedId(id);
+    setTimeout(() => setCopiedId(null), 2000);
   };
 
   if (transactions.length === 0) {
@@ -102,7 +112,18 @@ export function TransactionsTable({ transactions }: TransactionsTableProps) {
                 transition={{ delay: i * 0.04 }}
                 className="hover:bg-muted/30 transition-colors"
               >
-                <td className="px-5 py-3.5 font-mono text-xs text-muted-foreground">{tx.orderId}</td>
+                <td className="px-5 py-3.5 flex items-center gap-2">
+                  <span className="font-mono text-xs text-muted-foreground">{tx.orderId}</span>
+                  <button
+                    onClick={() => handleCopy(tx.orderId)}
+                    title="Copy order ID"
+                    className="text-muted-foreground hover:text-foreground transition-colors p-0.5 shrink-0"
+                  >
+                    {copiedId === tx.orderId
+                      ? <Check className="w-3 h-3 text-success" />
+                      : <Copy className="w-3 h-3" />}
+                  </button>
+                </td>
                 <td className="px-5 py-3.5 font-medium text-foreground">{tx.package}</td>
                 <td className="px-5 py-3.5 hidden sm:table-cell">
                   <NetworkBadge network={tx.network} />
