@@ -18,7 +18,9 @@ import {
 import {
   Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog"
-import { Search, Download, RefreshCw, Eye, ArrowLeftRight, TrendingUp, CheckCircle2, Clock, XCircle } from "lucide-react"
+import { Search, Download, RefreshCw, Eye, ArrowLeftRight, TrendingUp, CheckCircle2, Clock, XCircle, Edit3, DollarSign, Trash2 } from "lucide-react"
+import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
 
 interface AdminTransaction {
   id: string
@@ -59,7 +61,13 @@ export default function AdminTransactionsPage() {
   const [type, setType]     = useState("all")
   const [page, setPage]     = useState(1)
   const [detail, setDetail] = useState<AdminTransaction | null>(null)
-  const [actionLoading, setActionLoading] = useState<null | "verify" | "cancel">(null)
+  const [actionLoading, setActionLoading] = useState<null | "verify" | "cancel" | "update" | "refund">(null)
+  const [editMode, setEditMode] = useState(false)
+  const [editData, setEditData] = useState({ status: "", amount: "", currency: "", description: "" })
+  const [refundReason, setRefundReason] = useState("")
+  const [selectedTxIds, setSelectedTxIds] = useState<Set<string>>(new Set())
+  const [bulkAction, setBulkAction] = useState("")
+  const [bulkReason, setBulkReason] = useState("")
 
   const params = new URLSearchParams()
   if (query)          params.set("q", query)
@@ -101,6 +109,96 @@ export default function AdminTransactionsPage() {
     }
   }
 
+  async function updateTransaction() {
+    if (!detail) return
+    setActionLoading("update")
+    try {
+      const res = await fetch(`/api/admin/transactions/${detail.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          status: editData.status || undefined,
+          amount: editData.amount ? Number(editData.amount) : undefined,
+          currency: editData.currency || undefined,
+          description: editData.description || undefined,
+        }),
+      })
+      const result = await res.json()
+      if (result.success) {
+        toast.success("Transaction updated")
+        setDetail(null)
+        setEditMode(false)
+        setEditData({ status: "", amount: "", currency: "", description: "" })
+        mutate()
+      } else {
+        toast.error(result.error || "Update failed")
+      }
+    } catch {
+      toast.error("Network error — please try again")
+    } finally {
+      setActionLoading(null)
+    }
+  }
+
+  async function refundTransaction() {
+    if (!detail) return
+    setActionLoading("refund")
+    try {
+      const res = await fetch(`/api/admin/transactions/${detail.id}/refund`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refundReason }),
+      })
+      const result = await res.json()
+      if (result.success) {
+        toast.success(`Refunded ${formatCurrency(result.amount)} to user wallet`)
+        setDetail(null)
+        setRefundReason("")
+        mutate()
+      } else {
+        toast.error(result.error || "Refund failed")
+      }
+    } catch {
+      toast.error("Network error — please try again")
+    } finally {
+      setActionLoading(null)
+    }
+  }
+
+  async function executeBulkAction() {
+    if (selectedTxIds.size === 0 || !bulkAction) return
+    const confirmed = confirm(`Confirm ${bulkAction} for ${selectedTxIds.size} transactions?`)
+    if (!confirmed) return
+    
+    setActionLoading("update")
+    try {
+      const res = await fetch(`/api/admin/transactions/bulk-action`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: bulkAction,
+          transactionIds: Array.from(selectedTxIds),
+          status: bulkAction === "update-status" ? "completed" : undefined,
+          reason: bulkReason,
+        }),
+      })
+      const result = await res.json()
+      if (result.success) {
+        toast.success(`Bulk action completed: ${result.processed}/${result.total} succeeded`)
+        setSelectedTxIds(new Set())
+        setBulkAction("")
+        setBulkReason("")
+        mutate()
+      } else {
+        toast.error(result.error || "Bulk action failed")
+      }
+    } catch {
+      toast.error("Network error — please try again")
+    } finally {
+      setActionLoading(null)
+    }
+  }
+
   const successCount = txns.filter((t) => t.status?.toUpperCase() === "SUCCESS" || t.status?.toUpperCase() === "COMPLETED").length
   const pendingCount = txns.filter((t) => t.status?.toUpperCase() === "PENDING").length
   const revenue      = txns
@@ -132,6 +230,25 @@ export default function AdminTransactionsPage() {
         </div>
       }
     >
+      {/* Bulk Action Toolbar */}
+      {selectedTxIds.size > 0 && (
+        <div className="bg-muted/50 border border-border rounded-lg p-4 flex items-center gap-4">
+          <p className="text-sm font-medium flex-1">{selectedTxIds.size} transaction(s) selected</p>
+          <Select value={bulkAction} onValueChange={setBulkAction}>
+            <SelectTrigger className="h-9 w-40"><SelectValue placeholder="Select action..." /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="update-status">Update Status</SelectItem>
+              <SelectItem value="refund">Refund All</SelectItem>
+            </SelectContent>
+          </Select>
+          <Button size="sm" variant="secondary" onClick={() => setSelectedTxIds(new Set())}>Clear</Button>
+          <Button size="sm" onClick={executeBulkAction} disabled={!bulkAction || actionLoading !== null}>
+            {actionLoading === "update" ? <RefreshCw className="h-4 w-4 animate-spin mr-1.5" /> : null}
+            Execute
+          </Button>
+        </div>
+      )}
+
       {/* Stats */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <StatCard label="Total"     value={isLoading ? <Skeleton className="h-8 w-16" /> : total.toLocaleString()}          icon={ArrowLeftRight} />
@@ -184,6 +301,12 @@ export default function AdminTransactionsPage() {
           <Table>
             <TableHeader>
               <TableRow>
+                <TableHead className="w-10">
+                  <input type="checkbox" className="h-4 w-4 rounded" checked={selectedTxIds.size === txns.length && txns.length > 0} onChange={(e) => {
+                    if (e.target.checked) setSelectedTxIds(new Set(txns.map(t => t.id)))
+                    else setSelectedTxIds(new Set())
+                  }} />
+                </TableHead>
                 <TableHead>Reference</TableHead>
                 <TableHead>User</TableHead>
                 <TableHead>Type</TableHead>
@@ -218,6 +341,14 @@ export default function AdminTransactionsPage() {
               ) : (
                 txns.map((t) => (
                   <TableRow key={t.id} className="group">
+                    <TableCell className="w-10">
+                      <input type="checkbox" className="h-4 w-4 rounded" checked={selectedTxIds.has(t.id)} onChange={(e) => {
+                        const newSet = new Set(selectedTxIds)
+                        if (e.target.checked) newSet.add(t.id)
+                        else newSet.delete(t.id)
+                        setSelectedTxIds(newSet)
+                      }} />
+                    </TableCell>
                     <TableCell className="font-mono text-xs max-w-[120px] truncate">{t.reference || "—"}</TableCell>
                     <TableCell className="text-sm">
                       {t.user_email ? (
@@ -267,75 +398,104 @@ export default function AdminTransactionsPage() {
       </AdminTableShell>
 
       {/* Detail Dialog */}
-      <Dialog open={!!detail} onOpenChange={() => setDetail(null)}>
-        <DialogContent className="max-w-lg">
+      <Dialog open={!!detail} onOpenChange={() => { setDetail(null); setEditMode(false); setEditData({ status: "", amount: "", currency: "", description: "" }); setRefundReason("") }}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Transaction Details</DialogTitle>
+            <DialogTitle>{editMode ? "Edit Transaction" : "Transaction Details"}</DialogTitle>
             <DialogDescription className="font-mono text-xs">{detail?.reference || detail?.id}</DialogDescription>
           </DialogHeader>
           {detail && (
-            <div className="space-y-3 text-sm">
-              <div className="grid grid-cols-2 gap-x-6 gap-y-3">
-                {[
-                  ["ID",          detail.id],
-                  ["Type",        detail.type],
-                  ["Amount",      formatCurrency(Number(detail.amount))],
-                  ["Status",      detail.status],
-                  ["Currency",    detail.currency ?? "GHS"],
-                  ["User",        detail.user_email ?? detail.user_id],
-                  ["Description", detail.description ?? "—"],
-                  ["Date",        formatDateTime(detail.created_at)],
-                ].map(([label, value]) => (
-                  <div key={label}>
-                    <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-0.5">{label}</p>
-                    <p className="font-medium break-all">{value}</p>
+            <div className="space-y-4 text-sm">
+              {editMode ? (
+                <div className="space-y-4 border-b border-border pb-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label>Status</Label>
+                      <Select value={editData.status} onValueChange={(v) => setEditData({ ...editData, status: v })}>
+                        <SelectTrigger className="mt-1.5"><SelectValue placeholder="No change" /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="">No change</SelectItem>
+                          <SelectItem value="pending">Pending</SelectItem>
+                          <SelectItem value="completed">Completed</SelectItem>
+                          <SelectItem value="failed">Failed</SelectItem>
+                          <SelectItem value="cancelled">Cancelled</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label>Amount</Label>
+                      <Input type="number" value={editData.amount} onChange={(e) => setEditData({ ...editData, amount: e.target.value })} placeholder="No change" className="mt-1.5" />
+                    </div>
+                    <div>
+                      <Label>Currency</Label>
+                      <Input value={editData.currency} onChange={(e) => setEditData({ ...editData, currency: e.target.value })} placeholder="No change" className="mt-1.5" />
+                    </div>
                   </div>
-                ))}
-              </div>
-              {detail.metadata && (
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-1">Metadata</p>
-                  <pre className="text-xs bg-muted rounded p-3 overflow-auto max-h-40">{JSON.stringify(detail.metadata, null, 2)}</pre>
+                  <div>
+                    <Label>Description</Label>
+                    <Textarea value={editData.description} onChange={(e) => setEditData({ ...editData, description: e.target.value })} placeholder="No change" className="mt-1.5" rows={3} />
+                  </div>
+                  <div className="flex gap-2">
+                    <Button size="sm" onClick={updateTransaction} disabled={actionLoading !== null}>
+                      {actionLoading === "update" ? <RefreshCw className="h-4 w-4 animate-spin mr-1.5" /> : <CheckCircle2 className="h-4 w-4 mr-1.5" />}
+                      Save Changes
+                    </Button>
+                    <Button size="sm" variant="outline" onClick={() => setEditMode(false)}>Cancel</Button>
+                  </div>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-x-6 gap-y-3">
+                  {[
+                    ["ID",          detail.id],
+                    ["Type",        detail.type],
+                    ["Amount",      formatCurrency(Number(detail.amount))],
+                    ["Status",      detail.status],
+                    ["Currency",    detail.currency ?? "GHS"],
+                    ["User",        detail.user_email ?? detail.user_id],
+                    ["Description", detail.description ?? "—"],
+                    ["Date",        formatDateTime(detail.created_at)],
+                  ].map(([label, value]) => (
+                    <div key={label}>
+                      <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-0.5">{label}</p>
+                      <p className="font-medium break-all">{value}</p>
+                    </div>
+                  ))}
                 </div>
               )}
 
-              {(() => {
-                const s = detail.status?.toUpperCase()
-                const isSettled = s === "SUCCESS" || s === "COMPLETED"
-                const canCancel = s === "PENDING" || s === "PROCESSING"
-                if (isSettled) return null
-                return (
-                  <div className="flex flex-wrap gap-2 border-t border-border pt-4">
-                    <Button
-                      size="sm"
-                      onClick={() => runAction("verify")}
-                      disabled={actionLoading !== null}
-                    >
-                      {actionLoading === "verify" ? (
-                        <RefreshCw className="h-4 w-4 mr-1.5 animate-spin" />
-                      ) : (
-                        <CheckCircle2 className="h-4 w-4 mr-1.5" />
-                      )}
-                      Verify with Paystack
+              {detail.metadata?.admin_notes && !editMode && (
+                <div className="border-t border-border pt-4">
+                  <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-2">Admin Notes</p>
+                  <pre className="text-xs bg-muted rounded p-3 overflow-auto max-h-32">{JSON.stringify(detail.metadata.admin_notes, null, 2)}</pre>
+                </div>
+              )}
+
+              {!editMode && (
+                <div className="border-t border-border pt-4 space-y-4">
+                  <div className="flex flex-wrap gap-2">
+                    <Button size="sm" variant="secondary" onClick={() => { setEditMode(true); setEditData({ status: detail.status, amount: String(detail.amount), currency: detail.currency || "", description: detail.description || "" }) }}>
+                      <Edit3 className="h-4 w-4 mr-1.5" /> Edit
                     </Button>
-                    {canCancel && (
-                      <Button
-                        size="sm"
-                        variant="destructive"
-                        onClick={() => runAction("cancel")}
-                        disabled={actionLoading !== null}
-                      >
-                        {actionLoading === "cancel" ? (
-                          <RefreshCw className="h-4 w-4 mr-1.5 animate-spin" />
-                        ) : (
-                          <XCircle className="h-4 w-4 mr-1.5" />
-                        )}
-                        Cancel Transaction
-                      </Button>
-                    )}
+                    <Button size="sm" variant="destructive" onClick={() => setRefundReason(refundReason ? "" : "pending")}>
+                      <DollarSign className="h-4 w-4 mr-1.5" /> Refund
+                    </Button>
                   </div>
-                )
-              })()}
+
+                  {refundReason !== "" && (
+                    <div className="space-y-2">
+                      <Label>Refund Reason</Label>
+                      <Textarea value={refundReason} onChange={(e) => setRefundReason(e.target.value)} placeholder="Enter refund reason..." rows={2} />
+                      <div className="flex gap-2">
+                        <Button size="sm" onClick={refundTransaction} disabled={actionLoading !== null}>
+                          {actionLoading === "refund" ? <RefreshCw className="h-4 w-4 animate-spin mr-1.5" /> : <CheckCircle2 className="h-4 w-4 mr-1.5" />}
+                          Confirm Refund
+                        </Button>
+                        <Button size="sm" variant="outline" onClick={() => setRefundReason("")}>Cancel</Button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           )}
         </DialogContent>
