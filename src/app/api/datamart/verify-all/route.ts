@@ -25,7 +25,6 @@ export async function POST(request: NextRequest) {
     console.log("[VerifyAll] Completed", {
       checked: result.checked,
       updated: result.updated,
-      completed: result.completed,
       failed: result.failed,
       skipped: result.skipped,
       errors: result.errors.length,
@@ -33,11 +32,10 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      message: `Auto-verify completed: ${result.checked} checked, ${result.updated} updated, ${result.completed} completed, ${result.failed} failed.`,
+      message: `Auto-verify completed: ${result.checked} checked, ${result.updated} updated, ${result.failed} failed, ${result.skipped} skipped.`,
       summary: {
         checked: result.checked,
         updated: result.updated,
-        completed: result.completed,
         failed: result.failed,
         skipped: result.skipped,
         errorCount: result.errors.length,
