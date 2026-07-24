@@ -42,6 +42,7 @@ export interface Transaction {
   period?: string;
   status: string;
   createdAt: string;
+  deliveryEstimatedAt?: string;
 }
 
 export interface Activity {
