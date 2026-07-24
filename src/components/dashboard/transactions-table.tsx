@@ -4,7 +4,8 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { Transaction } from "@/lib/actions/dashboard";
-import { Copy, Check } from "lucide-react";
+import { Copy, Check, Clock } from "lucide-react";
+import { formatDeliveryTime } from "@/lib/delivery-time";
 
 interface TransactionsTableProps {
   transactions: Transaction[];
@@ -95,6 +96,9 @@ export function TransactionsTable({ transactions }: TransactionsTableProps) {
               <th className="px-5 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-muted-foreground hidden md:table-cell">
                 Date
               </th>
+              <th className="px-5 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-muted-foreground hidden lg:table-cell">
+                Delivery
+              </th>
               <th className="px-5 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                 Status
               </th>
@@ -130,6 +134,16 @@ export function TransactionsTable({ transactions }: TransactionsTableProps) {
                 </td>
                 <td className="px-5 py-3.5 text-muted-foreground text-xs hidden md:table-cell">
                   {formatDate(tx.createdAt)}
+                </td>
+                <td className="px-5 py-3.5 hidden lg:table-cell">
+                  {tx.deliveryEstimatedAt ? (
+                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <Clock className="w-3.5 h-3.5" />
+                      <span>{formatDeliveryTime(tx.deliveryEstimatedAt)}</span>
+                    </div>
+                  ) : (
+                    <span className="text-xs text-muted-foreground">—</span>
+                  )}
                 </td>
                 <td className="px-5 py-3.5">
                   <StatusBadge status={tx.status} />

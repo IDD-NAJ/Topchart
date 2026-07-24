@@ -61,6 +61,7 @@ export interface DatamartOrderStatusPayload {
   price?: number;
   processingMethod?: string;
   updatedAt?: string;
+  expectedDelivery?: string;
 }
 
 export interface DatamartDeliveryTrackerPayload {
@@ -742,6 +743,7 @@ export async function refreshOrderStatus(orderReference: string): Promise<Datama
         balance_before = COALESCE(balance_before, ${data.balanceBefore}),
         balance_after = COALESCE(balance_after, ${data.balanceAfter}),
         processing_method = COALESCE(processing_method, ${data.processingMethod}),
+        delivery_estimated_at = COALESCE(delivery_estimated_at, ${data.expectedDelivery ? new Date(data.expectedDelivery).toISOString() : null}),
         updated_at = NOW(),
         metadata = metadata || '{}'::jsonb || ${JSON.stringify({ lastStatus: data })}::jsonb
     WHERE order_reference = ${orderReference}
