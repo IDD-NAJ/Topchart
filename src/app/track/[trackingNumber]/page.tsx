@@ -16,8 +16,26 @@ import {
   FileText,
   Globe,
   SmartphoneIcon,
+  Copy,
+  Check,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
+
+// Map DataMart network codes to readable names
+const NETWORK_DISPLAY: Record<string, string> = {
+  YELLO: "MTN",
+  MTN: "MTN",
+  TELECEL: "Telecel",
+  VODAFONE: "Telecel",
+  AT_PREMIUM: "AirtelTigo",
+  AIRTELTIGO: "AirtelTigo",
+  AT: "AirtelTigo",
+}
+
+function formatNetworkName(raw: string | undefined | null): string | undefined {
+  if (!raw) return undefined
+  return NETWORK_DISPLAY[raw.toUpperCase()] || raw
+}
 
 interface OrderData {
   tracking_number: string
@@ -120,7 +138,15 @@ export default function TrackOrderPage() {
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
   const [notFound, setNotFound] = useState(false)
+  const [copiedTracking, setCopiedTracking] = useState(false)
   const fetched = useRef(false)
+
+  const copyTracking = () => {
+    navigator.clipboard.writeText(trackingNumber).then(() => {
+      setCopiedTracking(true)
+      setTimeout(() => setCopiedTracking(false), 2000)
+    }).catch(() => {})
+  }
 
   const fetchOrder = async (isRefresh = false) => {
     if (isRefresh) setRefreshing(true)
@@ -212,9 +238,20 @@ export default function TrackOrderPage() {
         <div className="flex items-start justify-between gap-4">
           <div>
             <h1 className="text-xl font-bold text-foreground">Order Status</h1>
-            <p className="font-mono text-[color:var(--primary)] font-semibold mt-0.5">
-              {order.tracking_number}
-            </p>
+            <div className="flex items-center gap-2 mt-0.5">
+              <p className="font-mono text-[color:var(--primary)] font-semibold">
+                {order.tracking_number}
+              </p>
+              <button
+                onClick={copyTracking}
+                title="Copy tracking number"
+                className="text-muted-foreground hover:text-[color:var(--primary)] transition-colors"
+              >
+                {copiedTracking
+                  ? <Check className="w-3.5 h-3.5 text-green-500" />
+                  : <Copy className="w-3.5 h-3.5" />}
+              </button>
+            </div>
           </div>
           <button
             onClick={() => fetchOrder(true)}
@@ -297,12 +334,18 @@ export default function TrackOrderPage() {
 
           {Object.entries(order.product_details)
             .filter(([, v]) => v !== null && v !== undefined && String(v).trim() !== "")
-            .map(([key, value]) => (
-              <div key={key} className="px-4 py-2.5 flex items-center justify-between text-sm">
-                <span className="text-muted-foreground capitalize">{key.replace(/_/g, " ")}</span>
-                <span className="font-medium">{String(value)}</span>
-              </div>
-            ))}
+            .map(([key, value]) => {
+              const isNetworkKey = key === "network" || key === "network_code"
+              const displayValue = isNetworkKey
+                ? (formatNetworkName(String(value)) ?? String(value))
+                : String(value)
+              return (
+                <div key={key} className="px-4 py-2.5 flex items-center justify-between text-sm">
+                  <span className="text-muted-foreground capitalize">{key.replace(/_/g, " ")}</span>
+                  <span className="font-medium">{displayValue}</span>
+                </div>
+              )
+            })}
 
           <div className="px-4 py-2.5 flex items-center justify-between text-xs text-muted-foreground">
             <span>Ordered</span>

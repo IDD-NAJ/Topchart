@@ -2,7 +2,7 @@
 
 import React, { useState } from "react"
 import Link from "next/link"
-import { Shield, Users, LogOut, Menu, ArrowRight, LayoutDashboard, Activity } from "lucide-react"
+import { Shield, Users, LogOut, Menu, LayoutDashboard, Activity, ChevronRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { cn } from "@/lib/utils"
@@ -16,7 +16,7 @@ const adminNavItems = [
 export default function AdminHeader() {
   const [open, setOpen] = useState(false)
   const pathname = usePathname()
-  const { logout } = useAuth()
+  const { logout, user } = useAuth()
 
   const handleSignOut = async () => {
     setOpen(false)
@@ -24,134 +24,145 @@ export default function AdminHeader() {
     window.location.assign("/login")
   }
 
+  const initials = [user?.firstName?.[0], user?.lastName?.[0]].filter(Boolean).join("") || "A"
+
+  // Resolve current page label for breadcrumb
+  const currentPage = adminNavItems.find((i) => pathname === i.href || pathname?.startsWith(i.href + "/"))
+
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 flex justify-center p-4 transition-all duration-300">
-      <div className="w-full max-w-7xl px-4 md:px-6 h-16 flex items-center justify-between rounded-2xl border border-white/10 bg-background/60 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.12)] supports-[backdrop-filter]:bg-background/40">
-        <div className="flex items-center gap-4">
-          <Link href="/admin" className="flex items-center gap-4 group">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent shadow-[0_0_20px_rgba(0,212,170,0.3)] group-hover:scale-105 transition-all">
-              <Shield className="h-5 w-5 text-accent-foreground" />
+    <header className="fixed top-0 left-0 right-0 z-50 h-[60px] border-b border-border/60 bg-background/90 backdrop-blur-xl">
+      <div className="h-full max-w-full px-4 md:px-6 flex items-center justify-between gap-4">
+
+        {/* Left: brand + breadcrumb */}
+        <div className="flex items-center gap-3 min-w-0">
+          <Link href="/admin" className="flex items-center gap-2.5 group shrink-0">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent/15 border border-accent/25 group-hover:bg-accent/20 transition-colors">
+              <Shield className="h-4 w-4 text-accent" />
             </div>
-            <h1 className="text-xl font-bold tracking-tight bg-clip-text text-transparent bg-linear-to-r from-foreground to-foreground/70">Admin Console</h1>
+            <span className="text-sm font-bold tracking-tight text-foreground hidden sm:inline">Admin</span>
           </Link>
+
+          {/* Breadcrumb separator + page name */}
+          {currentPage && pathname !== "/admin" && (
+            <>
+              <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/50 shrink-0" />
+              <span className="text-sm font-semibold text-foreground truncate">{currentPage.label}</span>
+            </>
+          )}
+          {pathname === "/admin" && (
+            <>
+              <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/50 shrink-0 hidden sm:inline" />
+              <span className="text-sm font-semibold text-foreground hidden sm:inline">Overview</span>
+            </>
+          )}
         </div>
-        
-        <div className="flex items-center gap-2">
-          <div className="hidden md:flex items-center gap-2">
+
+        {/* Right: actions + avatar */}
+        <div className="flex items-center gap-1.5">
+          {/* Desktop actions */}
+          <div className="hidden md:flex items-center gap-1">
             <Button
               variant="ghost"
+              size="sm"
               asChild
-              className="rounded-xl px-4 text-muted-foreground hover:text-foreground hover:bg-white/5"
+              className="h-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted gap-1.5"
             >
               <Link href="/dashboard">
-                <Users className="w-4 h-4 mr-2" />
+                <Users className="w-3.5 h-3.5" />
                 User View
               </Link>
             </Button>
-            <div className="h-4 w-px bg-white/10 mx-2" />
+            <div className="h-4 w-px bg-border mx-1" />
             <Button
               variant="ghost"
+              size="sm"
               onClick={handleSignOut}
-              className="rounded-xl px-4 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+              className="h-8 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 gap-1.5"
             >
-              <LogOut className="w-4 h-4 mr-2" />
+              <LogOut className="w-3.5 h-3.5" />
               Sign Out
             </Button>
           </div>
 
+          {/* Admin avatar chip */}
+          <div className="hidden md:flex items-center gap-2 ml-1 pl-2 border-l border-border">
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-accent/15 border border-accent/25 text-xs font-bold text-accent">
+              {initials}
+            </div>
+          </div>
+
+          {/* Mobile hamburger */}
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild className="md:hidden">
-              <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl hover:bg-white/5">
+              <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full hover:bg-muted">
                 <Menu className="h-5 w-5" />
-                <span className="sr-only">Open menu</span>
+                <span className="sr-only">Open admin menu</span>
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-full sm:w-[400px] border-l border-white/10 bg-background/95 backdrop-blur-3xl p-0 overflow-hidden">
-              <div className="flex flex-col h-full relative">
-                {/* Decorative background element */}
-                <div className="absolute top-[-10%] right-[-10%] w-[300px] h-[300px] bg-accent/10 rounded-full blur-[100px] -z-10" />
-                <div className="absolute bottom-[-10%] left-[-10%] w-[300px] h-[300px] bg-accent/5 rounded-full blur-[100px] -z-10" />
-
-                <div className="p-8 pt-12 flex items-center justify-between border-b border-white/5">
-                  <div className="flex items-center gap-4">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent">
-                      <Shield className="h-5 w-5 text-accent-foreground" />
-                    </div>
-                    <SheetTitle className="text-2xl font-bold tracking-tight">Admin</SheetTitle>
-                  </div>
+            <SheetContent side="right" className="w-[280px] bg-card border-l border-border p-0 flex flex-col">
+              <div className="flex items-center gap-3 border-b border-border px-5 h-[60px]">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent/15 border border-accent/25">
+                  <Shield className="h-4 w-4 text-accent" />
                 </div>
+                <SheetTitle className="text-base font-bold">Admin Console</SheetTitle>
+              </div>
 
-                <div className="flex-1 overflow-y-auto p-6 pt-8">
-                  <div className="space-y-6">
-                    <div>
-                      <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-4 px-4">Management</h3>
-                      <nav className="grid gap-2">
-                        {adminNavItems.map((item) => {
-                          const active = pathname === item.href
-                          const Icon = item.icon
-                          return (
-                            <Link
-                              key={item.href}
-                              href={item.href}
-                              onClick={() => setOpen(false)}
-                              className={cn(
-                                "group flex items-center justify-between px-4 py-4 rounded-2xl transition-all active:scale-[0.98]",
-                                active 
-                                  ? "bg-accent/10 border-accent/20" 
-                                  : "hover:bg-white/5"
-                              )}
-                            >
-                              <div className="flex items-center gap-4">
-                                <div className={cn(
-                                  "flex h-12 w-12 items-center justify-center rounded-xl transition-all",
-                                  active
-                                    ? "bg-accent text-accent-foreground shadow-lg shadow-accent/30"
-                                    : "bg-white/5 border border-white/10 group-hover:bg-accent/10 group-hover:border-accent/20"
-                                )}>
-                                  <Icon className={cn("h-5 w-5 transition-all", active ? "text-accent-foreground" : "text-muted-foreground group-hover:text-accent")} />
-                                </div>
-                                <span className={cn(
-                                  "text-lg font-medium transition-all",
-                                  active ? "text-foreground" : "text-foreground/90 group-hover:text-foreground"
-                                )}>{item.label}</span>
-                              </div>
-                              <ArrowRight className={cn(
-                                "h-5 w-5 transition-all",
-                                active ? "text-accent opacity-100" : "text-muted-foreground/30 group-hover:text-accent group-hover:translate-x-1"
-                              )} />
-                            </Link>
-                          )
-                        })}
-                      </nav>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="p-8 mt-auto border-t border-white/5 bg-white/[0.02]">
-                  <div className="grid gap-3">
-                    <Button
-                      variant="outline"
-                      asChild
-                      size="lg"
-                      className="w-full h-14 rounded-2xl font-semibold border-white/10 hover:bg-white/5 transition-all active:scale-95"
-                      onClick={() => setOpen(false)}
-                    >
-                      <Link href="/dashboard" className="flex items-center justify-center gap-2">
-                        <LayoutDashboard className="h-5 w-5" />
-                        Back to Dashboard
+              <div className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
+                <nav className="space-y-0.5">
+                  <p className="px-3 mb-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50">Navigation</p>
+                  {adminNavItems.map((item) => {
+                    const active = pathname === item.href
+                    const Icon = item.icon
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setOpen(false)}
+                        className={cn(
+                          "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all",
+                          active
+                            ? "bg-accent/10 text-accent"
+                            : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                        )}
+                      >
+                        <Icon className="h-4 w-4 shrink-0" />
+                        {item.label}
                       </Link>
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="lg"
-                      className="w-full h-14 rounded-2xl font-semibold border-white/10 hover:bg-destructive/10 hover:text-destructive hover:border-destructive/20 transition-all active:scale-95"
-                      onClick={handleSignOut}
-                    >
-                      <LogOut className="h-5 w-5 mr-3" />
-                      Sign Out
-                    </Button>
+                    )
+                  })}
+                </nav>
+
+                <nav className="space-y-0.5">
+                  <p className="px-3 mb-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50">Actions</p>
+                  <Link
+                    href="/dashboard"
+                    onClick={() => setOpen(false)}
+                    className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all text-muted-foreground hover:bg-muted hover:text-foreground"
+                  >
+                    <LayoutDashboard className="h-4 w-4 shrink-0" />
+                    Switch to User View
+                  </Link>
+                </nav>
+              </div>
+
+              <div className="border-t border-border p-4">
+                <div className="flex items-center gap-3 mb-3 px-1">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent/15 border border-accent/25 text-accent text-sm font-bold">
+                    {initials}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-semibold text-foreground truncate">{user?.firstName} {user?.lastName}</p>
+                    <p className="text-[10px] text-muted-foreground truncate">{user?.email}</p>
                   </div>
                 </div>
+                <Button
+                  variant="ghost"
+                  onClick={handleSignOut}
+                  className="h-10 w-full justify-start gap-3 rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                >
+                  <LogOut className="h-4 w-4" />
+                  <span className="text-sm font-medium">Sign Out</span>
+                </Button>
               </div>
             </SheetContent>
           </Sheet>

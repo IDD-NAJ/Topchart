@@ -101,12 +101,23 @@ const supabaseStorageEnvSchema = z.object({
 );
 type SupabaseStorageEnv = z.infer<typeof supabaseStorageEnvSchema>;
 
-const datamartEnvSchema = z.object({
-  API: z.string().min(1, "API (Datamart API key) is required"),
-  DATAMART_BASE_URL: optionalUrl,
-  DATAMART_WEBHOOK_SECRET: z.string().optional(),
-  DATAMART_SIGNING_SECRET: z.string().optional(),
-});
+const datamartEnvSchema = z
+  .object({
+    API: z.string().optional(),
+    DATAMART_API_KEY: z.string().optional(),
+    DATAMART_BASE_URL: optionalUrl,
+    DATAMART_WEBHOOK_SECRET: z.string().optional(),
+    DATAMART_SIGNING_SECRET: z.string().optional(),
+  })
+  .transform((env) => ({
+    ...env,
+    // Resolve the active key: prefer `API`, fall back to `DATAMART_API_KEY`
+    API: (env.API?.trim() || env.DATAMART_API_KEY?.trim() || ""),
+  }))
+  .refine((env) => env.API.length > 0, {
+    message: "DataMart API key is required. Set either the API or DATAMART_API_KEY environment variable.",
+    path: ["API"],
+  });
 type DatamartEnv = z.infer<typeof datamartEnvSchema>;
 
 const hubnetEnvSchema = z.object({
@@ -252,17 +263,18 @@ export function getDatamartEnv(): DatamartEnv {
 
   const parsed = datamartEnvSchema.safeParse(process.env);
   if (!parsed.success) {
-    const missingFields = parsed.error.issues
-      .filter((issue) => issue.code === "invalid_type")
-      .map((issue) => issue.path.join("."));
-    const message = missingFields.length > 0
-      ? `Missing required environment variables: ${missingFields.join(", ")}`
-      : `Invalid DataMart environment: ${parsed.error.issues.map((issue) => issue.message).join(", ")}. Ensure the API environment variable is set.`;
-    throw new Error(message);
+    const messages = parsed.error.issues.map((issue) => issue.message).join(", ");
+    throw new Error(
+      `DataMart configuration error: ${messages}. Set either the API or DATAMART_API_KEY environment variable.`
+    );
   }
 
   cachedDatamartEnv = parsed.data;
   return cachedDatamartEnv;
+}
+
+export function clearDatamartEnvCache(): void {
+  cachedDatamartEnv = null;
 }
 
 export function getHubnetEnv(): HubnetEnv | null {

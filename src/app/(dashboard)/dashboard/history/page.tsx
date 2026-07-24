@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useMemo } from "react"
+import { useState, useMemo, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import type { jsPDF as JsPDFType } from "jspdf"
 import useSWR from "swr"
@@ -86,7 +86,7 @@ const FILTERS: { value: FilterType; label: string }[] = [
   { value: "withdrawal", label: "Withdrawals" },
 ]
 
-export default function HistoryPage() {
+function HistoryContent() {
   const searchParams = useSearchParams()
   const validFilters: FilterType[] = ["all", "deposit", "airtime", "data", "referral", "bonus", "withdrawal", "refund"]
   const initialType = searchParams?.get("type") ?? "all"
@@ -640,5 +640,35 @@ export default function HistoryPage() {
         }}
       />
     </div>
+  )
+}
+
+export default function HistoryPage() {
+  return (
+    <Suspense fallback={
+      <div className="space-y-6 pb-8 animate-pulse">
+        <div className="h-12 w-64 rounded-xl bg-muted" />
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="h-24 rounded-xl bg-muted" />
+          ))}
+        </div>
+        <div className="h-10 rounded-xl bg-muted" />
+        <div className="rounded-xl border border-border bg-card divide-y divide-border overflow-hidden">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <div key={i} className="flex items-center gap-4 p-4">
+              <div className="h-9 w-9 rounded-full bg-muted shrink-0" />
+              <div className="flex-1 space-y-2">
+                <div className="h-3 w-36 rounded bg-muted" />
+                <div className="h-2.5 w-24 rounded bg-muted" />
+              </div>
+              <div className="h-4 w-20 rounded bg-muted" />
+            </div>
+          ))}
+        </div>
+      </div>
+    }>
+      <HistoryContent />
+    </Suspense>
   )
 }

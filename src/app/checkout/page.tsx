@@ -94,13 +94,13 @@ function CheckoutContent() {
           )
         }, 2000)
       } else {
-        console.error('[v0] Verification failed:', result.error)
+        console.error('[Checkout] Verification failed:', result.error)
         setErrors({
           submit: result.error || 'Payment verification failed',
         })
       }
     } catch (err) {
-      console.error('[v0] Verification error:', err)
+      console.error('[Checkout] Verification error:', err)
       setErrors({
         submit: err instanceof Error ? err.message : 'An error occurred during verification',
       })
@@ -130,22 +130,20 @@ function CheckoutContent() {
       setNetworksLoading(true)
       const response = await fetch('/api/purchases/networks')
       if (!response.ok) {
-        console.error('[v0] Failed to fetch networks:', response.status)
+        console.error('[Checkout] Failed to fetch networks:', response.status)
         return
       }
 
       const result = await response.json()
-      console.log('[v0] Networks API response:', result)
+      // removed debug:  Networks API response:', result)
 
       const networkList = Array.isArray(result.data) ? result.data : []
-
       if (networkList.length > 0) {
         setNetworks(networkList)
-        // Auto-select first network
         setSelectedNetwork(networkList[0].id)
       }
     } catch (error) {
-      console.error('[v0] Failed to load networks:', error)
+      console.error("[Checkout] Failed to load networks:", error)
     } finally {
       setNetworksLoading(false)
     }
@@ -159,19 +157,19 @@ function CheckoutContent() {
         : '/api/purchases/plans'
       const response = await fetch(url)
       if (!response.ok) {
-        console.error('[v0] Failed to fetch bundles:', response.status)
+        console.error('[Checkout] Failed to fetch bundles:', response.status)
         setErrors(prev => ({ ...prev, bundle_id: 'Failed to load bundles. Please try again.' }))
         return
       }
 
       const result = await response.json()
-      console.log('[v0] Bundles API response for network', selectedNetwork, ':', result)
+      // removed debug:  Bundles API response for network', selectedNetwork, ':', result)
       
       // API returns { success: true, data: [...] } structure
       const bundleList = Array.isArray(result.data) ? result.data : (result.bundles || [])
       
       if (bundleList.length === 0) {
-        console.warn('[v0] No bundles returned from API')
+        console.warn('[Checkout] No bundles returned from API')
         setErrors(prev => ({ ...prev, bundle_id: 'No bundles available. Please try again later.' }))
         setBundles([])
         return
@@ -188,7 +186,7 @@ function CheckoutContent() {
       
       setBundles(transformedBundles.slice(0, 15))
     } catch (error) {
-      console.error('[v0] Failed to load bundles:', error)
+      console.error('[Checkout] Failed to load bundles:', error)
       setErrors(prev => ({ ...prev, bundle_id: 'Error loading bundles. Please refresh.' }))
     } finally {
       setBundlesLoading(false)
