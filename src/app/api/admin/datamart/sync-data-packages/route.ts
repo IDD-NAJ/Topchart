@@ -1,29 +1,23 @@
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-import { NextRequest, NextResponse } from "next/server";
-import { sql, sqlUnsafe } from "@/lib/db";
+import { NextResponse } from "next/server";
+import { sqlUnsafe } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin-auth";
-import { getDataPackages, resolveNetworkCode } from "@/lib/datamart";
+import { getDataPackages } from "@/lib/datamart";
 
-const NETWORK_DISPLAY_MAP: Record<string, string> = {
-  YELLO: "MTN",
-  TELECEL: "Telecel",
-  AT_PREMIUM: "AirtelTigo",
-};
+/**
+ * Syncs the Datamart catalogue into the datamart_data_packages table,
+ * which is the source of truth for the admin Data Bundles page.
+ */
 
-function displayName(code: string): string {
-  return NETWORK_DISPLAY_MAP[code] || code;
-}
-
-function parseMb(capacity: string): number | null {
+function parseCapacityGb(capacity: string): number | null {
   if (!capacity) return null;
   const num = parseFloat(capacity);
   if (isNaN(num)) return null;
   const lower = capacity.toLowerCase();
-  if (lower.includes("gb")) return Math.round(num * 1024);
-  if (lower.includes("mb")) return Math.round(num);
-  return Math.round(num); // Assume MB if no unit
+  if (lower.includes("mb")) return Math.max(1, Math.round(num / 1024));
+  return Math.round(num); // Datamart capacities are GB
 }
 
 function parsePrice(priceStr: string): number {
@@ -31,7 +25,7 @@ function parsePrice(priceStr: string): number {
   return isNaN(n) ? 0 : n;
 }
 
-export async function POST(request: NextRequest) {
+export async function POST() {
   const adminCheck = await requireAdmin();
   if (!adminCheck.ok) {
     return NextResponse.json(
@@ -58,68 +52,41 @@ export async function POST(request: NextRequest) {
         : Object.values(result.data as Record<string, unknown[]>).flat();
 
       for (const pkg of packages as any[]) {
-        const capacity = String(pkg.capacity || pkg.mb || "");
-        const priceStr = String(pkg.price || "0");
-        const price = parsePrice(priceStr);
-        const sizeMb = parseMb(capacity);
-        const networkDisplay = displayName(networkCode);
-        const planId = `${networkCode}_${capacity}`.replace(/\s+/g, "_").toLowerCase();
-        const name = `${networkDisplay} ${capacity}`;
+        const rawCapacity = String(pkg.capacity ?? pkg.mb ?? "");
+        const capacityGb = parseCapacityGb(rawCapacity);
+        const price = parsePrice(String(pkg.price ?? "0"));
+        if (capacityGb == null || price <= 0) continue;
+
+        const capacity = String(capacityGb);
 
         try {
-          // Try update first
-          const existing = await sqlUnsafe(
-            `SELECT id FROM data_bundles WHERE datamart_plan_id = $1 LIMIT 1`,
-            [planId]
-          );
+          const updated = (await sqlUnsafe(
+            `UPDATE datamart_data_packages
+             SET price = $1, mb = $2, fetched_at = NOW()
+             WHERE network = $3 AND capacity = $4
+             RETURNING id`,
+            [price, capacityGb, networkCode, capacity]
+          )) as any[];
 
-          if ((existing as any[]).length > 0) {
-            await sqlUnsafe(
-              `UPDATE data_bundles SET
-                price       = $1,
-                size_mb     = $2,
-                network     = $3,
-                is_active   = $4,
-                synced_at   = NOW(),
-                updated_at  = NOW()
-              WHERE datamart_plan_id = $5`,
-              [price, sizeMb, networkDisplay, pkg.inStock !== false, planId]
-            );
+          if (updated.length > 0) {
             totalUpdated++;
           } else {
             await sqlUnsafe(
-              `INSERT INTO data_bundles (
-                network, name, size_mb, price, original_price,
-                is_active, is_popular,
-                datamart_plan_id, datamart_plan_type,
-                synced_at, created_at, updated_at
-              ) VALUES (
-                $1, $2, $3, $4, $5,
-                true, false,
-                $6, 'data_package',
-                NOW(), NOW(), NOW()
-              )`,
-              [
-                networkDisplay,
-                name,
-                sizeMb,
-                price,
-                price,
-                planId,
-              ]
+              `INSERT INTO datamart_data_packages (id, network, capacity, mb, price, fetched_at)
+               VALUES (gen_random_uuid(), $1, $2, $3, $4, NOW())`,
+              [networkCode, capacity, capacityGb, price]
             );
             totalInserted++;
           }
         } catch (err: any) {
-          errors.push(`Error syncing ${planId}: ${err?.message}`);
+          errors.push(`Error syncing ${networkCode} ${capacity}GB: ${err?.message}`);
         }
       }
     } catch (networkErr: any) {
-      // Catch missing env var errors or any other issues from getDataPackages
       if (networkErr?.message?.includes("Missing required environment variables")) {
         return NextResponse.json({
           success: false,
-          warning: "Datamart API not configured. Set required environment variables.",
+          warning: "Datamart API not configured. Set the API environment variable.",
         }, { status: 200 });
       }
       errors.push(`Network error for ${networkCode}: ${networkErr?.message}`);
@@ -128,6 +95,8 @@ export async function POST(request: NextRequest) {
 
   return NextResponse.json({
     success: true,
+    inserted: totalInserted,
+    updated: totalUpdated,
     data: {
       inserted: totalInserted,
       updated: totalUpdated,

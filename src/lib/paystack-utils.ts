@@ -13,7 +13,7 @@ export function validatePaystackWebhook(
   payload: string,
   signature: string
 ): boolean {
-  const secret = process.env.PAYSTACK_SECRET_KEY;
+  const secret = process.env.PAYSTACK_SECRET_KEY || process.env.STRIPE_ACCESS_TOKEN;
 
   if (!secret) {
     console.error("[Paystack] PAYSTACK_SECRET_KEY not configured - webhook validation failed");
@@ -37,7 +37,7 @@ export function assertPaystackWebhookValid(
   payload: string,
   signature: string
 ): void {
-  const secret = process.env.PAYSTACK_SECRET_KEY;
+  const secret = process.env.PAYSTACK_SECRET_KEY || process.env.STRIPE_ACCESS_TOKEN;
 
   if (!secret) {
     throw new Error("PAYSTACK_SECRET_KEY is not configured");

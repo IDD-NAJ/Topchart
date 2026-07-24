@@ -81,10 +81,21 @@ const databaseEnvSchema = z
   );
 type DatabaseEnv = z.infer<typeof databaseEnvSchema>;
 
-const paystackEnvSchema = z.object({
-  PAYSTACK_SECRET_KEY: z.string().min(1, "PAYSTACK_SECRET_KEY is required"),
-  NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY: z.string().optional(),
-});
+const paystackEnvSchema = z
+  .object({
+    PAYSTACK_SECRET_KEY: z.string().optional(),
+    STRIPE_ACCESS_TOKEN: z.string().optional(),
+    NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY: z.string().optional(),
+  })
+  .transform((env) => ({
+    ...env,
+    // Resolve the active key: prefer PAYSTACK_SECRET_KEY, fall back to STRIPE_ACCESS_TOKEN
+    PAYSTACK_SECRET_KEY: (env.PAYSTACK_SECRET_KEY?.trim() || env.STRIPE_ACCESS_TOKEN?.trim() || ""),
+  }))
+  .refine((env) => env.PAYSTACK_SECRET_KEY.length > 0, {
+    message: "Paystack secret key is required. Set either PAYSTACK_SECRET_KEY or STRIPE_ACCESS_TOKEN.",
+    path: ["PAYSTACK_SECRET_KEY"],
+  });
 type PaystackEnv = z.infer<typeof paystackEnvSchema>;
 
 const supabaseStorageEnvSchema = z.object({

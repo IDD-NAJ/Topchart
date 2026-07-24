@@ -109,3 +109,30 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
     return NextResponse.json({ success: false, error: error?.message || "Internal server error" }, { status: 500 });
   }
 }
+
+export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
+  try {
+    const admin = await requireAdmin();
+    if (!admin.ok) {
+      return NextResponse.json({ success: false, error: admin.error }, { status: admin.status });
+    }
+
+    const { id } = params;
+
+    const existing = await sql`SELECT id, reference, status FROM transactions WHERE id = ${id}`;
+    if (!Array.isArray(existing) || existing.length === 0) {
+      return NextResponse.json({ success: false, error: "Transaction not found" }, { status: 404 });
+    }
+
+    await sql`DELETE FROM transactions WHERE id = ${id}`;
+
+    console.log(
+      `[Admin] Transaction ${id} (${existing[0].reference}) deleted by ${admin.user?.email || admin.user?.id || "unknown"}`
+    );
+
+    return NextResponse.json({ success: true, message: "Transaction deleted" }, { status: 200 });
+  } catch (error: any) {
+    console.error("Delete transaction error:", error);
+    return NextResponse.json({ success: false, error: error?.message || "Internal server error" }, { status: 500 });
+  }
+}

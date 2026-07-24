@@ -61,7 +61,8 @@ export default function AdminTransactionsPage() {
   const [type, setType]     = useState("all")
   const [page, setPage]     = useState(1)
   const [detail, setDetail] = useState<AdminTransaction | null>(null)
-  const [actionLoading, setActionLoading] = useState<null | "verify" | "cancel" | "update" | "refund">(null)
+  const [actionLoading, setActionLoading] = useState<null | "verify" | "cancel" | "update" | "refund" | "delete">(null)
+  const [confirmDelete, setConfirmDelete] = useState(false)
   const [editMode, setEditMode] = useState(false)
   const [editData, setEditData] = useState({ status: "", amount: "", currency: "", description: "" })
   const [refundReason, setRefundReason] = useState("")
@@ -157,6 +158,27 @@ export default function AdminTransactionsPage() {
         mutate()
       } else {
         toast.error(result.error || "Refund failed")
+      }
+    } catch {
+      toast.error("Network error — please try again")
+    } finally {
+      setActionLoading(null)
+    }
+  }
+
+  async function deleteTransaction() {
+    if (!detail) return
+    setActionLoading("delete")
+    try {
+      const res = await fetch(`/api/admin/transactions/${detail.id}`, { method: "DELETE" })
+      const result = await res.json()
+      if (result.success) {
+        toast.success("Transaction deleted")
+        setDetail(null)
+        setConfirmDelete(false)
+        mutate()
+      } else {
+        toast.error(result.error || "Delete failed")
       }
     } catch {
       toast.error("Network error — please try again")
@@ -398,7 +420,7 @@ export default function AdminTransactionsPage() {
       </AdminTableShell>
 
       {/* Detail Dialog */}
-      <Dialog open={!!detail} onOpenChange={() => { setDetail(null); setEditMode(false); setEditData({ status: "", amount: "", currency: "", description: "" }); setRefundReason("") }}>
+      <Dialog open={!!detail} onOpenChange={() => { setDetail(null); setEditMode(false); setEditData({ status: "", amount: "", currency: "", description: "" }); setRefundReason(""); setConfirmDelete(false) }}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{editMode ? "Edit Transaction" : "Transaction Details"}</DialogTitle>
@@ -479,7 +501,25 @@ export default function AdminTransactionsPage() {
                     <Button size="sm" variant="destructive" onClick={() => setRefundReason(refundReason ? "" : "pending")}>
                       <DollarSign className="h-4 w-4 mr-1.5" /> Refund
                     </Button>
+                    <Button size="sm" variant="outline" className="text-destructive border-destructive/40 hover:bg-destructive/10 hover:text-destructive" onClick={() => setConfirmDelete(true)}>
+                      <Trash2 className="h-4 w-4 mr-1.5" /> Delete
+                    </Button>
                   </div>
+
+                  {confirmDelete && (
+                    <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 space-y-2">
+                      <p className="text-sm font-medium text-destructive">
+                        Permanently delete this transaction? This cannot be undone.
+                      </p>
+                      <div className="flex gap-2">
+                        <Button size="sm" variant="destructive" onClick={deleteTransaction} disabled={actionLoading !== null}>
+                          {actionLoading === "delete" ? <RefreshCw className="h-4 w-4 animate-spin mr-1.5" /> : <Trash2 className="h-4 w-4 mr-1.5" />}
+                          Confirm Delete
+                        </Button>
+                        <Button size="sm" variant="outline" onClick={() => setConfirmDelete(false)}>Cancel</Button>
+                      </div>
+                    </div>
+                  )}
 
                   {refundReason !== "" && (
                     <div className="space-y-2">

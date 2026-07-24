@@ -21,7 +21,8 @@ import {
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select"
-import { FileText, RefreshCw, Plus, Pencil, Eye, Globe, EyeOff } from "lucide-react"
+import Link from "next/link"
+import { FileText, RefreshCw, Plus, Pencil, Eye, Globe, EyeOff, Image as ImageIcon } from "lucide-react"
 
 interface HomepageSection {
   id: string
@@ -94,11 +95,35 @@ export default function AdminCMSPage() {
       description="Manage homepage sections, banners, and content blocks."
       icon={FileText}
       actions={
-        <Button variant="outline" size="sm" onClick={() => mutate()}>
-          <RefreshCw className="w-4 h-4 mr-1.5" />Refresh
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={() => mutate()}>
+            <RefreshCw className="w-4 h-4 mr-1.5" />Refresh
+          </Button>
+          <Button size="sm" asChild style={{ backgroundColor: "var(--marketing-accent,#F38F20)" }} className="text-white">
+            <Link href="/admin/banners">
+              <ImageIcon className="w-4 h-4 mr-1.5" /> Manage Banners
+            </Link>
+          </Button>
+        </div>
       }
     >
+      {/* Banner management callout */}
+      <div className="rounded-xl border border-border bg-card p-4 shadow-sm flex flex-wrap items-center gap-4">
+        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted shrink-0">
+          <ImageIcon className="h-5 w-5 text-muted-foreground" />
+        </div>
+        <div className="flex-1 min-w-48">
+          <p className="text-sm font-semibold">Popup Banners</p>
+          <p className="text-xs text-muted-foreground text-pretty">
+            Create banners targeted at all users, specific users, or user segments. Banners support images, links, scheduling, and priority.
+          </p>
+        </div>
+        <Button size="sm" variant="secondary" asChild>
+          <Link href="/admin/banners">
+            <Plus className="w-4 h-4 mr-1.5" /> Create Banner
+          </Link>
+        </Button>
+      </div>
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
         <StatCard label="Total Sections" value={sections.length} icon={Globe} />
         <StatCard label="Active" value={activeCount} icon={Eye} accent />

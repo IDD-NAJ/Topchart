@@ -32,6 +32,7 @@ import {
 interface Bundle {
   id: string
   network: string
+  networkName?: string
   name: string
   sizeMb?: number | null
   validityHours?: number | null
@@ -360,7 +361,7 @@ export default function AdminDataBundlesPage() {
                 filtered.map((b) => (
                   <TableRow key={b.id} className="group">
                     <TableCell className="font-medium max-w-[180px] truncate">{b.name}</TableCell>
-                    <TableCell><span className="font-semibold text-xs uppercase">{b.network}</span></TableCell>
+                    <TableCell><span className="font-semibold text-xs uppercase">{b.networkName ?? b.network}</span></TableCell>
                     <TableCell className="text-sm text-muted-foreground">
                       {b.sizeMb != null ? `${b.sizeMb} MB` : "—"}
                       {b.validityHours != null && <span className="ml-1 text-xs">/ {b.validityHours}h</span>}
