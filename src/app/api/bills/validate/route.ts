@@ -1,8 +1,8 @@
 export const dynamic = "force-dynamic";
 
-import { NextRequest, NextResponse } from "next/server";
-import { billService } from "@/lib/bills/service";
 import { requireAuth } from "@/lib/auth";
+import { billService } from "@/lib/bills/service";
+import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 
 const validateSchema = z.object({
@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
         {
           success: false,
           error: "Invalid request data",
-          details: validation.error.errors,
+          details: validation.error.issues,
         },
         { status: 400 }
       );

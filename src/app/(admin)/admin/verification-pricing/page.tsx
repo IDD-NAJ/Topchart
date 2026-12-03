@@ -1,31 +1,31 @@
 "use client"
 
-import React, { useState } from "react"
-import useSWR from "swr"
-import { toast } from "sonner"
-import { adminFetcher, adminMutate, formatCurrency } from "@/lib/admin-fetcher"
 import { AdminPageShell, AdminTableShell, AdminTableHeader, EmptyState, StatCard } from "@/components/admin/AdminPageShell"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Switch } from "@/components/ui/switch"
+import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
-} from "@/components/ui/table"
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Switch } from "@/components/ui/switch"
+import {
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+} from "@/components/ui/table"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { adminFetcher,adminMutate } from "@/lib/admin-fetcher"
 import {
   DollarSign, RefreshCw, Pencil, Search, Settings, TrendingUp,
   CheckCircle, XCircle, Globe, MessageCircle, CreditCard, Briefcase, Play, Save,
 } from "lucide-react"
+import React, { useState } from "react"
+import { toast } from "sonner"
+import useSWR from "swr"
 
 const CATEGORY_LABELS: Record<string, { label: string; icon: React.ElementType; color: string }> = {
   social_media: { label: "Social Media", icon: MessageCircle, color: "text-blue-600" },
@@ -94,7 +94,7 @@ const DEFAULT_SETTINGS: GlobalSettings = {
 }
 
 function SettingsPanel() {
-  const { data, error, isLoading, mutate } = useSWR<SettingsResponse>(
+  const { data, isLoading, mutate } = useSWR<SettingsResponse>(
     "/api/admin/verification/settings",
     adminFetcher
   )
@@ -439,7 +439,7 @@ function ServicesPanel() {
                         )}
                       </TableCell>
                       <TableCell>
-                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(svc)}>
+                        <Button aria-label="Edit record" variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(svc)}>
                           <Pencil className="w-3.5 h-3.5" />
                         </Button>
                       </TableCell>
@@ -509,13 +509,6 @@ export default function AdminVerificationPricingPage() {
 
   const services = servicesData?.data?.services ?? []
   const activeCount = services.filter((s) => s.is_active).length
-  const avgMarkup =
-    services.filter((s) => s.markup_percentage !== null).length > 0
-      ? services
-          .filter((s) => s.markup_percentage !== null)
-          .reduce((sum, s) => sum + Number(s.markup_percentage), 0) /
-        services.filter((s) => s.markup_percentage !== null).length
-      : null
 
   return (
     <AdminPageShell

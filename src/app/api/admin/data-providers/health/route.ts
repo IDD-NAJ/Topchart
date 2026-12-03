@@ -1,9 +1,9 @@
-import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
-import { getAllProviders } from "@/lib/providers/config";
 import { isDatamartReachable, getReachabilityInfo } from "@/lib/datamart";
 import { getHubnetEnv } from "@/lib/env";
+import { getAllProviders } from "@/lib/providers/config";
 import { providerRequest } from "@/lib/providers/http-client";
+import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -66,7 +66,7 @@ async function checkHubnetHealth(): Promise<{ status: "healthy" | "unhealthy"; l
   }
 }
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   const adminCheck = await requireAdmin();
   if (!adminCheck.ok) {
     return NextResponse.json(

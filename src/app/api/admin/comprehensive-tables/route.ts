@@ -1,9 +1,9 @@
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 
-import { NextRequest, NextResponse } from 'next/server'
-import { sqlUnsafe } from '@/lib/db'
 import { requireAdmin } from '@/lib/admin-auth'
+import { sqlUnsafe } from '@/lib/db'
+import { NextRequest, NextResponse } from 'next/server'
 
 /**
  * Comprehensive endpoint to fetch from any of the 93 database tables
@@ -130,7 +130,7 @@ export async function PATCH(request: NextRequest) {
 
     const updates = Object.entries(data)
       .filter(([_, v]) => v != null)
-      .map(([k, v], i) => `"${k}" = $${i + 1}`)
+      .map(([k], i) => `"${k}" = $${i + 1}`)
       .join(', ')
 
     const query = `UPDATE "${table}" SET ${updates}, updated_at = NOW() WHERE id = $${Object.keys(data).length + 1}`

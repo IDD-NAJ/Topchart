@@ -1,12 +1,12 @@
-import { NextRequest, NextResponse } from "next/server";
-import { sql } from "@/lib/db";
 import { requireAuth } from "@/lib/auth";
 import { billService } from "@/lib/bills/service";
+import { sql } from "@/lib/db";
+import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
 // Get provider configuration and status
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     const session = await requireAuth();
     if (!session || session.role !== "ADMIN") {

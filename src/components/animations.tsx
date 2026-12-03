@@ -1,11 +1,11 @@
 "use client"
 
-import { motion, useInView, useMotionValue, useSpring, AnimatePresence } from "framer-motion"
-import { ReactNode, useEffect, useRef } from "react"
+import { useMotionPreference } from "./motion-preferences"
 import { cn } from "@/lib/utils"
+import { motion,useInView,useMotionValue,useSpring } from "framer-motion"
+import { ReactNode, useEffect, useRef } from "react"
 
 const EXPO = [0.16, 1, 0.3, 1] as const
-const SPRING = { type: "spring", stiffness: 260, damping: 22 }
 
 interface AnimatedSectionProps {
   children: ReactNode
@@ -17,9 +17,10 @@ interface AnimatedSectionProps {
 export function PageTransition({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 16 }}
+      data-motion="off"
+      initial={{ opacity: 1, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -8 }}
+      exit={{ opacity: 0.65, y: -8 }}
       transition={{ duration: 0.45, ease: EXPO }}
       className={className}
     >
@@ -42,6 +43,7 @@ export function ScrollReveal({
   once?: boolean
 }) {
   const ref = useRef<HTMLDivElement>(null)
+  const reduced = useMotionPreference()
   const inView = useInView(ref, { once, amount })
   const dirMap = {
     up: { y: 36, x: 0 },
@@ -49,12 +51,13 @@ export function ScrollReveal({
     left: { x: 44, y: 0 },
     right: { x: -44, y: 0 },
   }
-  const hidden = { opacity: 0, ...dirMap[direction] }
+  const hidden = { opacity: 0.65, ...dirMap[direction] }
   return (
     <motion.div
+      data-motion="off"
       ref={ref}
-      initial={hidden}
-      animate={inView ? { opacity: 1, x: 0, y: 0 } : hidden}
+      initial={false}
+      animate={inView && !reduced ? { opacity: [hidden.opacity, 1], x: [hidden.x, 0], y: [hidden.y, 0] } : { opacity: 1, x: 0, y: 0 }}
       transition={{ duration: 0.58, delay, ease: EXPO }}
       className={className}
     >
@@ -82,12 +85,14 @@ export function StaggerReveal({
   stack?: boolean
 }) {
   const ref = useRef<HTMLDivElement>(null)
+  const reduced = useMotionPreference()
   const inView = useInView(ref, { once, amount })
   return (
     <motion.div
+      data-motion="off"
       ref={ref}
-      initial="hidden"
-      animate={inView ? "visible" : "hidden"}
+      initial={false}
+      animate={inView || reduced ? "visible" : undefined}
       variants={{
         hidden: { opacity: 0 },
         visible: { opacity: 1, transition: { staggerChildren: stagger, delayChildren: delay } },
@@ -113,9 +118,10 @@ export function StaggerRevealItem({
   if (stack) {
     return (
       <motion.div
+      data-motion="off"
         variants={{
           hidden: {
-            opacity: 0,
+            opacity: 0.65,
             y: 32 + index * 12,
             scale: 0.94,
             rotateX: 12,
@@ -137,8 +143,9 @@ export function StaggerRevealItem({
   }
   return (
     <motion.div
+      data-motion="off"
       variants={{
-        hidden: { opacity: 0, y: 28 },
+        hidden: { opacity: 0.65, y: 28 },
         visible: { opacity: 1, y: 0, transition: { duration: 0.55, ease: EXPO } },
       }}
       className={className}
@@ -155,6 +162,7 @@ export function HoverCard({ children, className = "", wineGlow = false }: { chil
     : "0 20px 40px -12px rgba(0,105,148,0.22)"
   return (
     <motion.div
+      data-motion="off"
       whileHover={{ y: -6, boxShadow: shadow }}
       whileTap={{ scale: 0.98 }}
       transition={{ duration: 0.22, ease: EXPO }}
@@ -169,6 +177,7 @@ export function HoverCard({ children, className = "", wineGlow = false }: { chil
 export function HoverButton({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
     <motion.div
+      data-motion="off"
       whileHover={{ scale: 1.04 }}
       whileTap={{ scale: 0.96 }}
       transition={{ duration: 0.18, ease: EXPO }}
@@ -182,13 +191,15 @@ export function HoverButton({ children, className = "" }: { children: ReactNode;
 // ─── Animated number count-up ─────────────────────────────────────────────────
 export function CountUp({ value, suffix = "", className = "" }: { value: number; suffix?: string; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null)
+  const reduced = useMotionPreference()
   const inView = useInView(ref, { once: true, amount: 0.5 })
   const motionVal = useMotionValue(0)
   const smoothVal = useSpring(motionVal, { stiffness: 80, damping: 20 })
 
   useEffect(() => {
-    if (inView) motionVal.set(value)
-  }, [inView, value, motionVal])
+    if (reduced) smoothVal.jump(value)
+    else if (inView) motionVal.set(value)
+  }, [inView, value, motionVal, reduced, smoothVal])
 
   useEffect(() => {
     return smoothVal.on("change", (v) => {
@@ -196,7 +207,7 @@ export function CountUp({ value, suffix = "", className = "" }: { value: number;
     })
   }, [smoothVal, suffix])
 
-  return <span ref={ref} className={className}>0{suffix}</span>
+  return <span ref={ref} className={className}>{value.toLocaleString()}{suffix}</span>
 }
 
 // ─── Floating decorative orb ──────────────────────────────────────────────────
@@ -217,6 +228,7 @@ export function FloatingOrb({
   bottom?: string | number
   opacity?: number
 }) {
+  const reduced = useMotionPreference()
   const colorMap = {
     sea: "rgba(0,105,148,1)",
     wine: "rgba(114,47,55,1)",
@@ -224,7 +236,8 @@ export function FloatingOrb({
   }
   return (
     <motion.div
-      animate={{ y: [0, -18, 0], scale: [1, 1.04, 1] }}
+      data-motion="off"
+      animate={reduced ? undefined : { y: [0, -18, 0], scale: [1, 1.04, 1] }}
       transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
       style={{
         position: "absolute",
@@ -249,7 +262,8 @@ export function FloatingOrb({
 export function AnimatedSection({ children, className = "", delay = 0 }: AnimatedSectionProps) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      data-motion="off"
+      initial={{ opacity: 1, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay, ease: EXPO }}
       className={className}
@@ -262,7 +276,8 @@ export function AnimatedSection({ children, className = "", delay = 0 }: Animate
 export function AnimatedCard({ children, className = "", delay = 0 }: AnimatedSectionProps) {
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.95 }}
+      data-motion="off"
+      initial={{ opacity: 1, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.5, delay, ease: EXPO }}
       whileHover={{ y: -4, transition: { duration: 0.2 } }}
@@ -276,7 +291,7 @@ export function AnimatedCard({ children, className = "", delay = 0 }: AnimatedSe
 export function AnimatedText({ children, className = "", delay = 0 }: AnimatedSectionProps) {
   return (
     <motion.span
-      initial={{ opacity: 0, y: 10 }}
+      initial={{ opacity: 1, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay, ease: EXPO }}
       className={className}
@@ -289,7 +304,8 @@ export function AnimatedText({ children, className = "", delay = 0 }: AnimatedSe
 export function StaggerContainer({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
     <motion.div
-      initial="hidden"
+      data-motion="off"
+      initial={false}
       animate="visible"
       variants={{
         hidden: { opacity: 0 },
@@ -305,8 +321,9 @@ export function StaggerContainer({ children, className = "" }: { children: React
 export function StaggerItem({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
     <motion.div
+      data-motion="off"
       variants={{
-        hidden: { opacity: 0, y: 20 },
+        hidden: { opacity: 0.65, y: 20 },
         visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: EXPO } },
       }}
       className={className}
@@ -320,7 +337,8 @@ export function FadeIn({ children, className = "", delay = 0, direction = "up" }
   const directionMap = { up: { y: 20, x: 0 }, down: { y: -20, x: 0 }, left: { x: 20, y: 0 }, right: { x: -20, y: 0 } }
   return (
     <motion.div
-      initial={{ opacity: 0, ...directionMap[direction] }}
+      data-motion="off"
+      initial={{ opacity: 1, ...directionMap[direction] }}
       animate={{ opacity: 1, x: 0, y: 0 }}
       transition={{ duration: 0.5, delay, ease: EXPO }}
       className={className}
@@ -333,7 +351,8 @@ export function FadeIn({ children, className = "", delay = 0, direction = "up" }
 export function ScaleIn({ children, className = "", delay = 0 }: AnimatedSectionProps) {
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.9 }}
+      data-motion="off"
+      initial={{ opacity: 1, scale: 0.9 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.5, delay, ease: EXPO }}
       className={className}
@@ -346,6 +365,7 @@ export function ScaleIn({ children, className = "", delay = 0 }: AnimatedSection
 export function HoverScale({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
     <motion.div
+      data-motion="off"
       whileHover={{ scale: 1.02 }}
       whileTap={{ scale: 0.98 }}
       transition={{ duration: 0.2 }}

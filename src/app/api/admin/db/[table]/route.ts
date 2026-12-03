@@ -1,6 +1,7 @@
-import { NextRequest, NextResponse } from "next/server";
+import { withAdminApiErrors } from "@/lib/admin-api";
 import { requireAdmin } from "@/lib/admin-auth";
 import { sql, sqlUnsafe } from "@/lib/db";
+import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -55,7 +56,11 @@ function coerceValue(dataType: string, raw: any) {
   if (raw === "" || raw === undefined) return null;
   if (raw === null) return null;
   const t = String(dataType).toLowerCase();
-  if (t.includes("boolean")) return raw === true || raw === "true" || raw === "1" || raw === 1;
+  if (t.includes("boolean")) {
+    if ([true, "true", "1", 1].includes(raw)) return true;
+    if ([false, "false", "0", 0].includes(raw)) return false;
+    return null;
+  }
   if (t.includes("int") || t.includes("numeric") || t.includes("decimal") || t.includes("real") || t.includes("double")) {
     const n = typeof raw === "number" ? raw : Number(raw);
     if (!Number.isFinite(n)) return null;
@@ -85,7 +90,7 @@ function validatePayload(tableColumns: { name: string; dataType: string; isNulla
 
   for (const [key, value] of Object.entries(payload || {})) {
     const col = colMap.get(key);
-    if (!col) continue;
+    if (!col || (mode === "update" && col.isPrimaryKey)) continue;
     if (mode === "create" && col.isPrimaryKey && col.defaultValue) {
       // Let DB generate PK if default exists
       continue;
@@ -103,8 +108,8 @@ function validatePayload(tableColumns: { name: string; dataType: string; isNulla
       const isGenerated = c.isPrimaryKey && !!c.defaultValue;
       if (isGenerated) continue;
       const provided = Object.prototype.hasOwnProperty.call(out, c.name);
-      if (!provided) continue;
-      if (!c.isNullable && out[c.name] == null && c.defaultValue == null) {
+      if (!provided && c.defaultValue != null) continue;
+      if (!c.isNullable && (!provided || out[c.name] == null) && c.defaultValue == null) {
         errors[c.name] = "Required";
       }
     }
@@ -113,7 +118,7 @@ function validatePayload(tableColumns: { name: string; dataType: string; isNulla
   return { data: out, errors };
 }
 
-export async function GET(request: NextRequest, context: { params: Promise<{ table: string }> }) {
+export const GET = withAdminApiErrors(async function GET(request: NextRequest, context: { params: Promise<{ table: string }> }) {
   const admin = await requireAdmin();
   if (!admin.ok) {
     return NextResponse.json({ success: false, error: admin.error }, { status: admin.status });
@@ -141,7 +146,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ tab
 
   const where =
     q && textCols.length
-      ? `WHERE ${textCols.map((c) => `${safeIdent(c)} ILIKE '%' || $1 || '%'`).join(" OR ")}`
+      ? `WHERE ${textCols.map((c) => `CAST(${safeIdent(c)} AS TEXT) ILIKE '%' || $1 || '%'`).join(" OR ")}`
       : "";
   const args = q && textCols.length ? [q] : [];
 
@@ -164,9 +169,9 @@ export async function GET(request: NextRequest, context: { params: Promise<{ tab
     },
     { status: 200 }
   );
-}
+});
 
-export async function POST(request: NextRequest, context: { params: Promise<{ table: string }> }) {
+export const POST = withAdminApiErrors(async function POST(request: NextRequest, context: { params: Promise<{ table: string }> }) {
   const admin = await requireAdmin();
   if (!admin.ok) {
     return NextResponse.json({ success: false, error: admin.error }, { status: admin.status });
@@ -200,9 +205,9 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ta
   const created = await sqlUnsafe(insertSql, values);
 
   return NextResponse.json({ success: true, row: (created as any[])[0] }, { status: 200 });
-}
+});
 
-export async function PUT(request: NextRequest, context: { params: Promise<{ table: string }> }) {
+export const PUT = withAdminApiErrors(async function PUT(request: NextRequest, context: { params: Promise<{ table: string }> }) {
   const admin = await requireAdmin();
   if (!admin.ok) {
     return NextResponse.json({ success: false, error: admin.error }, { status: admin.status });
@@ -250,9 +255,9 @@ export async function PUT(request: NextRequest, context: { params: Promise<{ tab
     return NextResponse.json({ success: false, error: "Not found." }, { status: 404 });
   }
   return NextResponse.json({ success: true, row: (updated as any[])[0] }, { status: 200 });
-}
+});
 
-export async function DELETE(request: NextRequest, context: { params: Promise<{ table: string }> }) {
+export const DELETE = withAdminApiErrors(async function DELETE(request: NextRequest, context: { params: Promise<{ table: string }> }) {
   const admin = await requireAdmin();
   if (!admin.ok) {
     return NextResponse.json({ success: false, error: admin.error }, { status: admin.status });
@@ -281,5 +286,5 @@ export async function DELETE(request: NextRequest, context: { params: Promise<{ 
   await sqlUnsafe(delSql, ids.map(String));
 
   return NextResponse.json({ success: true, deleted: ids.length }, { status: 200 });
-}
+});
 

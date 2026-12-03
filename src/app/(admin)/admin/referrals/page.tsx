@@ -1,22 +1,22 @@
 "use client"
 
-import React, { useState } from "react"
-import useSWR from "swr"
-import { toast } from "sonner"
-import { adminFetcher, adminMutate, formatCurrency, formatDate } from "@/lib/admin-fetcher"
 import { AdminPageShell, AdminTableShell, AdminTableHeader, EmptyState, StatCard } from "@/components/admin/AdminPageShell"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import {
+  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table"
-import {
-  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
-} from "@/components/ui/dialog"
+import { adminFetcher, adminMutate, formatCurrency, formatDate } from "@/lib/admin-fetcher"
 import { Gift, RefreshCw, Search, Settings, Users, TrendingUp } from "lucide-react"
+import { useState } from "react"
+import { toast } from "sonner"
+import useSWR from "swr"
 
 interface Referral {
   id: string
@@ -125,7 +125,7 @@ export default function AdminReferralsPage() {
           <div className="flex flex-wrap gap-6 text-sm">
             <div>
               <p className="text-muted-foreground text-xs">Reward Amount</p>
-              <p className="font-bold text-lg mt-0.5" style={{ color: "var(--marketing-accent,#F38F20)" }}>
+              <p className="font-bold text-lg mt-0.5" style={{ color: "var(--marketing-accent,#1648a3)" }}>
                 {formatCurrency(settings.referral_reward_amount ?? 0)}
               </p>
             </div>
@@ -201,7 +201,7 @@ export default function AdminReferralsPage() {
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Settings className="w-5 h-5" style={{ color: "var(--marketing-accent,#F38F20)" }} />
+              <Settings className="w-5 h-5" style={{ color: "var(--marketing-accent,#1648a3)" }} />
               Referral Program Settings
             </DialogTitle>
             <DialogDescription>Configure how the referral program rewards users.</DialogDescription>

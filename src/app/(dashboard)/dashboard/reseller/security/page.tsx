@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { toast } from "sonner";
 import { Shield, AlertTriangle, CheckCircle, Clock, FileText, Activity, Loader2 } from "lucide-react";
+import { useState, useEffect } from "react";
+import { toast } from "sonner";
 
 interface FraudAlert {
   id: string;
@@ -52,7 +52,7 @@ export default function ResellerSecurityPage() {
         setAuditLogs(data.auditLogs);
         setStats(data.stats);
       }
-    } catch (error) {
+    } catch  {
       toast.error("Failed to load security data");
     } finally {
       setLoading(false);
@@ -82,7 +82,7 @@ export default function ResellerSecurityPage() {
       } else {
         toast.error(data.error || "Failed to resolve alert");
       }
-    } catch (error) {
+    } catch  {
       toast.error("Failed to resolve alert");
     }
   };

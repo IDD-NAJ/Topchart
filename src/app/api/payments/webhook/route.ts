@@ -1,10 +1,9 @@
+import { durableWebhook } from "@/lib/platform/webhooks";
+import { fulfillBillCheckout } from "@/lib/bill-checkout";
+import { paymentMatchesTransaction } from "@/lib/payment-integrity";
 export const dynamic = "force-dynamic";
 
-import { NextRequest, NextResponse } from "next/server";
 import { sql } from "@/lib/db";
-import { finalizeResellerApplicationPayment } from "@/lib/reseller-payment";
-import { validatePaystackWebhook } from "@/lib/paystack-utils";
-import { checkAndCreditReferrer } from "@/lib/referral-utils";
 import { processGuestOrderPayment } from "@/lib/guest-fulfillment";
 import {
   createProxyConnection,
@@ -12,8 +11,12 @@ import {
   ProxyType,
   PROXY_TYPE_LABELS,
 } from "@/lib/nineproxy";
+import { validatePaystackWebhook } from "@/lib/paystack-utils";
+import { checkAndCreditReferrer } from "@/lib/referral-utils";
+import { finalizeResellerApplicationPayment } from "@/lib/reseller-payment";
+import { NextRequest, NextResponse } from "next/server";
 
-const AMOUNT_TOLERANCE_PCT = 0.02;
+
 
 const SERVICE_PURCHASE_TYPES = new Set([
   "data",
@@ -26,7 +29,7 @@ const SERVICE_PURCHASE_TYPES = new Set([
   "verification_ltr",
 ]);
 
-export async function POST(req: NextRequest) {
+async function handleWebhook(req: NextRequest) {
   try {
     const rawBody = await req.text();
     const signature = req.headers.get("x-paystack-signature") ?? "";
@@ -69,7 +72,7 @@ export async function POST(req: NextRequest) {
           }
         } catch (guestErr) {
           console.error(`[Paystack Webhook] Guest order processing error for ${reference}:`, guestErr);
-          // Fall through — reconciliation can retry later.
+          return NextResponse.json({ error: "Guest payment processing could not complete" }, { status: 503 });
         }
 
         console.warn(`[Paystack Webhook] Transaction ${reference} not found in DB`);
@@ -98,7 +101,7 @@ export async function POST(req: NextRequest) {
       );
       const expectedCharge =
         metaChargeAmount > 0 ? metaChargeAmount : expectedAmount;
-      if (expectedCharge > 0 && Math.abs(paidAmount - expectedCharge) / expectedCharge > AMOUNT_TOLERANCE_PCT) {
+      if (!paymentMatchesTransaction(transaction, data)) {
         console.error(`[Paystack Webhook] Amount mismatch for ${reference}: expected charge ${expectedCharge}, got ${paidAmount}`);
         await sql`
           UPDATE transactions
@@ -129,12 +132,13 @@ export async function POST(req: NextRequest) {
           });
         } catch (err) {
           console.error(`[Paystack Webhook] Reseller finalization failed for ${reference}:`, err);
+          throw err;
         }
         return NextResponse.json({ received: true }, { status: 200 });
       }
 
       const isServicePurchase = SERVICE_PURCHASE_TYPES.has(paymentType);
-      const txUserId = userId || transaction.user_id;
+      const txUserId = transaction.user_id;
 
       if (isServicePurchase && (transaction.status === "failed" || transaction.status === "refunded")) {
         const alreadyRefunded = transaction.metadata?.refunded_to_wallet === true;
@@ -157,7 +161,7 @@ export async function POST(req: NextRequest) {
         console.log(`[Paystack Webhook] Service purchase ${reference} failed but Paystack succeeded — crediting wallet`);
         try {
           await sql`
-            UPDATE transactions
+            WITH claimed AS (UPDATE transactions
             SET status = 'refunded',
                 metadata = COALESCE(metadata, '{}'::jsonb) || ${JSON.stringify({
                   webhook_at: new Date().toISOString(),
@@ -173,86 +177,31 @@ export async function POST(req: NextRequest) {
                 paid_at = ${data.paid_at ? new Date(data.paid_at).toISOString() : null},
                 updated_at = NOW()
             WHERE reference = ${reference}
+              AND status IN ('failed', 'refunded')
+              AND COALESCE((metadata->>'refunded_to_wallet')::boolean, false) = false
+            RETURNING user_id, amount)
+            UPDATE users SET wallet_balance = COALESCE(wallet_balance, 0) + claimed.amount
+            FROM claimed WHERE users.id::text = claimed.user_id::text
           `;
 
           if (txUserId) {
-            await sql`
-              UPDATE users
-              SET wallet_balance = wallet_balance + ${expectedAmount}
-              WHERE id::text = ${String(txUserId)}
-            `;
             console.log(`[Paystack Webhook] Credited GHS ${expectedAmount} to wallet for user ${txUserId} (ref: ${reference})`);
           }
         } catch (dbError) {
           console.error(`[Paystack Webhook] DB error crediting wallet for failed service ${reference}:`, dbError);
+          throw dbError;
         }
         return NextResponse.json({ received: true, refunded_to_wallet: true }, { status: 200 });
       }
 
-      // Auto-finalize giftcards on Paystack success
-      if ((paymentType === "giftcard") && transaction.status === "pending") {
-        try {
-          const meta = (transaction.metadata || {}) as Record<string, unknown>;
-          let code: string | undefined = typeof meta.code === "string" ? meta.code : undefined;
-          if (!code) {
-            const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-            const seg = () => Array.from({ length: 4 }).map(() => chars[Math.floor(Math.random() * chars.length)]).join("");
-            code = `${seg()}-${seg()}-${seg()}-${seg()}`;
-          }
-          await sql`
-            UPDATE transactions
-            SET status = 'completed',
-                metadata = COALESCE(metadata, '{}'::jsonb) || ${JSON.stringify({
-                  giftcard_code: null,
-                })}::jsonb,
-                payment_channel = ${data.channel},
-                card_type = ${data.authorization?.card_type},
-                card_last4 = ${data.authorization?.last4},
-                bank_name = ${data.authorization?.bank},
-                paid_at = ${data.paid_at ? new Date(data.paid_at).toISOString() : null},
-                ip_address = ${data.ip_address},
-                updated_at = NOW()
-            WHERE reference = ${reference}
-          `;
-          await sql`
-            UPDATE transactions
-            SET metadata = metadata || jsonb_build_object('code', ${code}, 'paystack_id', ${data.id}, 'gateway_response', ${data.gateway_response})
-            WHERE reference = ${reference}
-          `;
-        } catch (dbError) {
-          console.error(`[Paystack Webhook] Giftcard finalize error ${reference}:`, dbError);
-        }
-        return NextResponse.json({ received: true, giftcard_completed: true }, { status: 200 });
+      if (paymentType === "bill_payment" && transaction.status === "pending") {
+        await sql`UPDATE transactions SET metadata = COALESCE(metadata, '{}'::jsonb) || '{"payment_verified":true}'::jsonb WHERE reference = ${reference}`;
+        await fulfillBillCheckout(reference);
+        return NextResponse.json({ received: true });
       }
-
-      // Auto-finalize bills on Paystack success
-      if ((paymentType === "bill_payment") && transaction.status === "pending") {
-        try {
-          const receipt = `RCT-${Date.now()}`;
-          await sql`
-            UPDATE transactions
-            SET status = 'completed',
-                metadata = COALESCE(metadata, '{}'::jsonb) || ${JSON.stringify({
-                  receipt: null,
-                })}::jsonb,
-                payment_channel = ${data.channel},
-                card_type = ${data.authorization?.card_type},
-                card_last4 = ${data.authorization?.last4},
-                bank_name = ${data.authorization?.bank},
-                paid_at = ${data.paid_at ? new Date(data.paid_at).toISOString() : null},
-                ip_address = ${data.ip_address},
-                updated_at = NOW()
-            WHERE reference = ${reference}
-          `;
-          await sql`
-            UPDATE transactions
-            SET metadata = metadata || jsonb_build_object('receipt', ${receipt}, 'paystack_id', ${data.id}, 'gateway_response', ${data.gateway_response})
-            WHERE reference = ${reference}
-          `;
-        } catch (dbError) {
-          console.error(`[Paystack Webhook] Bill finalize error ${reference}:`, dbError);
-        }
-        return NextResponse.json({ received: true, bill_completed: true }, { status: 200 });
+      if (paymentType === "giftcard" && transaction.status === "pending") {
+        await sql`UPDATE transactions SET status = 'processing', metadata = COALESCE(metadata, '{}'::jsonb) || '{"payment_verified":true,"manual_fulfillment_required":true}'::jsonb WHERE reference = ${reference} AND status = 'pending'`;
+        return NextResponse.json({ received: true, fulfillment_pending: true });
       }
 
       if (isServicePurchase && transaction.status === "pending") {
@@ -260,6 +209,8 @@ export async function POST(req: NextRequest) {
         
         // Handle proxy purchases specially - create the proxy connection
         if (paymentType === "proxy") {
+          const claim = await sql`UPDATE transactions SET status = 'processing', updated_at = NOW() WHERE reference = ${reference} AND status = 'pending' RETURNING id`;
+          if (!claim.length) return NextResponse.json({ received: true, processing: true });
           try {
             const proxyMetadata = transaction.metadata as {
               proxyType?: number;
@@ -334,31 +285,19 @@ export async function POST(req: NextRequest) {
             console.error(`[Paystack Webhook] Proxy creation failed for ${reference}:`, proxyError);
             // Credit wallet as fallback
             await sql`
-              UPDATE transactions
-              SET status = 'refunded',
-                  metadata = COALESCE(metadata, '{}'::jsonb) || ${JSON.stringify({
-                    webhook_at: new Date().toISOString(),
-                    paystack_id: data.id,
-                    paid_at: data.paid_at,
-                    channel: data.channel,
-                    gateway_response: data.gateway_response,
-                    proxy_creation_failed: true,
-                    refunded_to_wallet: true,
-                })}::jsonb,
-                  payment_channel = ${data.channel},
-                  paid_at = ${data.paid_at ? new Date(data.paid_at).toISOString() : null},
-                  updated_at = NOW()
-              WHERE reference = ${reference}
+              WITH claimed AS (
+                UPDATE transactions
+                SET status = 'refunded',
+                    metadata = COALESCE(metadata, '{}'::jsonb) || '{"proxy_creation_failed":true,"refunded_to_wallet":true}'::jsonb,
+                    updated_at = NOW()
+                WHERE reference = ${reference}
+                  AND COALESCE((metadata->>'refunded_to_wallet')::boolean, false) = false
+                  AND status NOT IN ('success', 'completed')
+                RETURNING user_id, amount
+              )
+              UPDATE users SET wallet_balance = COALESCE(wallet_balance, 0) + claimed.amount
+              FROM claimed WHERE users.id::text = claimed.user_id::text
             `;
-            
-            if (txUserId) {
-              await sql`
-                UPDATE users
-                SET wallet_balance = wallet_balance + ${expectedAmount}
-                WHERE id::text = ${String(txUserId)}
-              `;
-              console.log(`[Paystack Webhook] Credited GHS ${expectedAmount} to wallet for failed proxy creation (ref: ${reference})`);
-            }
             return NextResponse.json({ received: true, refunded: true, error: "Proxy creation failed" }, { status: 200 });
           }
         }
@@ -446,6 +385,8 @@ export async function POST(req: NextRequest) {
     console.error("[Paystack Webhook] Processing error:", {
       error: error instanceof Error ? error.message : String(error),
     });
-    return NextResponse.json({ received: true, error: "Processing failed - will reconcile" }, { status: 200 });
+    return NextResponse.json({ received: true, error: "Processing failed - will reconcile" }, { status: 500 });
   }
 }
+
+export const POST = durableWebhook("paystack", handleWebhook);

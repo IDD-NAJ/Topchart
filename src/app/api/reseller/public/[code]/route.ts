@@ -1,12 +1,10 @@
-import { NextRequest, NextResponse } from "next/server";
 import { sql } from "@/lib/db";
+import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function GET(
-  request: NextRequest,
-  context: { params: Promise<{ code: string }> }
+export async function GET(_request: NextRequest, context: { params: Promise<{ code: string }> }
 ) {
   try {
     const params = await context.params;

@@ -1,9 +1,10 @@
+import { paymentMatchesTransaction } from "@/lib/payment-integrity";
 export const dynamic = "force-dynamic";
 
-import { NextRequest, NextResponse } from "next/server";
-import { cookies } from "next/headers";
 import { sql } from "@/lib/db";
 import { verifyPaystackTransaction } from "@/lib/paystack";
+import { cookies } from "next/headers";
+import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(request: NextRequest) {
   try {
@@ -90,6 +91,7 @@ export async function GET(request: NextRequest) {
     const paystackStatus = paystackData.status;
 
     if (paystackStatus === "success") {
+      if (!paymentMatchesTransaction(transaction, paystackData)) return NextResponse.json({ success: false, error: "Payment amount or currency does not match" }, { status: 400 });
       const paidAmount = paystackData.amount / 100;
       const txMetadata = (transaction.metadata || {}) as Record<string, unknown>;
       const txType = String(txMetadata.payment_type || transaction.type || "").toLowerCase();

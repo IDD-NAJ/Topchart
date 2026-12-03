@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { toast } from "sonner";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { BarChart3, TrendingUp, TrendingDown, DollarSign, Users, ShoppingCart, MapPin, Calendar, Loader2 } from "lucide-react";
+import { useState, useEffect } from "react";
+import { toast } from "sonner";
 
 interface DailyStat {
   date: string;
@@ -27,6 +27,27 @@ interface CategoryStat {
   count: number;
   total: number;
 }
+
+const MiniBarChart = ({ data, valueKey }: { data: any[], valueKey: string }) => {
+    const max = Math.max(...data.map(d => parseFloat(d[valueKey]) || 0));
+    return (
+      <div className="flex items-end gap-1 h-24">
+        {data.slice(-14).map((d, i) => {
+          const value = parseFloat(d[valueKey]) || 0;
+          const height = max > 0 ? (value / max) * 100 : 0;
+          return (
+            <div
+              key={i}
+              className="flex-1 bg-slate-300 hover:bg-slate-400 transition-colors rounded-t"
+              style={{ height: `${height}%` }}
+              title={`${d.date || d.category}: ${value}`}
+            />
+          );
+        })}
+      </div>
+    );
+  };
+
 
 export default function ResellerAnalyticsPage() {
   const [summary, setSummary] = useState({
@@ -67,7 +88,7 @@ export default function ResellerAnalyticsPage() {
         setTrends(data.trends);
         setCommissionHistory(data.commissionHistory || []);
       }
-    } catch (error) {
+    } catch  {
       toast.error("Failed to load analytics data");
     } finally {
       setLoading(false);
@@ -75,25 +96,6 @@ export default function ResellerAnalyticsPage() {
   };
 
   // Simple bar chart component
-  const MiniBarChart = ({ data, valueKey }: { data: any[], valueKey: string }) => {
-    const max = Math.max(...data.map(d => parseFloat(d[valueKey]) || 0));
-    return (
-      <div className="flex items-end gap-1 h-24">
-        {data.slice(-14).map((d, i) => {
-          const value = parseFloat(d[valueKey]) || 0;
-          const height = max > 0 ? (value / max) * 100 : 0;
-          return (
-            <div
-              key={i}
-              className="flex-1 bg-slate-300 hover:bg-slate-400 transition-colors rounded-t"
-              style={{ height: `${height}%` }}
-              title={`${d.date || d.category}: ${value}`}
-            />
-          );
-        })}
-      </div>
-    );
-  };
 
   if (loading) {
     return (

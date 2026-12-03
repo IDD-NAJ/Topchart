@@ -1,6 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
-import { cookies } from "next/headers";
 import { sql, isPgMissingRelation } from "@/lib/db";
+import { cookies } from "next/headers";
+import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -101,7 +101,6 @@ export async function GET(request: NextRequest) {
     if (isPgMissingRelation(error)) {
       const { searchParams } = new URL(request.url);
       const page = parseInt(searchParams.get("page") || "1");
-      const limit = parseInt(searchParams.get("limit") || "10");
       return NextResponse.json({
         success: true,
         activities: [],

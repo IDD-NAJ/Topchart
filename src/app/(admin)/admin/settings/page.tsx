@@ -1,17 +1,8 @@
 "use client"
 
-import React, { useState } from "react"
-import useSWR from "swr"
-import { toast } from "sonner"
-import { adminFetcher, adminMutate, formatDateTime } from "@/lib/admin-fetcher"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Switch } from "@/components/ui/switch"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import {
   Dialog,
   DialogContent,
@@ -20,7 +11,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { Label } from "@/components/ui/label"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Switch } from "@/components/ui/switch"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Textarea } from "@/components/ui/textarea"
+import { adminFetcher, adminMutate, formatDateTime } from "@/lib/admin-fetcher"
 import { RefreshCw, Wrench, Settings2, Database, AlertCircle } from "lucide-react"
+import { useState } from "react"
+import { toast } from "sonner"
+import useSWR from "swr"
 
 interface ServiceStatus {
   id: string

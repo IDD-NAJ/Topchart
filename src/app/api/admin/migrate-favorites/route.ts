@@ -1,14 +1,14 @@
 export const dynamic = "force-dynamic";
 
-import fs from "fs";
-import path from "path";
-import { NextRequest, NextResponse } from "next/server";
-import { sqlUnsafe } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin-auth";
+import { sqlUnsafe } from "@/lib/db";
+import fs from "fs";
+import { NextResponse } from "next/server";
+import path from "path";
 
 export const runtime = "nodejs";
 
-export async function POST(request: NextRequest) {
+export async function POST() {
   try {
     const adminCheck = await requireAdmin();
     if (!adminCheck.ok) {

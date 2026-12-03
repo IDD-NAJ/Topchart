@@ -1,6 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
 import { sql } from "@/lib/db";
 import { cookies } from "next/headers";
+import { NextRequest, NextResponse } from "next/server";
 
 interface RateLimitConfig {
   windowMs: number; // Time window in milliseconds
@@ -37,7 +37,7 @@ function getClientIP(req: NextRequest): string {
   return ip;
 }
 
-async function getUserId(req: NextRequest): Promise<string | null> {
+async function getUserId(_req: NextRequest): Promise<string | null> {
   try {
     const cookieStore = await cookies();
     const sessionToken = cookieStore.get("session_token")?.value;
@@ -87,6 +87,10 @@ function checkRateLimit(
       count: 1,
       resetTime: now + config.windowMs,
     };
+    if (rateLimitStore.size >= 10000) {
+      const oldest = rateLimitStore.keys().next().value;
+      if (oldest) rateLimitStore.delete(oldest);
+    }
     rateLimitStore.set(key, newRecord);
     
     return {
@@ -161,8 +165,9 @@ export function withRateLimit(config?: Partial<RateLimitConfig> & { type?: keyof
       const userId = await getUserId(req);
       const ip = getClientIP(req);
       
-      const key = userId ? `user:${userId}` : `ip:${ip}`;
-      const keyWithEndpoint = `${key}:${req.nextUrl.pathname}`;
+      const key = mergedConfig.keyGenerator?.(req) || (userId ? `user:${userId}` : `ip:${ip}`);
+      const endpoint = req.nextUrl.pathname.startsWith("/api/track/") ? "/api/track" : req.nextUrl.pathname;
+      const keyWithEndpoint = `${key}:${endpoint}`;
       
       const result = checkRateLimit(keyWithEndpoint, mergedConfig);
       

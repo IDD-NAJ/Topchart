@@ -1,5 +1,5 @@
-import { createClient } from "@supabase/supabase-js";
 import { getSupabaseStorageEnv } from "@/lib/env";
+import { createClient } from "@supabase/supabase-js";
 import fs from "fs";
 import path from "path";
 import { v4 as uuidv4 } from "uuid";
@@ -351,7 +351,7 @@ async function uploadToSupabase(
   // Signal initial progress
   onProgress?.(10);
 
-  const { data, error } = await client.storage
+  const { error } = await client.storage
     .from(bucketName)
     .upload(storagePath, buffer, {
       upsert: false,

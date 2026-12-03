@@ -1,15 +1,16 @@
-"use client"
+"use client";
+import { useEffectEvent } from "react";
 
-import { useEffect, useState, Suspense, useCallback } from "react"
-import { useSearchParams } from "next/navigation"
-import Link from "next/link"
-import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
+import { trackAdsPurchase, adsValueFromData } from "@/lib/ads"
 import { formatCurrency } from "@/lib/networks"
 import { cn } from "@/lib/utils"
 import { Loader2, CheckCircle, XCircle, Copy, Check, ArrowLeft, RefreshCw, MessageSquare, History, AlertCircle } from "lucide-react"
-import { trackAdsPurchase, adsValueFromData } from "@/lib/ads"
+import Link from "next/link"
+import { useSearchParams } from "next/navigation"
+import { useEffect, useState, Suspense, useCallback } from "react"
 
 type State =
   | { phase: "verifying" }
@@ -64,7 +65,7 @@ function CallbackContent() {
             value: adsValueFromData(data?.data as Record<string, unknown> | undefined),
             currency: "GHS",
           })
-        } catch {}
+        } catch { void 0; }
       } else if (data?.data?.status === "pending" && attempts < 5) {
         setState({ phase: "pending" })
         setAttempts((a) => a + 1)
@@ -85,12 +86,13 @@ function CallbackContent() {
     }
   }
 
+  const onEffectVerify94 = useEffectEvent((...args: Parameters<typeof verify>) => verify(...args));
   useEffect(() => {
     if (!reference) {
       setState({ phase: "error", message: "No payment reference found." })
       return
     }
-    verify()
+    onEffectVerify94()
   }, [reference])
 
   const successNumberId = state.phase === "success" ? state.number_id : null

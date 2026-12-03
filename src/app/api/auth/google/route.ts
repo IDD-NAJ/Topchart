@@ -1,9 +1,9 @@
 export const dynamic = "force-dynamic";
 
-import { NextRequest, NextResponse } from "next/server";
 import { generateOAuthState, getGoogleEnv, getGoogleRedirectUri } from "@/lib/google-oauth";
 import { withRateLimit } from "@/lib/rate-limit";
 import { shouldUseSecureCookies } from "@/lib/utils";
+import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 
@@ -21,7 +21,6 @@ async function handler(request: NextRequest) {
     
     // Force callback URL to use production domain in production
     if (process.env.NODE_ENV === "production") {
-      const productionUrl = "https://topchart.store";
       try {
         const callbackObj = new URL(callbackUrl, request.url);
         if (callbackObj.hostname !== "topchart.store" && callbackObj.hostname !== "www.topchart.store") {
@@ -35,7 +34,7 @@ async function handler(request: NextRequest) {
       }
     }
 
-    const { state, challenge } = generateOAuthState(callbackUrl);
+    const { state, challenge, verifier } = generateOAuthState(callbackUrl);
 
     const redirectUri = getGoogleRedirectUri(request);
     
@@ -57,13 +56,14 @@ async function handler(request: NextRequest) {
 
     const response = NextResponse.redirect(authUrl.toString());
 
+    response.cookies.set("google_oauth_verifier", verifier, { httpOnly: true, secure: shouldUseSecureCookies(), sameSite: "lax", maxAge: 600, path: "/" });
+
     response.cookies.set("google_oauth_state", state, {
       httpOnly: true,
       secure: shouldUseSecureCookies(),
       sameSite: "lax",
       maxAge: 600,
       path: "/",
-      domain: process.env.NODE_ENV === "production" ? ".topchart.store" : undefined,
     });
 
     response.cookies.set("callback_url", callbackUrl, {
@@ -72,7 +72,6 @@ async function handler(request: NextRequest) {
       sameSite: "lax",
       maxAge: 600,
       path: "/",
-      domain: process.env.NODE_ENV === "production" ? ".topchart.store" : undefined,
     });
 
     return response;

@@ -1,9 +1,5 @@
 'use client'
 
-import React, { useState, useEffect, useRef } from 'react'
-import useSWR from 'swr'
-import { toast } from 'sonner'
-import { adminFetcher, adminMutate, formatDateTime } from '@/lib/admin-fetcher'
 import {
   AdminPageShell,
   AdminTableShell,
@@ -11,11 +7,26 @@ import {
   EmptyState,
   StatCard,
 } from '@/components/admin/AdminPageShell'
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { Badge } from '@/components/ui/badge'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
 import {
@@ -26,23 +37,12 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog'
+import { Textarea } from '@/components/ui/textarea'
+import { adminFetcher,adminMutate } from '@/lib/admin-fetcher'
 import { Image, RefreshCw, Plus, Pencil, Eye, Trash2, Search, X, UserPlus } from 'lucide-react'
+import { useEffect,useRef,useState } from 'react'
+import { toast } from 'sonner'
+import useSWR from 'swr'
 
 interface UserSearchResult {
   id: string
@@ -123,7 +123,7 @@ function UserTargetPicker({
               className="inline-flex items-center gap-1 rounded-full bg-primary/10 text-primary text-xs px-2 py-0.5 font-medium"
             >
               {resolvedUsers.get(id) ?? id.slice(0, 8) + '…'}
-              <button type="button" onClick={() => removeUser(id)} className="hover:text-destructive transition-colors">
+              <button aria-label="Remove recipient" type="button" onClick={() => removeUser(id)} className="hover:text-destructive transition-colors">
                 <X className="h-2.5 w-2.5" />
               </button>
             </span>
@@ -456,7 +456,7 @@ export default function AdminBannersPage() {
                       {b.dismissals || 0}
                     </TableCell>
                     <TableCell className="text-right space-x-1">
-                      <Button
+                      <Button aria-label="View details"
                         variant="ghost"
                         size="icon"
                         className="h-7 w-7"
@@ -464,7 +464,7 @@ export default function AdminBannersPage() {
                       >
                         <Eye className="w-3.5 h-3.5" />
                       </Button>
-                      <Button
+                      <Button aria-label="Edit record"
                         variant="ghost"
                         size="icon"
                         className="h-7 w-7"
@@ -472,7 +472,7 @@ export default function AdminBannersPage() {
                       >
                         <Pencil className="w-3.5 h-3.5" />
                       </Button>
-                      <Button
+                      <Button aria-label="Delete record"
                         variant="ghost"
                         size="icon"
                         className="h-7 w-7 text-destructive hover:text-destructive"

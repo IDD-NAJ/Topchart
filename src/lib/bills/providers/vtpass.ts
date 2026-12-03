@@ -376,7 +376,7 @@ export class VtpassProvider implements BillProviderInterface {
 
     if (!result.success || !result.data) {
       return {
-        status: "failed",
+        status: result.error?.retryable ? "pending" : "failed",
         provider: this.name,
         service: request.serviceId,
         amount: request.amount,

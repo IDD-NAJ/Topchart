@@ -1,10 +1,10 @@
 "use client";
 
-import { cn } from "@/lib/utils";
-import { DataBundle, _NETWORKS } from "@/lib/purchase-data";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Wifi, Clock, Star, Sparkles, ArrowRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { DataBundle, _NETWORKS } from "@/lib/purchase-data";
+import { cn } from "@/lib/utils";
+import { ArrowRight,Clock,Star,Wifi } from "lucide-react";
 
 interface PurchaseCardProps {
   bundle: DataBundle;

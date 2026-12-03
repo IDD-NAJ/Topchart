@@ -1,28 +1,25 @@
 "use client"
 
-import React, { useState } from "react"
-import useSWR from "swr"
-import { toast } from "sonner"
-import { adminFetcher, adminMutate, formatDateTime } from "@/lib/admin-fetcher"
 import { AdminPageShell, AdminTableShell, AdminTableHeader, EmptyState, StatCard } from "@/components/admin/AdminPageShell"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import {
+  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table"
-import {
-  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
-} from "@/components/ui/dialog"
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/components/ui/select"
-import Link from "next/link"
+import { Textarea } from "@/components/ui/textarea"
+import { adminFetcher, adminMutate, formatDateTime } from "@/lib/admin-fetcher"
 import { FileText, RefreshCw, Plus, Pencil, Eye, Globe, EyeOff, Image as ImageIcon } from "lucide-react"
+import Link from "next/link"
+import { useState } from "react"
+import { toast } from "sonner"
+import useSWR from "swr"
 
 interface HomepageSection {
   id: string
@@ -99,7 +96,7 @@ export default function AdminCMSPage() {
           <Button variant="outline" size="sm" onClick={() => mutate()}>
             <RefreshCw className="w-4 h-4 mr-1.5" />Refresh
           </Button>
-          <Button size="sm" asChild style={{ backgroundColor: "var(--marketing-accent,#F38F20)" }} className="text-white">
+          <Button size="sm" asChild style={{ backgroundColor: "var(--marketing-accent,#1648a3)" }} className="text-white">
             <Link href="/admin/banners">
               <ImageIcon className="w-4 h-4 mr-1.5" /> Manage Banners
             </Link>
@@ -176,10 +173,10 @@ export default function AdminCMSPage() {
                     <TableCell className="text-sm text-muted-foreground whitespace-nowrap">{formatDateTime(s.updated_at)}</TableCell>
                     <TableCell>
                       <div className="flex gap-1">
-                        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setPreview(s)}>
+                        <Button aria-label="View details" variant="ghost" size="icon" className="h-7 w-7" onClick={() => setPreview(s)}>
                           <Eye className="w-3.5 h-3.5" />
                         </Button>
-                        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEdit(s)}>
+                        <Button aria-label="Edit record" variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEdit(s)}>
                           <Pencil className="w-3.5 h-3.5" />
                         </Button>
                       </div>
@@ -252,7 +249,7 @@ export default function AdminCMSPage() {
               {preview.body && <p className="text-sm text-muted-foreground whitespace-pre-wrap">{preview.body}</p>}
               {preview.cta_text && (
                 <div className="pt-2">
-                  <a href={preview.cta_url || "#"} className="inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold text-white" style={{ backgroundColor: "var(--marketing-accent,#F38F20)" }}>
+                  <a href={preview.cta_url || "#"} className="inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold text-white" style={{ backgroundColor: "var(--marketing-accent,#1648a3)" }}>
                     {preview.cta_text}
                   </a>
                 </div>

@@ -1,14 +1,14 @@
-import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
 import { sql } from "@/lib/db";
 import { verifyPaystackTransaction } from "@/lib/paystack";
 import { checkAndCreditReferrer } from "@/lib/referral-utils";
+import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-export async function POST(request: NextRequest) {
+export async function POST() {
   try {
     const admin = await requireAdmin();
     if (!admin.ok) {

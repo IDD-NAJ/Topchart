@@ -1,9 +1,10 @@
-import crypto from "crypto";
-import { NextRequest, NextResponse } from "next/server";
-import { sql, withTransaction } from "@/lib/db";
+import { durableWebhook } from "@/lib/platform/webhooks";
 import { persistWebhookEvent } from "@/lib/datamart-v2";
+import { sql, withTransaction } from "@/lib/db";
 import { getDatamartEnv } from "@/lib/env";
 import { logger } from "@/lib/logger";
+import crypto from "crypto";
+import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,7 +22,7 @@ function verifySignature(body: string, signature: string, secret: string): boole
   }
 }
 
-export async function POST(request: NextRequest) {
+async function handleWebhook(request: NextRequest) {
   const correlationId = crypto.randomUUID();
 
   try {
@@ -36,6 +37,8 @@ export async function POST(request: NextRequest) {
     } catch (error) {
       logger.warn({ message: "[DataMart] Webhook secret missing", correlationId, error: error instanceof Error ? error.message : error });
     }
+
+    if (!webhookSecret) return NextResponse.json({ error: "Webhook unavailable" }, { status: 503 });
 
     if (webhookSecret) {
       if (!signature) {
@@ -93,7 +96,7 @@ export async function POST(request: NextRequest) {
           provider_confirmed_at: now,
         };
 
-        if (status === "completed" && tx.status !== "success") {
+        if (status === "completed" && ["pending", "processing"].includes(tx.status)) {
           await sql`
             UPDATE transactions
             SET status = 'success',
@@ -103,14 +106,16 @@ export async function POST(request: NextRequest) {
           `;
         } else if ((status === "failed" || status === "refunded") && tx.status !== "failed") {
           await withTransaction(async (query) => {
-            await query(
+            const claimed = await query(
               `UPDATE transactions
                SET status = 'failed',
                    metadata = metadata || $1::jsonb,
                    updated_at = NOW()
-               WHERE reference = $2`,
+               WHERE reference = $2 AND status <> 'failed' AND COALESCE(metadata->>'provider_refunded_at', '') = ''
+               RETURNING id`,
               [JSON.stringify({ ...metadataPatch, provider_refunded_at: now }), tx.reference]
             );
+            if (!claimed.length) return;
             await query(
               `UPDATE users SET wallet_balance = wallet_balance + $1 WHERE id = $2`,
               [Number(tx.amount), tx.user_id]
@@ -126,3 +131,5 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Internal server error", correlationId }, { status: 500 });
   }
 }
+
+export const POST = durableWebhook("datamart", handleWebhook);

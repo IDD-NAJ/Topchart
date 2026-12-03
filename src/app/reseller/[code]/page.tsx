@@ -1,10 +1,10 @@
-import { notFound } from "next/navigation";
-import { getAppOrigin } from "@/lib/app-url";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { getAppOrigin } from "@/lib/app-url";
 import { Building2, MapPin, Phone, Mail, CheckCircle, ExternalLink, Share2 } from "lucide-react";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 
 export const dynamic = "force-static";
 
@@ -21,7 +21,7 @@ interface PublicResellerProfile {
   commission_rate: number;
 }
 
-async function getPublicResellerProfile(code: string): Promise<PublicResellerProfile | null> {
+async function getPublicResellerProfile(_code: string): Promise<PublicResellerProfile | null> {
   // Reseller profiles feature - not yet enabled
   return null;
 }
@@ -60,11 +60,9 @@ export default async function PublicResellerPage({ params }: { params: Promise<{
             <Link href="/" className="flex items-center gap-2">
               <span className="font-marketing-script text-2xl text-[color:var(--marketing-gold)]">Topchart</span>
             </Link>
-            <Link href="/dashboard">
-              <Button variant="outline" size="sm" className="border-white/20 bg-transparent text-white hover:bg-white/10">
+            <Button asChild variant="outline" size="sm" className="border-white/20 bg-transparent text-white hover:bg-white/10"><Link href="/dashboard">
                 My Account
-              </Button>
-            </Link>
+              </Link></Button>
           </div>
         </div>
       </header>
@@ -153,16 +151,14 @@ export default async function PublicResellerPage({ params }: { params: Promise<{
 
             {/* CTA Buttons */}
             <div className="space-y-3 pt-4">
-              <Link href={`/register?ref=${profile.reseller_code}`} className="block">
-                <Button
+              <Button asChild
                   className="w-full rounded-full text-white hover:opacity-95"
                   style={{ backgroundColor: "var(--marketing-accent)" }}
                   size="lg"
-                >
+                ><Link href={`/register?ref=${profile.reseller_code}`} className="block">
                   <ExternalLink className="h-4 w-4 mr-2" />
                   Shop with this Reseller
-                </Button>
-              </Link>
+                </Link></Button>
 
               <Button
                 variant="outline"

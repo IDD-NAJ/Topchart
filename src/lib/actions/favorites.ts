@@ -1,5 +1,6 @@
 "use server"
 
+import { getCurrentUser } from "@/lib/actions/auth";
 import { sql } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 
@@ -15,6 +16,8 @@ export interface Favorite {
 
 export async function getFavorites(userId: string, type?: string) {
   try {
+    const user = await getCurrentUser();
+    if (!user || user.id !== userId) return { success: false, error: "Unauthorized" };
     let result;
     if (type) {
       result = await sql`
@@ -47,6 +50,9 @@ export async function addFavorite(data: {
 }) {
   try {
     const { userId, phoneNumber, name, type = 'general', network } = data;
+    const user = await getCurrentUser();
+    if (!user || user.id !== userId) return { success: false, error: "Unauthorized" };
+    if (!/^\+?[0-9]{8,15}$/.test(phoneNumber)) return { success: false, error: "Enter a valid phone number" };
     
     // Check if already exists to provide better feedback
     const existing = await sql`
@@ -73,10 +79,12 @@ export async function addFavorite(data: {
 
 export async function removeFavorite(id: string, userId: string) {
   try {
-    const result = await sql`DELETE FROM favorites WHERE id = ${id} AND user_id = ${userId}`;
+    const user = await getCurrentUser();
+    if (!user || user.id !== userId) return { success: false, error: "Unauthorized" };
+    await sql`DELETE FROM favorites WHERE id = ${id} AND user_id = ${userId}`;
     revalidatePath("/dashboard/data");
     return { success: true };
-  } catch (error) {
+  } catch  {
     return { success: false, error: "Failed to remove favorite number" };
   }
 }

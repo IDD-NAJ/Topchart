@@ -1,14 +1,12 @@
-import { NextRequest, NextResponse } from "next/server";
-import { cookies } from "next/headers";
 import { sql } from "@/lib/db";
+import { cookies } from "next/headers";
+import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 // DELETE - Delete referral link
-export async function DELETE(
-  request: NextRequest,
-  context: { params: Promise<{ id: string }> }
+export async function DELETE(_request: NextRequest, context: { params: Promise<{ id: string }> }
 ) {
   try {
     const { id } = await context.params;

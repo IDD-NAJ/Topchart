@@ -1,14 +1,14 @@
-"use client"
+"use client";
+import { useEffectEvent } from "react";
 
-import { useState, useEffect } from "react"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { AlertCircle, UserPlus, Shield, Search, Filter } from "lucide-react"
+import { AlertCircle,Search,Shield,UserPlus } from "lucide-react";
+import { useState, useEffect } from "react"
 import { toast } from "sonner"
 
 interface AdminUser {
@@ -64,7 +64,7 @@ export function AdminManagementPanel() {
       } else {
         toast.error("Failed to load users")
       }
-    } catch (error) {
+    } catch  {
       toast.error("Network error")
     } finally {
       setLoading(false)
@@ -96,7 +96,7 @@ export function AdminManagementPanel() {
       } else {
         toast.error(data.error || "Failed to promote user")
       }
-    } catch (error) {
+    } catch  {
       toast.error("Network error")
     }
   }
@@ -120,7 +120,7 @@ export function AdminManagementPanel() {
       } else {
         toast.error(data.error || "Failed to demote user")
       }
-    } catch (error) {
+    } catch  {
       toast.error("Network error")
     }
   }
@@ -155,7 +155,7 @@ export function AdminManagementPanel() {
       } else {
         toast.error(data.error || "Failed to create admin user")
       }
-    } catch (error) {
+    } catch  {
       toast.error("Network error")
     } finally {
       setCreateLoading(false)
@@ -166,8 +166,9 @@ export function AdminManagementPanel() {
     loadUsers(newPage, searchTerm)
   }
 
+  const onEffectLoadUsers170 = useEffectEvent((...args: Parameters<typeof loadUsers>) => loadUsers(...args));
   useEffect(() => {
-    loadUsers()
+    onEffectLoadUsers170()
   }, [])
 
   return (

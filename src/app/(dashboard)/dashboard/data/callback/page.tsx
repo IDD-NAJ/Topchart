@@ -1,12 +1,12 @@
 "use client"
 
-import { Suspense, useEffect, useState } from "react"
-import { useRouter, useSearchParams } from "next/navigation"
-import Link from "next/link"
-import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Loader2, CheckCircle, XCircle, ArrowLeft } from "lucide-react"
+import { Card, CardContent } from "@/components/ui/card"
 import { trackAdsPurchase, adsValueFromData } from "@/lib/ads"
+import { Loader2, CheckCircle, XCircle, ArrowLeft } from "lucide-react"
+import Link from "next/link"
+import { useRouter, useSearchParams } from "next/navigation"
+import { Suspense, useEffect, useState } from "react"
 
 type Phase = "verifying" | "pending" | "success" | "error"
 
@@ -48,7 +48,7 @@ function CallbackInner() {
           const order = d?.order as Record<string, unknown> | null | undefined
           const oref = order?.order_reference ? String(order.order_reference) : ""
           const idk = typeof d?.idempotency_key === "string" ? d.idempotency_key : ""
-          try { trackAdsPurchase(reference, { value: adsValueFromData(d), currency: "GHS" }) } catch {}
+          try { trackAdsPurchase(reference, { value: adsValueFromData(d), currency: "GHS" }) } catch { void 0; }
           const qp = new URLSearchParams()
           if (oref) qp.set("oref", oref)
           if (idk) qp.set("idc", idk)

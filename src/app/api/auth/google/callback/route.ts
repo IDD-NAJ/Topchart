@@ -1,11 +1,12 @@
+import { recordLogin } from "@/lib/platform/core";
 export const dynamic = "force-dynamic";
 
-import { NextRequest, NextResponse } from "next/server";
-import { parseOAuthState, exchangeCodeForTokens, verifyIdToken, fetchUserInfo, encryptToken, getGoogleRedirectUri, type GoogleTokenResponse } from "@/lib/google-oauth";
 import { handleGoogleAuth } from "@/lib/actions/auth";
-import { shouldUseSecureCookies } from "@/lib/utils";
-import { withRateLimit } from "@/lib/rate-limit";
 import { sql } from "@/lib/db";
+import { exchangeCodeForTokens,fetchUserInfo,getGoogleRedirectUri,parseOAuthState,verifyIdToken } from "@/lib/google-oauth";
+import { withRateLimit } from "@/lib/rate-limit";
+import { shouldUseSecureCookies } from "@/lib/utils";
+import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 
@@ -34,7 +35,8 @@ async function handler(request: NextRequest) {
     }
 
     const cookieState = request.cookies.get("google_oauth_state")?.value;
-    if (!cookieState || cookieState !== state) {
+    const cookieVerifier = request.cookies.get("google_oauth_verifier")?.value;
+    if (!cookieState || cookieState !== state || !cookieVerifier) {
       console.error('[GoogleAuth Callback] State mismatch - possible CSRF attack');
       const productionUrl = process.env.NODE_ENV === "production" ? "https://topchart.store" : request.url;
       return NextResponse.redirect(new URL("/login?error=invalid_state", productionUrl), 307);
@@ -76,7 +78,7 @@ async function handler(request: NextRequest) {
     const { tokens, error: tokenError } = await exchangeCodeForTokens(
       code,
       redirectUri,
-      parsedState.pkceVerifier
+      cookieVerifier
     );
 
     if (tokenError || !tokens.access_token) {
@@ -87,7 +89,6 @@ async function handler(request: NextRequest) {
 
     console.log('[GoogleAuth Callback] Token exchange successful');
 
-    let googleSub: string | null = null;
     let googleEmail: string | null = null;
     let googleEmailVerified = false;
     let firstName = "";
@@ -97,7 +98,6 @@ async function handler(request: NextRequest) {
     if (tokens.id_token) {
       const idPayload = await verifyIdToken(tokens.id_token, parsedState.nonce);
       if (idPayload) {
-        googleSub = idPayload.sub;
         googleEmail = idPayload.email;
         googleEmailVerified = idPayload.email_verified ?? false;
         firstName = idPayload.given_name || "";
@@ -114,7 +114,6 @@ async function handler(request: NextRequest) {
         const productionUrl = process.env.NODE_ENV === "production" ? "https://topchart.store" : request.url;
         return NextResponse.redirect(new URL("/login", productionUrl), 307);
       }
-      googleSub = googleSub || userInfo.sub;
       googleEmail = userInfo.email;
       googleEmailVerified = googleEmailVerified || (userInfo.email_verified ?? false);
       if (!firstName) firstName = userInfo.given_name || "";
@@ -122,6 +121,8 @@ async function handler(request: NextRequest) {
       if (!picture) picture = userInfo.picture || null;
       console.log('[GoogleAuth Callback] User info fetched for email:', googleEmail);
     }
+
+    if (!googleEmailVerified) return NextResponse.redirect(new URL("/login?error=unverified_email", request.url), 307);
 
     const normalizedEmail = googleEmail.toLowerCase();
     console.log('[GoogleAuth Callback] Normalized email:', normalizedEmail);
@@ -187,7 +188,7 @@ async function handler(request: NextRequest) {
           <script>
             (function() {
               // Immediately redirect without showing OAuth parameters
-              window.location.replace('${targetUrl.toString()}');
+              window.location.replace(${JSON.stringify(targetUrl.toString()).replace(/</g, "\\u003c")});
             })();
           </script>
           <noscript>
@@ -207,13 +208,13 @@ async function handler(request: NextRequest) {
         },
       });
       // Set auth loading cookie to prevent middleware redirect during auth flow
+      await recordLogin(userId, result.token, request);
       response.cookies.set("auth_loading", "true", {
         httpOnly: true,
         secure: shouldUseSecureCookies(),
         sameSite: "lax",
         maxAge: 30,
         path: "/",
-        domain: process.env.NODE_ENV === "production" ? ".topchart.store" : undefined,
       });
       response.cookies.set("session_token", result.token, {
         httpOnly: true,
@@ -221,9 +222,9 @@ async function handler(request: NextRequest) {
         sameSite: "lax",
         expires: new Date(result.expiresAt),
         path: "/",
-        domain: process.env.NODE_ENV === "production" ? ".topchart.store" : undefined,
       });
       response.cookies.delete("google_oauth_state");
+      response.cookies.delete("google_oauth_verifier");
       console.log('[GoogleAuth Callback] Redirecting to:', targetUrl.toString());
       return response;
     }
@@ -258,7 +259,7 @@ async function handler(request: NextRequest) {
         <script>
           (function() {
             // Immediately redirect without showing OAuth parameters
-            window.location.replace('${targetUrl.toString()}');
+            window.location.replace(${JSON.stringify(targetUrl.toString()).replace(/</g, "\\u003c")});
           })();
         </script>
         <noscript>
@@ -278,13 +279,13 @@ async function handler(request: NextRequest) {
       },
     });
     // Set auth loading cookie to prevent middleware redirect during auth flow
-    response.cookies.set("auth_loading", "true", {
+    await recordLogin(userId, result.token, request);
+      response.cookies.set("auth_loading", "true", {
       httpOnly: true,
       secure: shouldUseSecureCookies(),
       sameSite: "lax",
       maxAge: 30,
       path: "/",
-      domain: process.env.NODE_ENV === "production" ? ".topchart.store" : undefined,
     });
     response.cookies.set("session_token", result.token, {
       httpOnly: true,
@@ -292,9 +293,9 @@ async function handler(request: NextRequest) {
       sameSite: "lax",
       expires: new Date(result.expiresAt),
       path: "/",
-      domain: process.env.NODE_ENV === "production" ? ".topchart.store" : undefined,
     });
     response.cookies.delete("google_oauth_state");
+      response.cookies.delete("google_oauth_verifier");
     console.log('[GoogleAuth Callback] Redirecting existing user to:', targetUrl.toString());
     return response;
   } catch (error) {

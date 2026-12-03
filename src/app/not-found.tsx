@@ -58,7 +58,7 @@ export default function NotFound() {
           <div className="mt-16 pt-8 border-t border-border/50">
             <p className="text-sm text-muted-foreground flex items-center justify-center gap-2">
               <LifeBuoy className="w-4 h-4 text-primary" />
-              Need help? <Link href="/about#contact" className="text-primary hover:underline font-medium">Contact Support</Link>
+              Need help? <Link href="/support" className="text-primary hover:underline font-medium">Contact Support</Link>
             </p>
           </div>
         </div>

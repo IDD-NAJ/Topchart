@@ -26,3 +26,8 @@ public/*.mov
 public/*.avi
 public/homepage/hero_background_video/
 .env
+
+# Local design review and preview artifacts
+/design-review/
+/design-review.zip
+/preview-images/

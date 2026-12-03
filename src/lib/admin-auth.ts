@@ -1,6 +1,8 @@
-import { cookies } from "next/headers";
+import { actorSecurity, digest } from "@/lib/platform/core";
+import { hasPermission } from "@/lib/platform/policy";
 import { sql } from "@/lib/db";
-import { isAdmin, ROLES } from "@/lib/roles";
+import { isAdmin } from "@/lib/roles";
+import { cookies } from "next/headers";
 
 export type AdminAuthResult =
   | {
@@ -21,16 +23,11 @@ export type AdminAuthResult =
  * Reusable function to check if the current user is an admin
  * Returns admin user info if authenticated and authorized, otherwise returns error
  */
-export async function requireAdmin(): Promise<AdminAuthResult> {
+export async function requireAdmin(permission?: string): Promise<AdminAuthResult> {
   const requestId = crypto.randomUUID();
   const startTime = Date.now();
 
   try {
-    // Check if DATABASE_URL is configured before attempting auth
-    if (!process.env.DATABASE_URL) {
-      return { ok: false, status: 503, error: "Database not configured", classification: "db_timeout" };
-    }
-
     const cookieStore = await cookies();
     const sessionToken = cookieStore.get("session_token")?.value;
 
@@ -52,6 +49,7 @@ export async function requireAdmin(): Promise<AdminAuthResult> {
         JOIN users u ON u.id = s.user_id
         WHERE s.token = ${sessionToken}
           AND s.expires_at > NOW()
+        AND LOWER(COALESCE(to_jsonb(u)->>'status', 'active')) NOT IN ('blocked', 'suspended', 'disabled', 'inactive')
         LIMIT 1
       `;
     } catch (e) {
@@ -93,6 +91,9 @@ export async function requireAdmin(): Promise<AdminAuthResult> {
       return { ok: false, status: 403, error: "Access denied", classification: "unauthorized" };
     }
 
+    const state = await actorSecurity(user.user_id, user.email, user.role || "USER", digest(sessionToken));
+    if (!state.role || (permission && !hasPermission(state.role, permission))) return { ok: false, status: 403, error: "Your administrator role does not allow this action" };
+    if (!state.mfaEnabled || !state.mfaVerified) return { ok: false, status: 403, error: "Complete multi-factor verification in Security" };
     console.log("[AUTH] Admin auth success", { requestId, userId: user.user_id, duration });
     return {
       ok: true,

@@ -1,8 +1,8 @@
 export const dynamic = "force-dynamic";
 
-import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
 import { sql, sqlUnsafe } from "@/lib/db";
+import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 
@@ -43,14 +43,14 @@ export async function GET() {
         `SELECT COUNT(*) as cnt FROM data_bundles WHERE COALESCE("isActive", is_active, true) = true`
       ) as Array<{ cnt: string }>;
       totalActivePlans = parseInt(planCount?.cnt || "0", 10);
-    } catch {}
+    } catch { void 0; }
 
     try {
       const [catCount] = await sqlUnsafe(
         `SELECT COUNT(*) as cnt FROM data_bundle_categories`
       ) as Array<{ cnt: string }>;
       totalCategories = parseInt(catCount?.cnt || "0", 10);
-    } catch {}
+    } catch { void 0; }
 
     let status: string;
     let message: string;

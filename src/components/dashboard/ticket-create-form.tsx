@@ -15,10 +15,11 @@ import {
 import { Textarea } from "@/components/ui/textarea"
 import { Loader2 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
-import { TICKET_CATEGORIES, type TicketPriority } from "@/lib/actions/tickets"
+import { TICKET_CATEGORIES, type TicketPriority } from "@/lib/ticket-types"
 
 type TicketCreateFormProps = {
   defaultCategory?: string
+  defaultReference?: string
   onSuccess: (ticketId: string) => void
   onCancel?: () => void
   submitLabel?: string
@@ -34,6 +35,7 @@ function resolveCategory(category?: string) {
 
 export function TicketCreateForm({
   defaultCategory,
+  defaultReference,
   onSuccess,
   onCancel,
   submitLabel = "Submit Ticket",
@@ -43,7 +45,7 @@ export function TicketCreateForm({
   const { toast } = useToast()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [form, setForm] = useState({
-    subject: "",
+    subject: defaultReference ? `Help with order ${defaultReference}` : "",
     message: "",
     priority: "MEDIUM" as TicketPriority,
     category: resolveCategory(defaultCategory),
@@ -58,7 +60,7 @@ export function TicketCreateForm({
       const res = await fetch("/api/dashboard/tickets", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, reference: defaultReference }),
       })
 
       if (res.status === 401) {

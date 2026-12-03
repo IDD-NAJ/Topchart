@@ -1,12 +1,13 @@
-"use client"
+"use client";
+import { BrandLockup } from "@/components/dynamic-header-logo";
+import { useEffectEvent } from "react";
 
-import { useEffect, useState, useRef } from "react"
-import { useSearchParams } from "next/navigation"
-import { Suspense } from "react"
-import Link from "next/link"
-import { CheckCircle2, Copy, ExternalLink, Loader2, RefreshCw } from "lucide-react"
+import { CommerceRecoveryState } from "@/components/commerce-recovery-state";
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
+import { CheckCircle2, Copy, ExternalLink, Loader2, RefreshCw } from "lucide-react"
+import Link from "next/link"
+import { useSearchParams } from "next/navigation"
+import { Suspense,useEffect,useRef,useState } from "react";
 import { toast } from "sonner"
 
 interface OrderDetails {
@@ -86,14 +87,15 @@ function SuccessContent() {
     }
   }
 
+  const onEffectFetchOrder97 = useEffectEvent((...args: Parameters<typeof fetchOrder>) => fetchOrder(...args));
   useEffect(() => {
     if (!fetched.current) {
       fetched.current = true
-      fetchOrder()
+      onEffectFetchOrder97()
     }
     // Auto-refresh every 8s if still processing
     const interval = setInterval(() => {
-      if (order?.fulfillment_status === "processing") fetchOrder(true)
+      if (order?.fulfillment_status === "processing") onEffectFetchOrder97(true)
     }, 8000)
     return () => clearInterval(interval)
   }, [tracking, order?.fulfillment_status])
@@ -104,16 +106,7 @@ function SuccessContent() {
     toast.success("Tracking number copied!")
   }
 
-  if (!tracking) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-center space-y-4">
-          <p className="text-muted-foreground">No tracking number provided.</p>
-          <Button asChild><Link href="/checkout">New Order</Link></Button>
-        </div>
-      </div>
-    )
-  }
+  if (!tracking) return <CommerceRecoveryState message="Open the tracking link from your confirmation message, or enter your tracking number to check the current payment and delivery status." />;
 
   const statusConfig =
     FULFILLMENT_STATUS_CONFIG[order?.fulfillment_status || "pending"] ||
@@ -124,9 +117,7 @@ function SuccessContent() {
       {/* Header */}
       <header className="border-b bg-card">
         <div className="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
-          <Link href="/" className="font-bold text-xl text-foreground">
-            Topchart
-          </Link>
+          <Link href="/" className="font-bold text-xl text-foreground"><BrandLockup /></Link>
           <Link href="/checkout" className="text-sm text-[color:var(--primary)] font-medium hover:underline">
             New Order
           </Link>
@@ -181,7 +172,7 @@ function SuccessContent() {
                   {statusConfig.label}
                 </span>
                 {(order.fulfillment_status === "processing" || order.fulfillment_status === "pending") && (
-                  <button
+                  <button aria-label="Refresh"
                     onClick={() => fetchOrder(true)}
                     disabled={refreshing}
                     className="text-muted-foreground hover:text-foreground"
@@ -277,10 +268,8 @@ function SuccessContent() {
             Need help with this order? Save your tracking number{" "}
             <span className="font-mono font-bold">{tracking}</span> and{" "}
             <a
-              href={`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "233000000000"}`}
+              href="/support"
               className="text-[color:var(--primary)] hover:underline"
-              target="_blank"
-              rel="noreferrer"
             >
               contact us on WhatsApp
             </a>

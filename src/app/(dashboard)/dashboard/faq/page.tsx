@@ -1,17 +1,15 @@
 "use client"
 
-import { useState, useEffect, useMemo } from "react"
-import Link from "next/link"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Input } from "@/components/ui/input"
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion"
+import { Button } from "@/components/ui/button"
+import { Card,CardContent } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { cn } from "@/lib/utils"
 import {
   Search,
   MessageSquare,
@@ -26,7 +24,8 @@ import {
   Store,
   ChevronRight,
 } from "lucide-react"
-import { cn } from "@/lib/utils"
+import Link from "next/link"
+import { useState, useEffect, useMemo } from "react"
 
 interface FAQ {
   id: string

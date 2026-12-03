@@ -1,8 +1,8 @@
 export const dynamic = "force-dynamic";
 
-import { NextRequest, NextResponse } from "next/server"
 import { requireAdmin } from "@/lib/admin-auth"
 import { getAccountInfo, getBalanceData, isNineProxyConfigured } from "@/lib/nineproxy"
+import { NextResponse } from "next/server";
 
 export const runtime = "nodejs"
 
@@ -19,7 +19,7 @@ function getNineProxyResponseMeta(error?: string) {
   }
 }
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     const adminCheck = await requireAdmin()
     if (!adminCheck.ok) {

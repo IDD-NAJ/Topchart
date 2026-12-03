@@ -1,6 +1,3 @@
-import { NextRequest, NextResponse } from "next/server";
-import { cookies } from "next/headers";
-import { v4 as uuidv4 } from "uuid";
 import { sql } from "@/lib/db";
 import { verifyPaystackTransaction } from "@/lib/paystack";
 import {
@@ -9,6 +6,9 @@ import {
   mapCategoryByName,
   type LTRDuration,
 } from "@/lib/pvadeals";
+import { cookies } from "next/headers";
+import { NextRequest, NextResponse } from "next/server";
+import { v4 as uuidv4 } from "uuid";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -187,7 +187,7 @@ export async function GET(request: NextRequest) {
           )
           ON CONFLICT (pvadeals_service_id) DO NOTHING
         `;
-      } catch {}
+      } catch { void 0; }
 
       let serviceDbId: string | null = null;
       try {
@@ -195,7 +195,7 @@ export async function GET(request: NextRequest) {
           SELECT id FROM verification_services WHERE pvadeals_service_id = ${pvadealsServiceId}
         `;
         serviceDbId = svcRows.length > 0 ? (svcRows[0] as any).id : null;
-      } catch {}
+      } catch { void 0; }
 
       // Insert Foreign Number
       await sql`

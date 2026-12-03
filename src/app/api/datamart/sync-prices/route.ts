@@ -1,7 +1,8 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { sql } from '@/lib/db'
-import { getDataPackages, getNetworkDisplayName } from '@/lib/datamart'
+import { requireAdmin } from "@/lib/admin-auth";
 import type { DatamartNetworkCode } from '@/lib/datamart'
+import { getDataPackages } from '@/lib/datamart';
+import { sql } from '@/lib/db'
+import { NextResponse } from 'next/server';
 
 const NETWORK_CODES: DatamartNetworkCode[] = ['YELLO', 'TELECEL', 'AT_PREMIUM']
 
@@ -18,7 +19,9 @@ const NETWORK_NAMES_TO_UUID: Record<string, string> = {
   AIRTELTIGO: 'a1b2c3d4-0003-0000-0000-000000000003',
 }
 
-export async function POST(request: NextRequest) {
+export async function POST() {
+  const admin = await requireAdmin();
+  if (!admin.ok) return NextResponse.json({ success: false, error: admin.error }, { status: admin.status });
   try {
     console.log('[DatamartSync] Starting price sync from datamart API')
 
@@ -31,7 +34,7 @@ export async function POST(request: NextRequest) {
         const name = String(row.name || '').toUpperCase()
         networkMap[name] = row.id
       }
-    } catch (err) {
+    } catch  {
       console.warn('[DatamartSync] Failed to fetch network map, using defaults')
     }
 

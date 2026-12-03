@@ -1,13 +1,12 @@
 "use client"
 
-import { useState } from "react"
-import useSWR from "swr"
-import Link from "next/link"
-import { motion } from "framer-motion"
-import { Button } from "@/components/ui/button"
-import { FundWalletModal } from "@/components/fund-wallet-modal"
 import { PageHeader } from "@/components/dashboard/page-header"
+import { FundWalletModal } from "@/components/fund-wallet-modal"
+import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
+import { formatCurrency } from "@/lib/networks"
+import { cn } from "@/lib/utils"
+import { motion } from "framer-motion"
 import {
   ArrowDownRight,
   ArrowUpRight,
@@ -20,8 +19,9 @@ import {
   AlertCircle,
   RefreshCw,
 } from "lucide-react"
-import { formatCurrency } from "@/lib/networks"
-import { cn } from "@/lib/utils"
+import Link from "next/link"
+import { useState } from "react"
+import useSWR from "swr"
 
 interface WalletData {
   balance: number
@@ -50,7 +50,7 @@ export default function WalletPage() {
   const [showFundModal, setShowFundModal] = useState(false)
   const { toast } = useToast()
 
-  const { data: walletData, isLoading, isValidating, mutate, error } = useSWR<WalletData>(
+  const { data: walletData, isLoading, isValidating, mutate } = useSWR<WalletData>(
     "/api/wallet",
     fetcher,
     {

@@ -2,6 +2,8 @@
 
 import React, { useEffect, useState } from "react"
 import { Header } from "@/components/header"
+import Link from "next/link";
+import { PublicDataState } from "@/components/public-data-state";
 import { Footer } from "@/components/footer"
 import { Briefcase, MapPin, Clock, ArrowRight, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -56,6 +58,7 @@ export default function CareersPage() {
         const jobsData = await jobsRes.json()
         const perksData = await perksRes.json()
 
+        if (!jobsRes.ok || !perksRes.ok || !jobsData.success || !perksData.success) throw new Error("Content unavailable");
         if (jobsData.success) setJobs(jobsData.jobs)
         if (perksData.success) setPerks(perksData.perks)
       } catch (err) {
@@ -80,10 +83,10 @@ export default function CareersPage() {
           <div className="container mx-auto px-4 relative text-center">
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[color:var(--marketing-accent)]/30 bg-[color:var(--marketing-accent)]/10 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-[color:var(--marketing-accent)]">
               <Briefcase className="h-3.5 w-3.5" />
-              We&apos;re Hiring
+              Careers at Topchart
             </div>
             <h1 className="font-heading text-4xl font-normal tracking-tight mb-4">Join the Team</h1>
-            <p className="text-xl text-muted-foreground font-body max-w-xl mx-auto">Help us build the financial infrastructure for the next generation of ian businesses.</p>
+            <p className="text-xl text-muted-foreground font-body max-w-xl mx-auto">Help make everyday digital services simpler for people in Ghana.</p>
           </div>
         </div>
 
@@ -91,7 +94,7 @@ export default function CareersPage() {
         <div className="container mx-auto px-4 mb-20">
           <div className="text-center mb-12">
             <h2 className="mb-3 font-body text-sm font-bold uppercase tracking-widest text-[color:var(--marketing-accent)]">Why Topchart</h2>
-            <h3 className="font-heading text-3xl font-normal">Perks & Benefits</h3>
+            <h3 className="font-heading text-3xl font-normal">{error ? "Our way of working" : "Perks & Benefits"}</h3>
           </div>
           
           {loading ? (
@@ -99,7 +102,7 @@ export default function CareersPage() {
               <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
           ) : error ? (
-            <div className="text-center py-12 text-muted-foreground">{error}</div>
+            <p className="mx-auto max-w-xl text-center text-base leading-7 text-muted-foreground">Explore our mission and the everyday connections we’re building. <Link href="/about" className="font-semibold text-primary underline underline-offset-4">Meet Topchart</Link></p>
           ) : (
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
               {perks.map((perk) => {
@@ -128,7 +131,7 @@ export default function CareersPage() {
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
               </div>
             ) : error ? (
-              <div className="text-center py-12 text-muted-foreground">{error}</div>
+              <PublicDataState />
             ) : jobs.length === 0 ? (
               <div className="text-center py-12 text-muted-foreground">
                 No open positions at the moment. Check back soon!

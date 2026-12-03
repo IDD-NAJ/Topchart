@@ -1,12 +1,12 @@
 import { loadEnvConfig } from '@next/env';
-import { fileURLToPath } from 'url';
 import path from 'path';
+import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 loadEnvConfig(path.join(__dirname, '..', '..'));
 
-import { sql, sqlUnsafe } from '../lib/db';
 import { syncDatamartPlans } from '../lib/datamart-sync';
+import { sql } from '../lib/db';
 
 const REQUIRED_MIGRATIONS = [
   {

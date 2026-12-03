@@ -1,5 +1,4 @@
-import crypto from "crypto";
-import { sql, withTransaction } from "@/lib/db";
+import { canonicalBundlePrice, assertPurchaseIdentity } from "@/lib/platform/pricing";
 import {
   generateIdempotencyKey,
   getPackages,
@@ -7,6 +6,8 @@ import {
   resolveNetworkCode,
   type DatamartNetworkCode,
 } from "@/lib/datamart-v2";
+import { sql, withTransaction } from "@/lib/db";
+import crypto from "crypto";
 
 export interface DatamartPurchaseIntentBody {
   phoneNumber?: string;
@@ -39,10 +40,7 @@ export type ResolveDatamartPurchaseResult =
     }
   | { ok: false; status: number; error: string };
 
-export async function resolveDatamartPurchaseIntent(
-  incoming: DatamartPurchaseIntentBody,
-  correlationId: string,
-  opts: { requireWalletBalance: boolean; walletBalance: number }
+export async function resolveDatamartPurchaseIntent(incoming: DatamartPurchaseIntentBody, _correlationId: string, opts: { requireWalletBalance: boolean; walletBalance: number }
 ): Promise<ResolveDatamartPurchaseResult> {
   const phoneInput = incoming.phoneNumber || incoming.phone || "";
   const networkInput = incoming.network || "";
@@ -73,43 +71,8 @@ export async function resolveDatamartPurchaseIntent(
     return { ok: false, status: 400, error: `Capacity ${capacity} is not available` };
   }
 
-  let price: number;
-  if (incoming.effectivePrice !== undefined) {
-    price = Number(incoming.effectivePrice);
-  } else {
-    const bundleRows = await sql`
-      SELECT
-        price,
-        price_override as "priceOverride",
-        markup_percent as "markupPercent"
-      FROM data_bundles
-      WHERE datamart_plan_id = ${capacity}
-        AND is_active = true
-      LIMIT 1
-    `;
-
-    if (bundleRows.length === 0) {
-      return { ok: false, status: 404, error: "Bundle not found in database" };
-    }
-
-    const bundle = bundleRows[0] as {
-      price: number;
-      priceOverride: number | null;
-      markupPercent: number | null;
-    };
-    const providerPrice = Number(bundle.price);
-    const priceOverride = bundle.priceOverride ? Number(bundle.priceOverride) : null;
-    const markupPercent = bundle.markupPercent ? Number(bundle.markupPercent) : null;
-
-    if (priceOverride !== null && priceOverride > 0) {
-      price = priceOverride;
-    } else if (markupPercent !== null && markupPercent > 0) {
-      const markup = providerPrice * (markupPercent / 100);
-      price = Number((providerPrice + markup).toFixed(2));
-    } else {
-      price = providerPrice;
-    }
-  }
+  const price = await canonicalBundlePrice(capacity, network);
+  await assertPurchaseIdentity(price);
 
   if (isNaN(price) || price <= 0) {
     return { ok: false, status: 400, error: "Invalid bundle price" };

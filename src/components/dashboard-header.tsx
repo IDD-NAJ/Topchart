@@ -1,10 +1,6 @@
 "use client"
 
-import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { LogoVideo } from "@/components/logo-video"
-import { usePathname } from "next/navigation"
-import { useState } from "react"
+import { BrandLockup } from "@/components/dynamic-header-logo"
 import {
   Menu,
   LayoutDashboard,
@@ -28,14 +24,17 @@ import {
   Receipt,
   ChevronRight,
 } from "lucide-react"
+import Link from "next/link"
+import { usePathname,useRouter } from "next/navigation"
+import { useState } from "react"
 
-import { useAuth } from "@/lib/auth-context"
-import { cn } from "@/lib/utils"
+import { NotificationsPanel } from "@/components/notifications-panel"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
-import { NotificationsPanel } from "@/components/notifications-panel"
 import { useLiveBalance } from "@/hooks/use-live-balance"
+import { useAuth } from "@/lib/auth-context"
 import { formatCurrency } from "@/lib/networks"
+import { cn } from "@/lib/utils"
 
 const mainNavItems = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
@@ -146,10 +145,10 @@ export function DashboardHeader({ sidebarCollapsed = false }: DashboardHeaderPro
           {/* Mobile logo */}
           <div className="flex items-center gap-2.5 lg:hidden min-w-0">
             <Link href="/" className="flex shrink-0 items-center">
-              <LogoVideo width={88} height={26} className="h-6 w-auto" />
+              <BrandLockup />
             </Link>
             <span className="text-border/60 shrink-0">/</span>
-            <h1 className="truncate text-sm font-semibold text-foreground">{pageTitle}</h1>
+            <p className="truncate text-sm font-semibold text-foreground">{pageTitle}</p>
           </div>
 
           {/* Desktop breadcrumb */}
@@ -158,7 +157,7 @@ export function DashboardHeader({ sidebarCollapsed = false }: DashboardHeaderPro
             {pathname !== "/dashboard" && (
               <>
                 <ChevronRight className="h-3 w-3 text-muted-foreground/50 shrink-0" />
-                <h1 className="text-sm font-semibold text-foreground truncate">{pageTitle}</h1>
+                <p className="text-sm font-semibold text-foreground truncate">{pageTitle}</p>
               </>
             )}
           </div>
@@ -176,7 +175,7 @@ export function DashboardHeader({ sidebarCollapsed = false }: DashboardHeaderPro
               )}
             >
               <div className="flex flex-col items-end">
-                <span className="text-[10px] leading-none font-medium text-muted-foreground group-hover:text-foreground transition-colors">Wallet</span>
+                <span className="text-xs leading-none font-medium text-muted-foreground group-hover:text-foreground transition-colors">Wallet</span>
                 <span className="text-xs font-bold text-foreground leading-snug">{formatCurrency(balance)}</span>
               </div>
               {balanceRefreshing && (
@@ -193,7 +192,7 @@ export function DashboardHeader({ sidebarCollapsed = false }: DashboardHeaderPro
               <p className="text-sm font-semibold text-foreground leading-tight truncate max-w-[140px]">
                 {user?.firstName} {user?.lastName}
               </p>
-              <p className="text-[10px] text-muted-foreground truncate max-w-[140px] leading-tight">{user?.email}</p>
+              <p className="text-xs text-muted-foreground truncate max-w-[140px] leading-tight">{user?.email}</p>
             </div>
             <button
               onClick={handleLogout}
@@ -224,13 +223,13 @@ export function DashboardHeader({ sidebarCollapsed = false }: DashboardHeaderPro
               {/* Mobile sheet header */}
               <div className="flex items-center gap-3 border-b border-border px-5 h-[60px]">
                 <Link href="/" onClick={() => setOpen(false)} className="flex shrink-0 items-center">
-                  <LogoVideo width={110} height={32} className="h-8 w-auto" />
+                  <BrandLockup />
                 </Link>
               </div>
 
               <div className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
                 <nav className="space-y-0.5">
-                  <p className="px-3 mb-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50">Main</p>
+                  <p className="px-3 mb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground/50">Main</p>
                   {mainNavItems.map((item) => {
                     const active = pathname === item.href || (item.href !== "/dashboard" && pathname?.startsWith(item.href + "/"))
                     const Icon = item.icon
@@ -255,7 +254,7 @@ export function DashboardHeader({ sidebarCollapsed = false }: DashboardHeaderPro
                 </nav>
 
                 <nav className="space-y-0.5">
-                  <p className="px-3 mb-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50">Business</p>
+                  <p className="px-3 mb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground/50">Business</p>
                   {(isReseller ? resellerNavExpanded : resellerNavSimple).map((item) => {
                     const active = pathname === item.href
                     const Icon = item.icon
@@ -279,7 +278,7 @@ export function DashboardHeader({ sidebarCollapsed = false }: DashboardHeaderPro
                 </nav>
 
                 <nav className="space-y-0.5">
-                  <p className="px-3 mb-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50">Preferences</p>
+                  <p className="px-3 mb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground/50">Preferences</p>
                   {preferencesNavItems.map((item) => {
                     const active = pathname === item.href
                     const Icon = item.icon
@@ -311,7 +310,7 @@ export function DashboardHeader({ sidebarCollapsed = false }: DashboardHeaderPro
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-foreground truncate">{user?.firstName} {user?.lastName}</p>
-                    <p className="text-[10px] text-muted-foreground truncate">{user?.email}</p>
+                    <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
                   </div>
                 </div>
                 <Button

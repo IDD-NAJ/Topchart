@@ -1,14 +1,11 @@
 "use client"
 
-import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { LogoVideo } from "@/components/logo-video"
-import { usePathname } from "next/navigation"
-import { useAuth } from "@/lib/auth-context"
-import { useServiceStatus, SERVICE_KEYS } from "@/hooks/use-service-status"
-import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
+import { BrandLockup } from "@/components/dynamic-header-logo"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { useServiceStatus, SERVICE_KEYS } from "@/hooks/use-service-status"
+import { useAuth } from "@/lib/auth-context"
+import { cn } from "@/lib/utils"
 import { motion } from "framer-motion"
 import {
   LayoutDashboard,
@@ -38,6 +35,8 @@ import {
   Wrench,
   Repeat2,
 } from "lucide-react"
+import Link from "next/link"
+import { usePathname,useRouter } from "next/navigation"
 import { useState } from "react"
 
 const navItems = [
@@ -67,6 +66,14 @@ const resellerExpandedItems = [
 ]
 
 const secondaryItems = [
+  { href: "/dashboard/orders", label: "Order tracking", icon: ClipboardList },
+  { href: "/dashboard/security", label: "Security & devices", icon: Shield },
+  { href: "/dashboard/recipients", label: "Saved recipients", icon: User },
+  { href: "/dashboard/budgets", label: "Spending controls", icon: CreditCard },
+  { href: "/dashboard/preferences", label: "Preferences", icon: Wrench },
+  { href: "/dashboard/refunds", label: "Refund centre", icon: Receipt },
+  { href: "/dashboard/privacy", label: "Privacy & data", icon: ShieldAlert },
+  { href: "/dashboard/kyc", label: "Identity verification", icon: Shield },
   { href: "/dashboard/profile", label: "Profile Settings", icon: User },
   { href: "/dashboard/wallet", label: "My Wallet", icon: CreditCard },
   { href: "/dashboard/tickets", label: "Support Tickets", icon: MessageSquare },
@@ -173,7 +180,7 @@ export function DashboardSidebar({ collapsed: controlledCollapsed, onCollapsedCh
           <span className="flex items-center gap-2 truncate">
             {label}
             {maintenance && (
-              <Badge variant="secondary" className="text-[8px] h-3.5 px-1 bg-warning/10 text-warning border-warning/20">
+              <Badge variant="secondary" className="text-xs h-3.5 px-1 bg-warning/10 text-warning border-warning/20">
                 MAINT
               </Badge>
             )}
@@ -197,11 +204,7 @@ export function DashboardSidebar({ collapsed: controlledCollapsed, onCollapsedCh
       <div className={cn("flex items-center border-b border-border", collapsed ? "h-16 justify-center px-4" : "h-16 justify-between px-5")}>
         {!collapsed && (
           <Link href="/dashboard" className="flex items-center gap-2 group shrink-0">
-            <LogoVideo
-              width={120}
-              height={34}
-              className="h-8 w-auto transition-opacity group-hover:opacity-80"
-            />
+            <BrandLockup />
           </Link>
         )}
         <button
@@ -221,7 +224,7 @@ export function DashboardSidebar({ collapsed: controlledCollapsed, onCollapsedCh
         {/* Main */}
         <div>
           {!collapsed && (
-            <p className="px-3 mb-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50">
+            <p className="px-3 mb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground/50">
               Main Menu
             </p>
           )}
@@ -248,7 +251,7 @@ export function DashboardSidebar({ collapsed: controlledCollapsed, onCollapsedCh
         {/* Business */}
         <div>
           {!collapsed && (
-            <p className="px-3 mb-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50">
+            <p className="px-3 mb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground/50">
               Business
             </p>
           )}
@@ -305,7 +308,7 @@ export function DashboardSidebar({ collapsed: controlledCollapsed, onCollapsedCh
         {/* Preferences */}
         <div>
           {!collapsed && (
-            <p className="px-3 mb-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50">
+            <p className="px-3 mb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground/50">
               Preferences
             </p>
           )}
@@ -333,7 +336,7 @@ export function DashboardSidebar({ collapsed: controlledCollapsed, onCollapsedCh
               <p className="text-sm font-semibold text-foreground truncate leading-tight">
                 {user?.firstName} {user?.lastName}
               </p>
-              <p className="text-[10px] text-muted-foreground truncate">{user?.email}</p>
+              <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
             </div>
           </div>
         )}

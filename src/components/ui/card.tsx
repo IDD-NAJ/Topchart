@@ -31,8 +31,10 @@ function CardHeader({ className, ...props }: React.ComponentProps<'div'>) {
 function CardTitle({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
+      role="heading"
+      aria-level={2}
       data-slot="card-title"
-      className={cn('leading-none font-semibold', className)}
+      className={cn('text-lg leading-snug font-semibold tracking-tight', className)}
       {...props}
     />
   )
@@ -82,11 +84,5 @@ function CardFooter({ className, ...props }: React.ComponentProps<'div'>) {
 }
 
 export {
-  Card,
-  CardHeader,
-  CardFooter,
-  CardTitle,
-  CardAction,
-  CardDescription,
-  CardContent,
+Card,CardAction,CardContent,CardDescription,CardFooter,CardHeader,CardTitle
 }

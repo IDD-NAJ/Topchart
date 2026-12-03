@@ -1,14 +1,12 @@
-import { NextRequest, NextResponse } from "next/server";
-import { billService } from "@/lib/bills/service";
 import { requireAuth } from "@/lib/auth";
+import { billService } from "@/lib/bills/service";
 import { sql } from "@/lib/db";
+import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function GET(
-  request: NextRequest,
-  context: { params: Promise<{ reference: string }> }
+export async function GET(_request: NextRequest, context: { params: Promise<{ reference: string }> }
 ) {
   try {
     const session = await requireAuth();

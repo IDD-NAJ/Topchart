@@ -1,12 +1,11 @@
 "use client"
 
-import React from "react"
-import Link from "next/link"
-import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
-import { ArrowLeft, Shield, Database, Eye, Lock, Share2, Cookie, Trash2, Phone, MapPin } from "lucide-react"
+import { Header } from "@/components/header"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { ArrowLeft,Cookie,Database,Eye,Lock,Phone,Share2,Shield,Trash2 } from "lucide-react"
+import Link from "next/link"
 
 export default function PrivacyPage() {
   return (
@@ -16,17 +15,15 @@ export default function PrivacyPage() {
       <main className="flex-1 px-4 pb-12 pt-[calc(72px+1.5rem)]">
         <div className="max-w-4xl mx-auto space-y-8 animate-in fade-in duration-500">
           {/* Header */}
-          <div className="flex items-center justify-between animate-in fade-in slide-in-from-top-4 duration-500 delay-100">
+          <div className="legal-heading flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between animate-in fade-in slide-in-from-top-4 duration-500 delay-100">
             <div>
               <h1 className="font-heading text-3xl font-normal text-foreground">Privacy Policy</h1>
               <p className="text-muted-foreground mt-2 font-body">Last updated: January 18, 2026</p>
             </div>
-            <Link href="/register">
-              <Button variant="outline" size="sm" className="rounded-xl transition-all duration-300" style={{ transitionTimingFunction: 'var(--ease-out-expo)' }}>
-                <ArrowLeft className="w-4 h-4 mr-2" />
-                Back to Registration
+            <Button asChild variant="outline" size="sm" className="rounded-xl transition-all duration-300" style={{ transitionTimingFunction: 'var(--ease-out-expo)' }}>
+                <Link href="/register"><ArrowLeft className="w-4 h-4 mr-2" />Back to registration</Link>
               </Button>
-            </Link>
+
           </div>
 
         {/* Introduction */}

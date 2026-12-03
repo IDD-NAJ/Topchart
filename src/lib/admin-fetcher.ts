@@ -20,7 +20,7 @@ export async function adminFetcher<T = any>(url: string): Promise<T> {
   
   const json = await res.json().catch(() => null)
   if (!res.ok || (json && json.success === false)) {
-    throw new AdminApiError(json?.error || `Request failed (${res.status})`, res.status)
+    throw new AdminApiError(json?.fieldErrors ? Object.entries(json.fieldErrors).map(([field, message]) => `${field}: ${message}`).join("; ") : json?.error || `Request failed (${res.status})`, res.status)
   }
   return json as T
 }
@@ -48,7 +48,7 @@ export async function adminMutate<T = any>(
   
   const json = await res.json().catch(() => null)
   if (!res.ok || (json && json.success === false)) {
-    throw new AdminApiError(json?.error || `Request failed (${res.status})`, res.status)
+    throw new AdminApiError(json?.fieldErrors ? Object.entries(json.fieldErrors).map(([field, message]) => `${field}: ${message}`).join("; ") : json?.error || `Request failed (${res.status})`, res.status)
   }
   return json as T
 }
@@ -83,7 +83,8 @@ export function exportToCsv(filename: string, rows: Record<string, unknown>[]) {
   if (!rows.length) return
   const headers = Object.keys(rows[0])
   const escape = (v: unknown) => {
-    const s = v === null || v === undefined ? "" : String(v)
+    const raw = v === null || v === undefined ? "" : String(v)
+    const s = /^[=+@\-\t\r]/.test(raw) ? "'" + raw : raw
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
   }
   const csv = [headers.join(","), ...rows.map((r) => headers.map((h) => escape(r[h])).join(","))].join("\n")

@@ -1,10 +1,9 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
-import { Loader2 } from "lucide-react"
-import { useRouter } from "next/navigation"
 import { getAppOrigin } from "@/lib/app-url"
-import React, { useState } from "react"
+import { Loader2 } from "lucide-react"
+import { useState } from "react"
 
 export interface GoogleAuthButtonProps {
   text?: string
@@ -12,7 +11,6 @@ export interface GoogleAuthButtonProps {
 }
 
 export function GoogleAuthButton({ text = "Continue with Google", callbackUrl = "/dashboard" }: GoogleAuthButtonProps) {
-  const router = useRouter()
   const [loading, setLoading] = useState(false)
 
   const handleGoogleLogin = async () => {
@@ -32,10 +30,11 @@ export function GoogleAuthButton({ text = "Continue with Google", callbackUrl = 
       type="button"
       variant="outline"
       className="w-full h-12 rounded-xl border-border/50 bg-background hover:bg-muted/30 font-medium transition-all duration-300"
+      disabled={loading}
       onClick={handleGoogleLogin}
     >
       {loading ? (
-        <Loader2 className="w-5 h-5 mr-3" />
+        <Loader2 className="w-5 h-5 mr-3 animate-spin" />
       ) : (
         <svg
           className="w-5 h-5 mr-3"

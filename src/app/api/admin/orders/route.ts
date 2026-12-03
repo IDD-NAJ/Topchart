@@ -1,8 +1,8 @@
 export const dynamic = "force-dynamic";
 
-import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
 import { sql } from "@/lib/db";
+import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(request: NextRequest) {
   const auth = await requireAdmin();
@@ -122,7 +122,7 @@ export async function PATCH(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const { id, status, error_message, notes } = body;
+    const { id, status, error_message } = body;
 
     if (!id) return NextResponse.json({ success: false, error: "id required" }, { status: 400 });
 

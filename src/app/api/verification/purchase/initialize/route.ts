@@ -1,19 +1,17 @@
-import { NextRequest, NextResponse } from "next/server";
-import { cookies } from "next/headers";
-import { v4 as uuidv4 } from "uuid";
 import { sql } from "@/lib/db";
 import {
   initializePaystackTransaction,
   generatePaystackReference,
 } from "@/lib/paystack";
 import {
-  getAllServices,
-  calculateUserPrice,
-  mapCategoryByName,
-  USD_TO_GHS_RATE,
-  DEFAULT_MARKUP_PERCENT,
-  type LTRDuration,
+calculateUserPrice,
+DEFAULT_MARKUP_PERCENT,
+getAllServices,
+USD_TO_GHS_RATE
 } from "@/lib/pvadeals";
+import { cookies } from "next/headers";
+import { NextRequest, NextResponse } from "next/server";
+import { v4 as uuidv4 } from "uuid";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -82,7 +80,7 @@ export async function POST(request: NextRequest) {
         WHERE pvadeals_service_id = ${pvadealsServiceId} AND is_active = true
       `;
       if (rows.length > 0) markupPercent = Number((rows[0] as any).markup_percentage);
-    } catch {}
+    } catch { void 0; }
 
     let pvaPriceUSD: number;
     if (type === "STR") {

@@ -1,11 +1,13 @@
-"use client"
+"use client";
+import { useEffectEvent } from "react";
 
-import { useState, useEffect, useRef } from "react"
-import { useParams, useRouter } from "next/navigation"
-import Link from "next/link"
-import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
+import { Textarea } from "@/components/ui/textarea"
+import { useToast } from "@/hooks/use-toast"
+import { Ticket, TicketStatus } from "@/lib/ticket-types"
+import { cn } from "@/lib/utils"
 import {
   ArrowLeft,
   Send,
@@ -17,10 +19,9 @@ import {
   RefreshCw,
   Tag,
 } from "lucide-react"
-import { Textarea } from "@/components/ui/textarea"
-import { useToast } from "@/hooks/use-toast"
-import { cn } from "@/lib/utils"
-import { Ticket, TicketStatus } from "@/lib/actions/tickets"
+import Link from "next/link"
+import { useParams, useRouter } from "next/navigation"
+import { useState, useEffect, useRef } from "react"
 
 const CHANNEL_LABELS: Record<string, string> = {
   IN_APP: "In-App",
@@ -64,7 +65,8 @@ export default function TicketDetailPage() {
     }
   }
 
-  useEffect(() => { fetchTicket() }, [params.id])
+  const onEffectFetchTicket67 = useEffectEvent((...args: Parameters<typeof fetchTicket>) => fetchTicket(...args));
+  useEffect(() => { onEffectFetchTicket67() }, [params.id])
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -140,7 +142,7 @@ export default function TicketDetailPage() {
       {/* Back + Title */}
       <div className="flex items-start gap-3">
         <Button variant="ghost" size="icon" asChild className="shrink-0 mt-0.5">
-          <Link href="/dashboard/tickets"><ArrowLeft className="w-5 h-5" /></Link>
+          <Link aria-label="Go back" href="/dashboard/tickets"><ArrowLeft className="w-5 h-5" /></Link>
         </Button>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">

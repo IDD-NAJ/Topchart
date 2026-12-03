@@ -1,15 +1,15 @@
-import { NextRequest, NextResponse } from "next/server";
-import { cookies } from "next/headers";
-import { randomUUID } from "crypto";
 import { sql } from "@/lib/db";
 import { withRateLimit } from "@/lib/rate-limit";
 import { validateRequest, formatZodError, purchaseSchema } from "@/lib/validation/schemas";
+import { randomUUID } from "crypto";
+import { cookies } from "next/headers";
+import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 // GET - Fetch available products and pricing
-async function GETHandler(request: NextRequest) {
+async function GETHandler(_request: NextRequest) {
   try {
     const cookieStore = await cookies();
     const sessionToken = cookieStore.get("session_token")?.value;

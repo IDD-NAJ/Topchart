@@ -1,8 +1,8 @@
 // React hook for form caching
-import { useState, useCallback, useEffect } from 'react';
 import { saveFormData, loadFormData, clearFormData, hasCachedData } from '@/lib/form-cache';
+import { useState, useCallback, useEffect } from 'react';
 
-export function useFormCache<T>(initialData: T) {
+export function useFormCache<T>(_initialData: T) {
   const [hasCache, setHasCache] = useState(false);
   
   useEffect(() => {

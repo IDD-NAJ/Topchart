@@ -1,13 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { getAppOrigin } from "@/lib/app-url";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
+import { getAppOrigin } from "@/lib/app-url";
+import { CheckCircle,Copy,Download,FileText,Image,Link2,Loader2,Megaphone,MessageCircle,MousePointer,Trash2,Users,Video } from "lucide-react";
+import { useState, useEffect } from "react";
 import { toast } from "sonner";
-import { Megaphone, Copy, CheckCircle, Download, Link2, MousePointer, Users, Image, FileText, Video, Trash2, Share2, MessageCircle, Loader2 } from "lucide-react";
 
 interface ReferralLink {
   id: string;
@@ -52,7 +51,7 @@ export default function ResellerMarketingPage() {
         setAssets(data.assets);
         setResellerCode(data.resellerCode);
       }
-    } catch (error) {
+    } catch  {
       toast.error("Failed to load marketing data");
     } finally {
       setLoading(false);
@@ -89,7 +88,7 @@ export default function ResellerMarketingPage() {
       } else {
         toast.error(data.error || "Failed to delete link");
       }
-    } catch (error) {
+    } catch  {
       toast.error("Failed to delete link");
     }
   };
@@ -110,7 +109,7 @@ export default function ResellerMarketingPage() {
         setReferralLinks(prev => [data.link, ...prev]);
         setNewLinkUrl("");
       }
-    } catch (error) {
+    } catch  {
       toast.error("Failed to create link");
     }
   };

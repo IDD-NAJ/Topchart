@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { getPaystackEnv } from "@/lib/env";
 
 const PAYSTACK_BASE_URL = "https://api.paystack.co";
@@ -80,7 +81,7 @@ export interface PaystackWebhookEvent {
 // Generate a unique reference for transactions
 export function generatePaystackReference(): string {
   const timestamp = Date.now().toString(36);
-  const randomStr = Math.random().toString(36).substring(2, 10);
+  const randomStr = randomBytes(16).toString("hex");
   return `Topchart_${timestamp}_${randomStr}`.toUpperCase();
 }
 

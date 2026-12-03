@@ -1,18 +1,15 @@
-"use client"
+"use client";
+import { useEffectEvent } from "react";
 
-import { useState, useEffect, Suspense } from "react"
-import { useParams, useRouter, useSearchParams } from "next/navigation"
-import Link from "next/link"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card"
+import { Label } from "@/components/ui/label"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { Separator } from "@/components/ui/separator"
+import { trackAdsPurchase } from "@/lib/ads"
 import { useAuth } from "@/lib/auth-context"
 import { formatCurrency } from "@/lib/networks"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import { Label } from "@/components/ui/label"
-import { Separator } from "@/components/ui/separator"
-import { toast } from "sonner"
-import { trackAdsPurchase } from "@/lib/ads"
 import { motion } from "framer-motion"
 import {
   ArrowLeft,
@@ -25,6 +22,10 @@ import {
   MessageSquare,
   AlertCircle,
 } from "lucide-react"
+import Link from "next/link"
+import { useParams, useRouter, useSearchParams } from "next/navigation"
+import { useState, useEffect, Suspense } from "react"
+import { toast } from "sonner"
 
 const LTR_DURATIONS = [
   { days: 3,  label: "3 Days" },
@@ -95,16 +96,17 @@ function ServiceDetailPageContent() {
   const [isPurchasing, setIsPurchasing] = useState(false)
   const [pollingInterval, setPollingInterval] = useState<NodeJS.Timeout | null>(null)
 
+  const onEffectFetchNumberDetails107 = useEffectEvent((...args: Parameters<typeof fetchNumberDetails>) => fetchNumberDetails(...args));
+  const onEffectFetchService107 = useEffectEvent((...args: Parameters<typeof fetchService>) => fetchService(...args));
   useEffect(() => {
-    fetchService()
+    onEffectFetchService107()
     if (viewNumberId) {
-      fetchNumberDetails(viewNumberId)
+      onEffectFetchNumberDetails107(viewNumberId)
     }
-    
-    return () => {
-      if (pollingInterval) clearInterval(pollingInterval)
-    }
+
   }, [serviceId, viewNumberId])
+
+  useEffect(() => () => { if (pollingInterval) clearInterval(pollingInterval); }, [pollingInterval])
 
   const fetchService = async () => {
     try {
@@ -198,7 +200,7 @@ function ServiceDetailPageContent() {
             value: data?.data?.price,
             currency: "GHS",
           })
-        } catch {}
+        } catch { void 0; }
         toast.success(`${purchaseType === "LTR" ? "LTR rental" : "STR number"} purchased successfully!`)
         refreshUser()
         
@@ -232,7 +234,7 @@ function ServiceDetailPageContent() {
           toast.error(data?.error || "Purchase failed")
         }
       }
-    } catch (err) {
+    } catch  {
       toast.error("Failed to complete purchase")
       refreshUser()
     } finally {
@@ -273,7 +275,7 @@ function ServiceDetailPageContent() {
       } else {
         toast.error(data?.error || "Failed to cancel")
       }
-    } catch (err) {
+    } catch  {
       toast.error("Failed to cancel number")
     }
   }
@@ -291,9 +293,7 @@ function ServiceDetailPageContent() {
       <div className="text-center py-12">
         <AlertCircle className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
         <p className="text-muted-foreground">Service not found</p>
-        <Link href="/dashboard/verification">
-          <Button className="mt-4">Back to Services</Button>
-        </Link>
+        <Button asChild className="mt-4"><Link href="/dashboard/verification">Back to Services</Link></Button>
       </div>
     )
   }
@@ -302,12 +302,10 @@ function ServiceDetailPageContent() {
   if (activeNumber) {
     return (
       <div className="space-y-6">
-        <Link href="/dashboard/verification">
-          <Button variant="ghost" className="pl-0">
+        <Button asChild variant="ghost" className="pl-0"><Link href="/dashboard/verification">
             <ArrowLeft className="h-4 w-4 mr-2" />
             Back to Services
-          </Button>
-        </Link>
+          </Link></Button>
 
         <div className="min-w-0">
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight truncate">{service.name}</h1>
@@ -393,7 +391,7 @@ function ServiceDetailPageContent() {
                           {new Date(sms.received_at).toLocaleString()}
                         </p>
                       </div>
-                      <Button variant="ghost" size="sm" onClick={() => copySMS(sms.message)} className="shrink-0 h-8 w-8 p-0">
+                      <Button aria-label="Copy to clipboard" variant="ghost" size="sm" onClick={() => copySMS(sms.message)} className="shrink-0 h-8 w-8 p-0">
                         <Copy className="h-4 w-4" />
                       </Button>
                     </div>
@@ -425,12 +423,10 @@ function ServiceDetailPageContent() {
   // Purchase mode
   return (
     <div className="space-y-6">
-      <Link href="/dashboard/verification">
-        <Button variant="ghost" className="pl-0">
+      <Button asChild variant="ghost" className="pl-0"><Link href="/dashboard/verification">
           <ArrowLeft className="h-4 w-4 mr-2" />
           Back to Services
-        </Button>
-      </Link>
+        </Link></Button>
 
       <div className="min-w-0">
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight truncate">{service.name}</h1>
@@ -573,11 +569,9 @@ function ServiceDetailPageContent() {
               </Button>
               
               {(user?.walletBalance || 0) < calculatePrice() && (
-                <Link href="/dashboard/wallet" className="w-full">
-                  <Button variant="outline" className="w-full">
+                <Button asChild variant="outline" className="w-full"><Link href="/dashboard/wallet" className="w-full">
                     Fund Wallet
-                  </Button>
-                </Link>
+                  </Link></Button>
               )}
             </CardFooter>
           </Card>

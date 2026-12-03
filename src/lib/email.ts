@@ -31,7 +31,7 @@ export async function sendEmail({
 }): Promise<boolean> {
   const transporter = createTransporter();
   if (!transporter) {
-    console.log(`[EMAIL] No SMTP config — would send to ${to}: ${subject}`);
+    console.log("[EMAIL] Delivery unavailable: SMTP is not configured");
     return false;
   }
   try {

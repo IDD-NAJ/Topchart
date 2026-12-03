@@ -1,75 +1,15 @@
-import { Metadata } from 'next'
+import { pageMetadata } from "@/lib/seo/site";
+import { ServicePageFrame, ServiceHero } from "@/components/service-page-frame";
 import Link from 'next/link'
 import { Store, TrendingUp, Users, Zap, Shield, CheckCircle } from 'lucide-react'
 
-export const metadata: Metadata = {
-  title: 'Data Reseller Ghana | Become a Data Reseller & Earn Daily',
-  description: 'Become a data reseller in Ghana and earn daily commissions. Join Topchart reseller programme. White-label platform, automated delivery, wholesale prices.',
-  keywords: [
-    'data reseller Ghana',
-    'become a data reseller',
-    'cheap reseller bundles Ghana',
-    'reseller platform Ghana',
-    'make money selling data',
-    'automated reseller platform',
-    'data bundle business Ghana',
-    'MTN reseller Ghana',
-    'Telecel reseller',
-    'AirtelTigo reseller',
-    'start data business Ghana',
-    'wholesale data Ghana',
-  ],
-  alternates: { canonical: 'https://topchart.store/data-reseller-ghana' },
-  openGraph: {
-    title: 'Data Reseller Ghana | Become a Data Reseller & Earn Daily',
-    description: 'Become a data reseller in Ghana. Join Topchart reseller programme with white-label platform and automated delivery.',
-    url: 'https://topchart.store/data-reseller-ghana',
-    type: 'website',
-  },
-}
+export const metadata = pageMetadata({"title":"Data reseller programme in Ghana","description":"Explore the Topchart data reseller programme. Review eligibility, available plans and account tools before applying.","path":"/data-reseller-ghana"});
 
 export default function ResellerLandingPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-neutral-50 to-white">
+    <ServicePageFrame>
       {/* Hero Section */}
-      <section className="relative overflow-hidden border-b border-neutral-200/40 px-4 py-20 sm:px-6">
-        <div className="mx-auto max-w-[1200px]">
-          <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
-            <div>
-              <div className="mb-6 inline-flex items-center rounded-full bg-primary/10 px-4 py-2 text-sm font-semibold text-primary">
-                <Store className="mr-2 h-4 w-4" />
-                Reseller Programme
-              </div>
-              <h1 className="text-balance text-4xl font-bold text-neutral-900 sm:text-5xl lg:text-6xl">
-                Become a Data Reseller in Ghana
-              </h1>
-              <p className="mt-6 max-w-xl text-lg text-neutral-600 leading-relaxed">
-                Join Topchart reseller programme and earn daily commissions selling cheap data bundles, airtime, Foreign Numbers, and digital services. White-label platform, automated delivery, wholesale prices.
-              </p>
-              <div className="mt-8 flex flex-wrap gap-4">
-                <Link
-                  href="/dashboard/reseller"
-                  className="inline-flex items-center justify-center rounded-lg bg-primary px-8 py-3 font-semibold text-white transition-colors hover:bg-primary/90"
-                >
-                  Start Reselling
-                  <Zap className="ml-2 h-4 w-4" />
-                </Link>
-                <Link
-                  href="/faq"
-                  className="inline-flex items-center justify-center rounded-lg border-2 border-neutral-200 px-8 py-3 font-semibold text-neutral-700 transition-colors hover:border-primary hover:text-primary"
-                >
-                  Learn More
-                </Link>
-              </div>
-            </div>
-            <div className="relative aspect-video overflow-hidden rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 shadow-2xl">
-              <div className="absolute inset-0 flex items-center justify-center">
-                <Store className="h-32 w-32 text-primary/30" />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <ServiceHero title="Make connection your business." description="Explore the programme, current terms, and account tools for managing your data resale business." category="THE RESELLER PROGRAMME" href="/dashboard/reseller" kind="reseller" />
 
       {/* Benefits */}
       <section className="border-b border-neutral-200/40 px-4 py-20 sm:px-6">
@@ -179,6 +119,6 @@ export default function ResellerLandingPage() {
           </Link>
         </div>
       </section>
-    </div>
+    </ServicePageFrame>
   )
 }

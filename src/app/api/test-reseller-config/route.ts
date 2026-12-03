@@ -1,11 +1,14 @@
-import { NextRequest, NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/admin-auth";
 import { sql } from "@/lib/db";
+import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 // GET - Get form configuration (no auth required for testing)
-export async function GET(request: NextRequest) {
+export async function GET() {
+  const admin = await requireAdmin();
+  if (!admin.ok) return NextResponse.json({ success: false, error: admin.error }, { status: admin.status });
   try {
     console.log("🔍 API DEBUG: Test GET endpoint called");
 
@@ -52,6 +55,8 @@ export async function GET(request: NextRequest) {
 
 // PUT - Update form configuration (no auth required for testing)
 export async function PUT(request: NextRequest) {
+  const admin = await requireAdmin();
+  if (!admin.ok) return NextResponse.json({ success: false, error: admin.error }, { status: admin.status });
   try {
     console.log("🔍 API DEBUG: Test PUT endpoint called");
 

@@ -1,28 +1,27 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import { useAuth } from "@/lib/auth-context";
-import { useNotifications, type Notification } from "@/hooks/use-notifications";
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { useNotifications, type Notification } from "@/hooks/use-notifications";
+import { useAuth } from "@/lib/auth-context";
+import { cn } from "@/lib/utils";
 import {
-  Bell,
-  Check,
-  Trash2,
-  CheckCheck,
-  AlertCircle,
-  Info,
-  AlertTriangle,
-  CheckCircle2,
-  X,
+AlertCircle,
+AlertTriangle,
+Bell,
+Check,
+CheckCheck,
+CheckCircle2,
+Info,
+Trash2
 } from "lucide-react";
 import Link from "next/link";
+import { useEffect,useState } from "react";
 
 const typeConfig: Record<string, { icon: any; color: string; bg: string }> = {
   success: { icon: CheckCircle2, color: "text-green-600", bg: "bg-green-50" },
@@ -115,12 +114,11 @@ function NotificationItem({
 }
 
 export function NotificationsPanel() {
-  const { user } = useAuth()
+  useAuth()
   const { notifications, markAsRead, deleteNotification, markAllRead, isLoading, unreadCount } = useNotifications()
   const [isOpen, setIsOpen] = useState(false)
   const [prevUnreadCount, setPrevUnreadCount] = useState(0)
   const [animateBell, setAnimateBell] = useState(false)
-  const audioRef = useRef<HTMLAudioElement | null>(null)
 
   useEffect(() => {
     if (unreadCount > prevUnreadCount && prevUnreadCount === 0) {

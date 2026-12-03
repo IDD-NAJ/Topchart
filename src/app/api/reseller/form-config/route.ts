@@ -1,11 +1,11 @@
-import { NextRequest, NextResponse } from "next/server";
 import { sql } from "@/lib/db";
+import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 // GET - Get form configuration (public endpoint for form rendering)
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     // Get form config
     const configResult = await sql`

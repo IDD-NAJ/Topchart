@@ -52,13 +52,7 @@ export async function getGuestOrdersStats() {
 
 export async function getGuestOrders(
   limit: number = 100,
-  offset: number = 0,
-  filters?: {
-    payment_status?: string;
-    fulfillment_status?: string;
-    product_type?: string;
-  }
-) {
+  offset: number = 0) {
   try {
     // Simple query without filters for now
     const result = await sql`

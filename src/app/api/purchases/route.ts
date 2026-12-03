@@ -1,16 +1,16 @@
+import { canonicalBundlePrice, assertPurchaseIdentity } from "@/lib/platform/pricing";
 export const dynamic = "force-dynamic";
 
-import { NextRequest, NextResponse } from "next/server";
-import { cookies } from "next/headers";
-import { sql, withTransaction } from "@/lib/db";
-import { purchaseDataBundle, resolveNetworkCode, getOrderStatus, isDatamartReachable, getReachabilityInfo } from "@/lib/datamart";
-import { hubnetPurchase } from "@/lib/providers/hubnet";
-import { getPrimaryProvider, getFallbackProvider, type ProviderName } from "@/lib/providers/config";
 import { logServiceEvent, apiResponse } from "@/lib/api-utils";
+import { getOrderStatus,isDatamartReachable,purchaseDataBundle,resolveNetworkCode } from "@/lib/datamart";
+import { sql, withTransaction } from "@/lib/db";
+import { getPrimaryProvider, getFallbackProvider, type ProviderName } from "@/lib/providers/config";
+import { hubnetPurchase } from "@/lib/providers/hubnet";
+import { cookies } from "next/headers";
+import { NextRequest } from "next/server";
 
 export const runtime = "nodejs";
 
-const REQUEST_DEADLINE_MS = 45_000;
 
 const purchaseRateLimit = new Map<string, { count: number; windowStart: number }>();
 const PURCHASE_RATE_LIMIT = 5;
@@ -86,13 +86,10 @@ export async function POST(request: NextRequest) {
       planId,
       planName,
       planSize,
-      planPrice,
-      effectivePrice,
-      type,
       idempotencyKey: bodyIdempotencyKey,
     } = body;
 
-    if (!phone || !networkId || !planPrice || (!planId && !planName)) {
+    if (!phone || !networkId || (!planId && !planName)) {
       return apiResponse(false, "Missing required fields: phone, networkId, planId, planPrice", { status: 400, correlationId });
     }
 
@@ -108,7 +105,8 @@ export async function POST(request: NextRequest) {
       return apiResponse(false, "Missing idempotency key", { status: 400, code: "MISSING_IDEMPOTENCY_KEY", correlationId });
     }
 
-    const price = effectivePrice !== undefined ? Number(effectivePrice) : Number(planPrice);
+    const price = await canonicalBundlePrice(String(planId || planName), String(networkName || networkId));
+    await assertPurchaseIdentity(price);
     if (isNaN(price) || price <= 0) {
       return apiResponse(false, "Invalid plan price", { status: 400, correlationId });
     }
@@ -218,7 +216,6 @@ export async function POST(request: NextRequest) {
       if (providerName === "datamart") {
         const reachable = await isDatamartReachable();
         if (!reachable) {
-          const info = getReachabilityInfo();
           return { success: false, message: "Data service is temporarily unavailable. Please try again shortly." };
         }
 
@@ -250,7 +247,7 @@ export async function POST(request: NextRequest) {
                     return { success: false, message: statusResult.data.orderStatus };
                   }
                 }
-              } catch {}
+              } catch { void 0; }
             }
             return { success: false, message: "Order queued with provider" };
           }

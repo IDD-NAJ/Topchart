@@ -1,5 +1,6 @@
 "use client"
 
+import { BrandLockup } from "@/components/dynamic-header-logo";
 import { useEffect, useState } from "react"
 import { useParams } from "next/navigation"
 import Link from "next/link"
@@ -104,7 +105,7 @@ export default function ReceiptPage() {
       {/* Print-hidden nav */}
       <header className="border-b bg-card print:hidden">
         <div className="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
-          <Link href="/" className="font-bold text-xl text-foreground">Topchart</Link>
+          <Link href="/" className="font-bold text-xl text-foreground"><BrandLockup /></Link>
           <Button variant="outline" size="sm" onClick={() => window.print()}>
             <Printer className="w-4 h-4 mr-1.5" />
             Print
@@ -205,7 +206,7 @@ export default function ReceiptPage() {
           {/* Footer */}
           <div className="border-t px-6 py-4 bg-muted/20 text-center">
             <p className="text-xs text-muted-foreground">
-              Thank you for choosing Topchart. For support, contact us on WhatsApp.
+              Thank you for choosing Topchart. For help, visit topchart.store/support.
             </p>
           </div>
         </div>

@@ -18,7 +18,7 @@ export async function PATCH(req: Request) {
   } catch (error: any) {
     console.error("Profile update error:", error);
     return NextResponse.json(
-      { success: false, error: error.message || "Failed to update profile" },
+      { success: false, error: "Unable to update your profile" },
       { status: 400 }
     );
   }

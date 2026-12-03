@@ -1,8 +1,8 @@
-"use client"
+"use client";
+import { BrandLockup } from "@/components/dynamic-header-logo";
+import { useEffectEvent } from "react";
 
-import { useEffect, useState, useRef } from "react"
-import { useParams } from "next/navigation"
-import Link from "next/link"
+import { Button } from "@/components/ui/button"
 import {
   CheckCircle2,
   Clock,
@@ -19,7 +19,9 @@ import {
   Copy,
   Check,
 } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import Link from "next/link"
+import { useParams } from "next/navigation"
+import { useEffect, useState, useRef } from "react"
 
 // Map DataMart network codes to readable names
 const NETWORK_DISPLAY: Record<string, string> = {
@@ -166,20 +168,22 @@ export default function TrackOrderPage() {
     }
   }
 
+  const onEffectFetchOrder174 = useEffectEvent((...args: Parameters<typeof fetchOrder>) => fetchOrder(...args));
   useEffect(() => {
     if (!fetched.current) {
       fetched.current = true
-      fetchOrder()
+      onEffectFetchOrder174()
     }
   }, [trackingNumber])
 
   // Auto-refresh every 10s while processing
+  const onEffectFetchOrder182 = useEffectEvent((...args: Parameters<typeof fetchOrder>) => fetchOrder(...args));
   useEffect(() => {
     if (!order) return
     if (!["processing", "pending"].includes(order.fulfillment_status)) return
-    const interval = setInterval(() => fetchOrder(true), 10000)
+    const interval = setInterval(() => onEffectFetchOrder182(true), 10000)
     return () => clearInterval(interval)
-  }, [order?.fulfillment_status])
+  }, [order])
 
   if (loading) {
     return (
@@ -197,7 +201,7 @@ export default function TrackOrderPage() {
       <div className="min-h-screen bg-background">
         <header className="border-b bg-card">
           <div className="max-w-2xl mx-auto px-4 py-3">
-            <Link href="/" className="font-bold text-xl text-foreground">Topchart</Link>
+            <Link href="/" className="font-bold text-xl text-foreground"><BrandLockup /></Link>
           </div>
         </header>
         <main className="max-w-2xl mx-auto px-4 py-12 text-center space-y-4">
@@ -226,7 +230,7 @@ export default function TrackOrderPage() {
       {/* Header */}
       <header className="border-b bg-card">
         <div className="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
-          <Link href="/" className="font-bold text-xl text-foreground">Topchart</Link>
+          <Link href="/" className="font-bold text-xl text-foreground"><BrandLockup /></Link>
           <Link href="/track" className="text-sm text-[color:var(--primary)] font-medium hover:underline">
             Track Another
           </Link>

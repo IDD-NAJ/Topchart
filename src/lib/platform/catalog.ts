@@ -1,0 +1,33 @@
+export const controlSections = [
+  { key: "security", title: "Administrator MFA", description: "Review enrollment coverage and sign-in safeguards.", permission: "access.manage" },
+  { key: "access", title: "Roles & permissions", description: "Assign least-privilege access through a second administrator.", permission: "access.manage" },
+  { key: "approvals", title: "Sensitive approvals", description: "Review changes independently before they are executed.", permission: "overview.read" },
+  { key: "audit", title: "Audit trail", description: "Verify the append-only hash chain and export signed checkpoints.", permission: "audit.read" },
+  { key: "reconciliation", title: "Payment reconciliation", description: "Compare gateway evidence with recorded payment amounts.", permission: "payments.read" },
+  { key: "fraud", title: "Fraud review", description: "Investigate unusual purchases and account activity.", permission: "fraud.read" },
+  { key: "providers", title: "Provider health", description: "Run live, read-only checks and review their history.", permission: "providers.read" },
+  { key: "webhooks", title: "Webhook operations", description: "Inspect verified deliveries and queue bounded retries.", permission: "webhooks.read" },
+  { key: "exceptions", title: "Order exceptions", description: "Find overdue deliveries and open refund requests.", permission: "orders.read" },
+  { key: "support", title: "Support console", description: "Help customers without exposing credentials or session tokens.", permission: "support.read" },
+  { key: "kyc", title: "Identity reviews", description: "Review private documents with short-lived access links.", permission: "kyc.read" },
+  { key: "credentials", title: "Credential lifecycle", description: "Track owners and rotation deadlines without storing secret values.", permission: "access.manage" },
+  { key: "sessions", title: "Administrator sessions", description: "Review active sessions and revoke access immediately.", permission: "access.manage" },
+  { key: "alerts", title: "Security alerts", description: "Acknowledge investigations with a reason and an audit record.", permission: "fraud.read" },
+  { key: "pricing", title: "Price versions", description: "Preview, approve, schedule, and reverse price changes.", permission: "pricing.read" },
+  { key: "incidents", title: "Service incidents", description: "Pause affected purchases and publish customer notices.", permission: "incidents.read" },
+  { key: "backups", title: "Recovery evidence", description: "Track encrypted backups and verified restoration results.", permission: "backups.read" },
+  { key: "bulk", title: "Bulk operations", description: "Validate up to 100 changes before requesting approval.", permission: "bulk.propose" },
+  { key: "privacy", title: "Privacy requests", description: "Manage access, deletion, and documented retention exceptions.", permission: "privacy.manage" },
+  { key: "analytics", title: "Operational analytics", description: "Measure delivery, refund, and support outcomes.", permission: "analytics.read" },
+] as const;
+export type ControlSection = typeof controlSections[number]["key"];
+export const accountSections = [
+  { key: "orders", title: "Orders & tracking", description: "Track delivery, buy again, and get help with an order." },
+  { key: "security", title: "Security & devices", description: "Protect sign-ins with verification and control active sessions." },
+  { key: "recipients", title: "Saved recipients", description: "Check numbers and save the people you buy for." },
+  { key: "budgets", title: "Spending controls", description: "Set purchase limits and choose when to confirm your identity." },
+  { key: "preferences", title: "Preferences", description: "Choose notifications, text size, contrast, and motion." },
+  { key: "refunds", title: "Refund centre", description: "Request help with a failed delivery and follow its progress." },
+  { key: "privacy", title: "Privacy & data", description: "Download your information or request account deletion." },
+  { key: "kyc", title: "Identity verification", description: "Submit private documents and follow your review." },
+] as const;

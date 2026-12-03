@@ -1,12 +1,14 @@
 "use client";
+import { useEffectEvent } from "react";
+;
 
-import { useEffect, useState } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Loader2, XCircle } from "lucide-react";
-import { toast } from "sonner";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { trackAdsPurchase, adsValueFromData } from "@/lib/ads";
+import { Loader2, XCircle } from "lucide-react";
+import { useSearchParams, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 export default function PaymentCallbackPage() {
   const searchParams = useSearchParams();
@@ -17,9 +19,10 @@ export default function PaymentCallbackPage() {
   const reference = searchParams.get("reference");
   const applicationId = searchParams.get("application_id");
 
+  const onEffectVerifyPayment27 = useEffectEvent((...args: Parameters<typeof verifyPayment>) => verifyPayment(...args));
   useEffect(() => {
     if (reference) {
-      verifyPayment();
+      onEffectVerifyPayment27();
     } else {
       setStatus("failed");
       setMessage("Invalid payment callback - missing reference");
@@ -46,7 +49,7 @@ export default function PaymentCallbackPage() {
             value: adsValueFromData(data?.data as Record<string, unknown> | undefined),
             currency: "GHS",
           })
-        } catch {}
+        } catch { void 0; }
         setTimeout(() => {
           router.replace("/dashboard/reseller/status");
         }, 800);

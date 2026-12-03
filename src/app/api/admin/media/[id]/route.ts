@@ -1,10 +1,10 @@
-import { NextResponse } from "next/server";
-import { sql } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin-auth";
-import { deleteHomepageMediaObject } from "@/lib/supabase-storage";
+import { sql } from "@/lib/db";
 import { allowsMultipleForSlot } from "@/lib/homepage-media";
-import { unlink } from "fs/promises";
+import { deleteHomepageMediaObject } from "@/lib/supabase-storage";
 import { existsSync } from "fs";
+import { unlink } from "fs/promises";
+import { NextResponse } from "next/server";
 import path from "path";
 
 export const runtime = "nodejs";
@@ -91,14 +91,14 @@ export async function DELETE(
     if (item.storage_source === "supabase" && item.storage_path && !String(item.storage_path).startsWith("seed/")) {
       try {
         await deleteHomepageMediaObject(String(item.storage_path));
-      } catch {}
+      } catch { void 0; }
     } else if (item.storage_source === "local" && item.file_url) {
       try {
         const filePath = path.join(process.cwd(), "public", item.file_url.replace(/^\//, ""));
         if (existsSync(filePath)) {
           await unlink(filePath);
         }
-      } catch {}
+      } catch { void 0; }
     }
 
     await sql`DELETE FROM homepage_media WHERE id = ${id}`;

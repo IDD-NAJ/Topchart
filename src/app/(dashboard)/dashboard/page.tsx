@@ -1,19 +1,18 @@
 "use client";
 
-import Link from "next/link";
-import { motion } from "framer-motion";
-import { useDashboardData } from "@/hooks/use-dashboard-data";
-import { StatCard } from "@/components/dashboard/stat-card";
-import { VerificationCard } from "@/components/dashboard/verification-card";
-import { NetworkGauge } from "@/components/dashboard/network-gauge";
-import { TransactionsTable } from "@/components/dashboard/transactions-table";
-import { ForeignNumbersSection } from "@/components/dashboard/foreign-numbers-section";
 import { MonthlyChart, WeeklyChart } from "@/components/dashboard/charts";
-import { useAuth } from "@/lib/auth-context";
-import { Button } from "@/components/ui/button";
+import { ForeignNumbersSection } from "@/components/dashboard/foreign-numbers-section";
+import { NetworkGauge } from "@/components/dashboard/network-gauge";
+import { StatCard } from "@/components/dashboard/stat-card";
+import { TransactionsTable } from "@/components/dashboard/transactions-table";
+import { VerificationCard } from "@/components/dashboard/verification-card";
 import { FundWalletModal } from "@/components/fund-wallet-modal";
-import { useState, useEffect, Suspense } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { useDashboardData } from "@/hooks/use-dashboard-data";
+import { useAuth } from "@/lib/auth-context";
+import { formatCurrency } from "@/lib/networks";
+import { cn } from "@/lib/utils";
+import { motion } from "framer-motion";
 import {
   Wifi,
   Receipt,
@@ -25,8 +24,9 @@ import {
   ArrowRight,
   Phone,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { formatCurrency } from "@/lib/networks";
+import Link from "next/link";
+import { useSearchParams, useRouter } from "next/navigation";
+import { useState, useEffect, Suspense } from "react";
 
 const LOW_BALANCE_THRESHOLD = 5;
 
@@ -82,7 +82,7 @@ function StatsSkeleton() {
 
 export default function DashboardPage() {
   const { user } = useAuth();
-  const { data, isLoading, isValidating, mutate } = useDashboardData();
+  const { data, error: dashboardError, isLoading, isValidating, mutate } = useDashboardData();
   const [showFundModal, setShowFundModal] = useState(false);
   const [pendingReference, setPendingReference] = useState<string | null>(null);
 
@@ -169,6 +169,7 @@ export default function DashboardPage() {
         </motion.div>
       )}
 
+      {dashboardError && <div role="alert" className="rounded-xl border border-destructive/25 bg-destructive/5 p-4"><p className="text-sm">Your dashboard couldn’t refresh. The displayed information may be out of date.</p><Button variant="outline" className="mt-3" onClick={() => mutate()}>Try again</Button></div>}
       {/* Balance hero card */}
       {isLoading && !data ? (
         <BalanceSkeleton />
@@ -177,7 +178,7 @@ export default function DashboardPage() {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-          className="bg-card rounded-xl border border-border overflow-hidden"
+          className="balance-hero rounded-2xl border border-blue-900/10 overflow-hidden shadow-lg"
         >
           <div className="h-0.5 w-full bg-primary" />
           <div className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
@@ -228,7 +229,7 @@ export default function DashboardPage() {
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
-        className="grid grid-cols-2 sm:grid-cols-5 gap-3"
+        className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3"
       >
         {quickActions.map((action) => {
           const Icon = action.icon;
@@ -243,7 +244,7 @@ export default function DashboardPage() {
               </div>
               <div>
                 <p className="text-sm font-semibold text-foreground">{action.label}</p>
-                <p className="text-[10px] text-muted-foreground mt-0.5">{action.description}</p>
+                <p className="text-xs text-muted-foreground mt-1">{action.description}</p>
               </div>
             </Link>
           );

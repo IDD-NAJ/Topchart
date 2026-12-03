@@ -1,25 +1,25 @@
 "use client"
 
-import React, { useState } from "react"
-import useSWR from "swr"
-import { toast } from "sonner"
-import { adminFetcher, adminMutate } from "@/lib/admin-fetcher"
 import { AdminPageShell, AdminTableShell, StatCard, EmptyState } from "@/components/admin/AdminPageShell"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { adminFetcher, adminMutate } from "@/lib/admin-fetcher"
 import {
   Wifi, RefreshCw, Wallet, BarChart3, Zap, Link, Trash2, TestTube2,
   ArrowDownToLine, CheckCircle, XCircle, AlertCircle, Database, Settings,
   Activity,
 } from "lucide-react"
+import { useState } from "react"
+import { toast } from "sonner"
+import useSWR from "swr"
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 interface BalanceData {
@@ -72,7 +72,7 @@ function BalancePanel() {
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <CardTitle className="text-base font-semibold">Datamart Wallet Balance</CardTitle>
-          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => mutate()}>
+          <Button aria-label="Refresh" variant="ghost" size="icon" className="h-8 w-8" onClick={() => mutate()}>
             <RefreshCw className="h-3.5 w-3.5" />
           </Button>
         </div>
@@ -119,7 +119,7 @@ function UsagePanel() {
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <CardTitle className="text-base font-semibold">Usage Statistics</CardTitle>
-          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => mutate()}>
+          <Button aria-label="Refresh" variant="ghost" size="icon" className="h-8 w-8" onClick={() => mutate()}>
             <RefreshCw className="h-3.5 w-3.5" />
           </Button>
         </div>
@@ -291,7 +291,7 @@ function DataPackagesPanel() {
 
 // ── Webhook Panel ──────────────────────────────────────────────────────────────
 function WebhookPanel() {
-  const { data, error, isLoading, mutate } = useSWR<{ success: boolean; data: WebhookStatus }>(
+  const { data, isLoading, mutate } = useSWR<{ success: boolean; data: WebhookStatus }>(
     "/api/admin/datamart?q=webhook",
     adminFetcher
   )
@@ -359,7 +359,7 @@ function WebhookPanel() {
             <CardTitle className="text-base font-semibold">Webhook Configuration</CardTitle>
             <CardDescription>Receive real-time notifications for order status updates.</CardDescription>
           </div>
-          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => mutate()}>
+          <Button aria-label="Refresh" variant="ghost" size="icon" className="h-8 w-8" onClick={() => mutate()}>
             <RefreshCw className="h-3.5 w-3.5" />
           </Button>
         </div>

@@ -379,7 +379,7 @@ export default function ProfilePage() {
                       value={passwordData.newPassword}
                       onChange={(e) => setPasswordData({ ...passwordData, newPassword: e.target.value })}
                       required
-                      minLength={8}
+                      minLength={12} maxLength={72}
                       className="pr-10 h-10 bg-background"
                     />
                     <button
@@ -400,7 +400,7 @@ export default function ProfilePage() {
                     value={passwordData.confirmPassword}
                     onChange={(e) => setPasswordData({ ...passwordData, confirmPassword: e.target.value })}
                     required
-                    minLength={8}
+                    minLength={12} maxLength={72}
                     className="h-10 bg-background"
                   />
                 </div>
@@ -416,7 +416,7 @@ export default function ProfilePage() {
               <div className="flex items-center justify-between pt-1">
                 <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                   <Lock className="h-3 w-3" />
-                  Minimum 8 characters required
+                  Use 12–72 characters
                 </div>
                 <Button
                   type="submit"

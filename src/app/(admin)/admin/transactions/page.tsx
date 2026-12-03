@@ -1,26 +1,26 @@
 "use client"
 
-import React, { useState } from "react"
-import useSWR from "swr"
-import { toast } from "sonner"
-import { adminFetcher, exportToCsv, formatCurrency, formatDateTime } from "@/lib/admin-fetcher"
 import { AdminPageShell, AdminTableShell, AdminTableHeader, EmptyState, StatCard } from "@/components/admin/AdminPageShell"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import {
+  Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table"
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/components/ui/select"
-import {
-  Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle,
-} from "@/components/ui/dialog"
-import { Search, Download, RefreshCw, Eye, ArrowLeftRight, TrendingUp, CheckCircle2, Clock, XCircle, Edit3, DollarSign, Trash2 } from "lucide-react"
-import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { adminFetcher, exportToCsv, formatCurrency, formatDateTime } from "@/lib/admin-fetcher"
+import { ArrowLeftRight,CheckCircle2,Clock,DollarSign,Download,Edit3,Eye,RefreshCw,Search,Trash2,TrendingUp } from "lucide-react"
+import { useState } from "react"
+import { toast } from "sonner"
+import useSWR from "swr"
 
 interface AdminTransaction {
   id: string
@@ -86,29 +86,6 @@ export default function AdminTransactionsPage() {
   const total = data?.total ?? 0
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
 
-  async function runAction(action: "verify" | "cancel") {
-    if (!detail) return
-    setActionLoading(action)
-    try {
-      const res = await fetch(`/api/admin/transactions/${detail.id}/action`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action }),
-      })
-      const result = await res.json()
-      if (result.success) {
-        toast.success(result.message || (action === "verify" ? "Transaction verified" : "Transaction cancelled"))
-        setDetail(null)
-        mutate()
-      } else {
-        toast.error(result.error || "Action failed")
-      }
-    } catch {
-      toast.error("Network error — please try again")
-    } finally {
-      setActionLoading(null)
-    }
-  }
 
   async function updateTransaction() {
     if (!detail) return
@@ -395,7 +372,7 @@ export default function AdminTransactionsPage() {
                     </TableCell>
                     <TableCell>
                       <div className="flex justify-end opacity-0 group-hover:opacity-100 transition-opacity">
-                        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setDetail(t)}>
+                        <Button aria-label="View details" variant="ghost" size="icon" className="h-7 w-7" onClick={() => setDetail(t)}>
                           <Eye className="h-3.5 w-3.5" />
                         </Button>
                       </div>

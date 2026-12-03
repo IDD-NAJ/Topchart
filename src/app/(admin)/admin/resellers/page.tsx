@@ -1,24 +1,24 @@
 "use client"
 
-import React, { useState } from "react"
-import useSWR from "swr"
-import { toast } from "sonner"
-import { adminFetcher, adminMutate, formatCurrency, formatDate } from "@/lib/admin-fetcher"
 import { AdminPageShell, AdminTableShell, AdminTableHeader, EmptyState, StatCard } from "@/components/admin/AdminPageShell"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import {
+  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table"
-import {
-  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
-} from "@/components/ui/dialog"
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/components/ui/select"
+import { adminFetcher, adminMutate, formatCurrency, formatDate } from "@/lib/admin-fetcher"
 import { Store, RefreshCw, Search, Users, CheckCircle, Clock, XCircle, Eye } from "lucide-react"
+import { useState } from "react"
+import { toast } from "sonner"
+import useSWR from "swr"
 
 interface Reseller {
   id: string
@@ -178,7 +178,7 @@ export default function AdminResellersPage() {
                     </TableCell>
                     <TableCell className="text-muted-foreground text-sm">{formatDate(r.created_at)}</TableCell>
                     <TableCell>
-                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setSelected(r)}>
+                      <Button aria-label="View details" variant="ghost" size="icon" className="h-8 w-8" onClick={() => setSelected(r)}>
                         <Eye className="w-3.5 h-3.5" />
                       </Button>
                     </TableCell>

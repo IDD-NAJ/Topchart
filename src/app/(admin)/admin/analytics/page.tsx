@@ -1,19 +1,18 @@
 "use client"
 
-import React from "react"
-import useSWR from "swr"
-import { adminFetcher, formatCurrency, formatDate } from "@/lib/admin-fetcher"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Skeleton } from "@/components/ui/skeleton"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart"
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts"
+import { Skeleton } from "@/components/ui/skeleton"
+import { adminFetcher, formatCurrency, formatDate } from "@/lib/admin-fetcher"
 import { RefreshCw, TrendingUp, Users, Wallet, AlertTriangle } from "lucide-react"
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts"
+import useSWR from "swr"
 
 interface AnalyticsResponse {
   success: boolean

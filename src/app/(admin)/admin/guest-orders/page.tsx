@@ -1,33 +1,34 @@
 "use client"
 
-import React, { useState } from "react"
-import useSWR from "swr"
-import { toast } from "sonner"
-import { adminFetcher, adminMutate, exportToCsv, formatCurrency, formatDateTime } from "@/lib/admin-fetcher"
 import { AdminPageShell, AdminTableShell, AdminTableHeader, EmptyState, StatCard } from "@/components/admin/AdminPageShell"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
-} from "@/components/ui/table"
+import { Button } from "@/components/ui/button"
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
 } from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select"
+import { Skeleton } from "@/components/ui/skeleton"
 import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
-  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+} from "@/components/ui/table"
+import { Textarea } from "@/components/ui/textarea"
+import { adminFetcher, adminMutate, exportToCsv, formatCurrency, formatDateTime } from "@/lib/admin-fetcher"
 import {
-  Receipt, Search, Download, RefreshCw, Eye, Pencil, TrendingUp,
-  CheckCircle2, Clock, Users,
+CheckCircle2,Clock,
+Download,
+Eye,Pencil,
+Receipt,
+RefreshCw,
+Search,
+TrendingUp
 } from "lucide-react"
+import { useState } from "react"
+import { toast } from "sonner"
+import useSWR from "swr"
 
 interface GuestOrder {
   id: string
@@ -297,10 +298,10 @@ export default function AdminGuestOrdersPage() {
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setViewOrder(o)}>
+                        <Button aria-label="View details" variant="ghost" size="icon" className="h-7 w-7" onClick={() => setViewOrder(o)}>
                           <Eye className="h-3.5 w-3.5" />
                         </Button>
-                        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEdit(o)}>
+                        <Button aria-label="Edit record" variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEdit(o)}>
                           <Pencil className="h-3.5 w-3.5" />
                         </Button>
                         {o.payment_status === "success" && o.paystack_reference && (

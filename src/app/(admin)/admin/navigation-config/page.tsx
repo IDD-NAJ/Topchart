@@ -1,26 +1,26 @@
 "use client"
 
-import React, { useState } from "react"
-import useSWR from "swr"
-import { toast } from "sonner"
-import { adminFetcher, adminMutate } from "@/lib/admin-fetcher"
 import { AdminPageShell, AdminTableShell, AdminTableHeader, EmptyState } from "@/components/admin/AdminPageShell"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import {
+  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Badge } from "@/components/ui/badge"
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table"
-import {
-  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
-} from "@/components/ui/dialog"
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/components/ui/select"
+import { adminFetcher, adminMutate } from "@/lib/admin-fetcher"
 import { Navigation, RefreshCw, Plus, Pencil, Trash2, GripVertical } from "lucide-react"
+import { useState } from "react"
+import { toast } from "sonner"
+import useSWR from "swr"
 
 interface NavLink {
   id: string
@@ -153,7 +153,7 @@ export default function AdminNavigationPage() {
                     </TableCell>
                     <TableCell className="text-sm text-muted-foreground">{link.target || "_self"}</TableCell>
                     <TableCell>
-                      {link.badge_text && <Badge className="text-[10px]" style={{ backgroundColor: "var(--marketing-accent,#F38F20)" }}>{link.badge_text}</Badge>}
+                      {link.badge_text && <Badge className="text-[10px]" style={{ backgroundColor: "var(--marketing-accent,#1648a3)" }}>{link.badge_text}</Badge>}
                     </TableCell>
                     <TableCell>
                       <Badge variant={link.is_active ? "default" : "secondary"} className="text-[10px]">
@@ -162,10 +162,10 @@ export default function AdminNavigationPage() {
                     </TableCell>
                     <TableCell>
                       <div className="flex gap-1">
-                        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEdit(link)}>
+                        <Button aria-label="Edit record" variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEdit(link)}>
                           <Pencil className="w-3.5 h-3.5" />
                         </Button>
-                        <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive hover:text-destructive" onClick={() => setDeleteId(link.id)}>
+                        <Button aria-label="Delete record" variant="ghost" size="icon" className="h-7 w-7 text-destructive hover:text-destructive" onClick={() => setDeleteId(link.id)}>
                           <Trash2 className="w-3.5 h-3.5" />
                         </Button>
                       </div>

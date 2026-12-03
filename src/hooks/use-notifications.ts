@@ -1,7 +1,7 @@
 "use client";
 
+import { useEffect,useRef,useState } from "react";
 import useSWR from "swr";
-import { useEffect, useRef } from "react";
 
 interface Notification {
   id: string;
@@ -27,6 +27,7 @@ const fetcher = async (url: string): Promise<NotificationsResponse> => {
 
 export function useNotifications() {
   const prevUnread = useRef<number>(0);
+  const [hasNewNotifications, setHasNewNotifications] = useState(false);
 
   const { data, error, isLoading, mutate } = useSWR<NotificationsResponse>(
     "/api/notifications",
@@ -44,8 +45,8 @@ export function useNotifications() {
   const unreadCount = data?.unreadCount || 0;
 
   // Track new unread arrivals so callers can react (e.g. play a sound / show a toast)
-  const hasNewNotifications = unreadCount > prevUnread.current;
   useEffect(() => {
+    setHasNewNotifications(unreadCount > prevUnread.current);
     prevUnread.current = unreadCount;
   }, [unreadCount]);
 

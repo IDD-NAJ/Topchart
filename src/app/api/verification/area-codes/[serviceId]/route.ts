@@ -1,9 +1,9 @@
 export const dynamic = "force-dynamic";
 
-import { NextRequest, NextResponse } from "next/server";
-import { cookies } from "next/headers";
 import { sql } from "@/lib/db";
 import { getServiceAreaCodes } from "@/lib/pvadeals";
+import { cookies } from "next/headers";
+import { NextRequest, NextResponse } from "next/server";
 
 const US_AREA_CODES_FALLBACK = [
   { code: "205", state: "Alabama" },
@@ -305,9 +305,7 @@ const US_AREA_CODES_FALLBACK = [
   { code: "307", state: "Wyoming" },
 ];
 
-export async function GET(
-  request: NextRequest,
-  context: { params: Promise<{ serviceId: string }> }
+export async function GET(_request: NextRequest, context: { params: Promise<{ serviceId: string }> }
 ) {
   try {
     const cookieStore = await cookies();

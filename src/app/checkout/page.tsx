@@ -1,21 +1,22 @@
-'use client'
+'use client';
+import { BrandLockup } from "@/components/dynamic-header-logo";
+import { useEffectEvent } from "react";
 
-import { useState, useEffect, Suspense } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
-import Link from 'next/link'
-import {
-  AlertCircle,
-  CheckCircle2,
-  Loader2,
-  Lock,
-  Phone,
-  Mail,
-  Wifi,
-} from 'lucide-react'
 import {
   calculateTotalWithServiceCharge,
   serviceChargeLabel,
 } from '@/lib/service-charge'
+import {
+AlertCircle,
+CheckCircle2,
+Loader2,
+Lock,
+Mail,
+Phone
+} from 'lucide-react';
+import Link from 'next/link'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { useState, useEffect, Suspense } from 'react'
 
 // Only data bundles are available for guest purchase
 type ProductType = 'data_bundle' | ''
@@ -62,9 +63,9 @@ function CheckoutContent() {
   const [verifying, setVerifying] = useState(false)
   const [pendingReference, setPendingReference] = useState<string | null>(null)
   const [bundles, setBundles] = useState<any[]>([])
-  const [bundlesLoading, setBundlesLoading] = useState(false)
+  const [bundlesLoading, setBundlesLoading] = useState(true)
   const [networks, setNetworks] = useState<any[]>([])
-  const [networksLoading, setNetworksLoading] = useState(false)
+  const [networksLoading, setNetworksLoading] = useState(true)
 
   // Handle payment callback verification
   useEffect(() => {
@@ -119,9 +120,10 @@ function CheckoutContent() {
   }, [])
 
   // Load bundles whenever the selected network changes
+  const onEffectLoadBundles125 = useEffectEvent((...args: Parameters<typeof loadBundles>) => loadBundles(...args));
   useEffect(() => {
     if (selectedNetwork) {
-      loadBundles()
+      onEffectLoadBundles125()
     }
   }, [selectedNetwork])
 
@@ -261,8 +263,8 @@ function CheckoutContent() {
   // Show verification status during callback
   if (verifying && pendingReference) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/30 flex items-center justify-center p-4 py-12">
-        <div className="w-full max-w-2xl">
+      <div className="commerce-checkout min-h-screen bg-gradient-to-br from-background via-background to-muted/30 flex items-center justify-center p-4 py-12">
+        <main className="w-full max-w-2xl">
           <div className="bg-card border border-border rounded-xl shadow-lg p-8 text-center space-y-4">
             <div className="flex justify-center">
               <div className="animate-spin">
@@ -275,26 +277,26 @@ function CheckoutContent() {
             <h2 className="text-2xl font-bold text-foreground">Verifying Payment</h2>
             <p className="text-muted-foreground">Please wait while we confirm your payment...</p>
           </div>
-        </div>
+        </main>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/30 flex items-center justify-center p-4 py-12">
+    <div className="commerce-checkout min-h-screen bg-gradient-to-br from-background via-background to-muted/30 flex items-center justify-center p-4 py-12">
       <Suspense fallback={null}>
         <PaymentCallbackWatcher onReference={handlePaymentCallback} />
       </Suspense>
-      <div className="w-full max-w-2xl">
+      <main className="w-full max-w-2xl">
         {/* Logo / Branding */}
         <div className="text-center mb-8">
           <Link href="/" className="inline-block mb-4">
-            <h1 className="text-2xl font-bold text-primary">Topchart</h1>
+            <BrandLockup />
           </Link>
-          <h2 className="text-3xl font-bold text-foreground mb-2">Secure Checkout</h2>
+          <h1 className="text-3xl font-semibold text-foreground mb-2">A little closer to connected.</h1>
           <p className="text-muted-foreground text-sm flex items-center justify-center gap-2">
             <Lock className="h-4 w-4" />
-            Powered by Paystack • Instant Delivery
+            Review your order before continuing to Paystack
           </p>
         </div>
 
@@ -469,7 +471,7 @@ function CheckoutContent() {
             {/* Submit Button */}
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || networksLoading || bundlesLoading || !selectedBundle || !selectedNetwork}
               className="w-full bg-primary hover:bg-primary-dark disabled:bg-muted disabled:cursor-not-allowed text-primary-foreground font-bold py-3 rounded-lg transition-all flex items-center justify-center gap-2"
             >
               {loading ? (
@@ -489,11 +491,11 @@ function CheckoutContent() {
             <div className="flex items-center justify-center gap-4 pt-4 border-t border-border text-xs text-muted-foreground flex-wrap">
               <div className="flex items-center gap-1">
                 <CheckCircle2 className="h-4 w-4 text-success" />
-                <span>Paystack Verified</span>
+                <span>Payment via Paystack</span>
               </div>
               <div className="flex items-center gap-1">
                 <CheckCircle2 className="h-4 w-4 text-success" />
-                <span>Instant Delivery</span>
+                <span>Order status tracking</span>
               </div>
             </div>
           </form>
@@ -514,9 +516,9 @@ function CheckoutContent() {
               Support
             </Link>
           </div>
-          <p className="text-xs">© 2024 Topchart. All rights reserved.</p>
+          <p className="text-xs">© {new Date().getFullYear()} Topchart. All rights reserved.</p>
         </div>
-      </div>
+      </main>
     </div>
   )
 }

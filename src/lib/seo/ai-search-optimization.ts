@@ -30,7 +30,7 @@ export const AI_SEARCH_GUIDELINES = {
   },
 }
 
-export function generateAIOptimizedContent(topic: string, service: string): {
+export function generateAIOptimizedContent(_topic: string, service: string): {
   summary: string
   faqs: Array<{ question: string; answer: string }>
   keyPoints: string[]

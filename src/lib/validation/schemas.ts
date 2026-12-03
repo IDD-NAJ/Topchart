@@ -10,7 +10,8 @@ export const emailSchema = z
 
 export const passwordSchema = z
   .string()
-  .min(8, "Password must be at least 8 characters")
+  .min(12, "Password must be at least 12 characters")
+  .max(72, "Password must be at most 72 characters")
   .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
   .regex(/[0-9]/, "Password must contain at least one number")
   .regex(/[^A-Za-z0-9]/, "Password must contain at least one special character");
@@ -71,7 +72,7 @@ export const resellerApplySchema = z.object({
   business_email: emailSchema.optional(),
   business_type: z.enum(["individual", "company", "llc", "partnership"]).optional(),
   accepted_terms: z.literal(true, {
-    errorMap: () => ({ message: "You must accept the terms and conditions" }),
+    error: "You must accept the terms and conditions",
   }),
 });
 
@@ -86,7 +87,7 @@ export const resellerApplicationUpdateSchema = z.object({
 export const paymentInitializeSchema = z.object({
   amount: z.number().positive("Amount must be positive").max(1000000, "Amount too large"),
   application_id: idSchema,
-  metadata: z.record(z.any()).optional(),
+  metadata: z.record(z.string(), z.any()).optional(),
 });
 
 export const walletPaymentSchema = z.object({
@@ -201,7 +202,7 @@ export function formatZodError(error: z.ZodError): {
   field: string;
   message: string;
 }[] {
-  return error.errors.map((err) => ({
+  return error.issues.map((err) => ({
     field: err.path.join("."),
     message: err.message,
   }));

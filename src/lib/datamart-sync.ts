@@ -1,5 +1,5 @@
+import { getDataPackages,getNetworkDisplayName,type DatamartDataPackage,type DatamartNetworkCode } from "@/lib/datamart";
 import { sql, sqlUnsafe } from "@/lib/db";
-import { getDataPackages, getNetworkDisplayName, isDatamartReachable, type DatamartNetworkCode, type DatamartDataPackage } from "@/lib/datamart";
 
 const NETWORK_CODES: DatamartNetworkCode[] = ["YELLO", "TELECEL", "AT_PREMIUM"];
 
@@ -264,7 +264,6 @@ function extraNetworkCols(c: ColumnMap, networkUuid: string, dbNetworkCode: stri
     vals.push(`$${idx}`);
     sets.push(`${col(c.bundleNetworkCode)} = $${idx}`);
     params.push(dbNetworkCode);
-    idx++;
   }
 
   return {
@@ -382,7 +381,7 @@ export async function syncDatamartPlans(options: SyncOptions = {}): Promise<Sync
       const parsed = JSON.parse((syncStatus as any).config_value || "{}");
       if (parsed.syncedCount > 0) lastSuccessfulSyncAt = parsed.syncedAt;
     }
-  } catch {}
+  } catch { void 0; }
 
   let categoryRows: any[];
   try {
@@ -719,7 +718,7 @@ export async function syncDatamartPlans(options: SyncOptions = {}): Promise<Sync
               [plan.id]
             );
             deactivatedCount++;
-          } catch {}
+          } catch { void 0; }
         }
       }
       if (deactivatedCount > 0) {

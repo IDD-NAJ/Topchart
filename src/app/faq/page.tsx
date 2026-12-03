@@ -1,24 +1,25 @@
 "use client"
 
-import React, { useEffect, useMemo, useState } from "react"
-import Link from "next/link"
-import Script from "next/script"
-import { Header } from "@/components/header"
+import { publicFaqs } from "@/lib/public-faqs";
+import { PageTransition, StaggerReveal, StaggerRevealItem } from "@/components/animations"
 import { Footer } from "@/components/footer"
+import { Header } from "@/components/header"
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion"
-import { Input } from "@/components/ui/input"
-import { MessageSquare, Loader2, Search } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { useAuth } from "@/lib/auth-context"
 import { motion } from "framer-motion"
-import { PageTransition, StaggerReveal, StaggerRevealItem } from "@/components/animations"
+import { MessageSquare, Loader2, Search } from "lucide-react"
+import Link from "next/link"
+import Script from "next/script"
+import { useEffect,useMemo,useState } from "react"
 import { BreadcrumbSchema } from "./breadcrumb-schema"
 import { WebPageSchema } from "./page-schema"
-import { useAuth } from "@/lib/auth-context"
 
 interface FAQ {
   id: string
@@ -75,10 +76,11 @@ export function SpeakableSchema() {
 
 export default function FAQPage() {
   const { user } = useAuth()
-  const [faqs, setFaqs] = useState<FAQ[]>([])
+  const [faqs, setFaqs] = useState<FAQ[]>(publicFaqs)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [search, setSearch] = useState("")
+  useEffect(() => { setSearch(new URLSearchParams(window.location.search).get("q") || ""); }, [])
   const [heroMedia, setHeroMedia] = useState<{ type: "image" | "video"; url: string }>({
     type: "image",
     url: "/images/topchart-way.jpg",
@@ -95,7 +97,7 @@ export default function FAQPage() {
         if (!res.ok) throw new Error(`HTTP error ${res.status}`)
         const data = await res.json()
         if (data.success) {
-          setFaqs(data.faqs || [])
+          setFaqs(data.faqs?.length ? data.faqs : publicFaqs)
         } else {
           setError(data.error || "Failed to load FAQs")
         }
@@ -127,7 +129,7 @@ export default function FAQPage() {
         if (url && (type === "image" || type === "video")) {
           setHeroMedia({ type, url })
         }
-      } catch {}
+      } catch { void 0; }
     }
     loadHeroMedia()
     return () => {
@@ -201,7 +203,7 @@ export default function FAQPage() {
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-5 text-base text-white/45 max-w-xl mx-auto font-body"
+            className="mt-5 text-base text-white/80 max-w-xl mx-auto font-body"
           >
             Everything you need to know about Topchart&apos;s services.
           </motion.p>
@@ -228,6 +230,7 @@ export default function FAQPage() {
           <div className="relative mb-8">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
+              aria-label="Search questions"
               placeholder="Search questions…"
               className="pl-10 h-11 bg-white"
               value={search}
@@ -239,7 +242,7 @@ export default function FAQPage() {
             <div className="flex items-center justify-center py-20">
               <Loader2 className="h-7 w-7 animate-spin text-[color:var(--marketing-accent)]" />
             </div>
-          ) : error ? (
+          ) : error && !faqs.length ? (
             <div className="text-center py-20 text-[#6B7280] text-sm">{error}</div>
           ) : filtered.length === 0 ? (
             <div className="text-center py-20 text-[#6B7280] text-sm">
@@ -276,8 +279,8 @@ export default function FAQPage() {
           >
             <MessageSquare className="mx-auto mb-4 h-8 w-8 text-[color:var(--marketing-accent)]" />
             <h3 className="font-heading text-xl font-normal text-white mb-2">Still have questions?</h3>
-            <p className="text-sm text-white/45 mb-6 font-body">
-              Our support team is available 24/7 to help with anything.
+            <p className="text-sm text-white/80 mb-6 font-body">
+              Find the right support option for your order or account.
             </p>
             <Button
               asChild

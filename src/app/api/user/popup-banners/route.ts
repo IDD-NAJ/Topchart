@@ -1,6 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
-import { cookies } from "next/headers";
 import { sql } from "@/lib/db";
+import { cookies } from "next/headers";
+import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -37,7 +37,7 @@ async function getUserId(): Promise<string | null> {
   return null;
 }
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     const userId = await getUserId();
     if (!userId) {

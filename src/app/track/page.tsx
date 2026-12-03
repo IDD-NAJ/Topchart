@@ -1,13 +1,13 @@
 "use client"
 
-import { useState } from "react"
-import { useRouter, useSearchParams } from "next/navigation"
-import { Suspense } from "react"
-import Link from "next/link"
+import { BrandLockup } from "@/components/dynamic-header-logo";
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Search, Package, Loader2, ArrowRight } from "lucide-react"
+import Link from "next/link"
+import { useRouter, useSearchParams } from "next/navigation"
+import { Suspense,useState } from "react"
 
 function TrackContent() {
   const router = useRouter()
@@ -45,9 +45,7 @@ function TrackContent() {
       {/* Header */}
       <header className="border-b bg-card">
         <div className="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
-          <Link href="/" className="font-bold text-xl text-foreground">
-            Topchart
-          </Link>
+          <Link href="/" className="font-bold text-xl text-foreground"><BrandLockup /></Link>
           <Link href="/checkout" className="text-sm text-[color:var(--primary)] font-medium hover:underline">
             New Order
           </Link>
@@ -63,7 +61,7 @@ function TrackContent() {
           <h1 className="text-2xl font-bold text-foreground">Track Your Order</h1>
           <p className="text-muted-foreground text-sm max-w-sm mx-auto">
             Enter your tracking number to check the status of your order. Tracking numbers look like{" "}
-            <span className="font-mono font-semibold">TCG-20260720-XXXX</span>.
+            <span className="font-mono font-semibold">TCG-20261203-…</span>.
           </p>
         </div>
 
@@ -74,14 +72,14 @@ function TrackContent() {
             <div className="flex gap-2">
               <Input
                 id="tracking-input"
-                placeholder="TCG-20260720-XXXX"
+                placeholder="TCG-20261203-…"
                 value={trackingNumber}
                 onChange={(e) => setTrackingNumber(e.target.value.toUpperCase())}
                 className="font-mono"
                 autoComplete="off"
                 spellCheck={false}
               />
-              <Button type="submit" disabled={!trackingNumber.trim() || loading}>
+              <Button type="submit" aria-label="Find order" disabled={!trackingNumber.trim() || loading}>
                 {loading ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
                 ) : (
@@ -92,7 +90,7 @@ function TrackContent() {
           </div>
 
           {error && (
-            <div className="bg-destructive/10 text-destructive text-sm rounded-lg px-4 py-3">
+            <div role="alert" className="bg-destructive/10 text-destructive text-sm rounded-lg px-4 py-3">
               {error}
             </div>
           )}
@@ -115,7 +113,7 @@ function TrackContent() {
             <li className="flex items-start gap-2">
               <ArrowRight className="w-3.5 h-3.5 mt-0.5 shrink-0 text-[color:var(--primary)]" />
               <span>
-                Format: <span className="font-mono font-semibold">TCG-YYYYMMDD-XXXX</span>
+                Format: <span className="font-mono font-semibold">TCG-YYYYMMDD followed by your unique order code</span>
               </span>
             </li>
           </ul>
@@ -125,10 +123,8 @@ function TrackContent() {
           <p className="text-sm text-muted-foreground">
             Lost your tracking number?{" "}
             <a
-              href={`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "233000000000"}`}
+              href="/support"
               className="text-[color:var(--primary)] font-medium hover:underline"
-              target="_blank"
-              rel="noreferrer"
             >
               Contact support
             </a>

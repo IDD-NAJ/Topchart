@@ -1,6 +1,4 @@
-"use client"
-
-import Script from "next/script"
+import { JsonLd } from "@/components/seo/json-ld"
 
 interface ArticleSchemaProps {
   title?: string
@@ -30,8 +28,8 @@ export function ArticleSchema({ title, description, datePublished, dateModified,
         url: 'https://topchart.store/logo.svg',
       },
     },
-    datePublished: datePublished || new Date().toISOString(),
-    dateModified: dateModified || new Date().toISOString(),
+    datePublished,
+    dateModified,
     url: slug ? `https://topchart.store/blog/${slug}` : 'https://topchart.store/blog',
     mainEntityOfPage: {
       '@type': 'WebPage',
@@ -39,11 +37,5 @@ export function ArticleSchema({ title, description, datePublished, dateModified,
     },
   }
 
-  return (
-    <Script
-      id="article-schema"
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
-    />
-  )
+  return <JsonLd data={articleSchema} />
 }

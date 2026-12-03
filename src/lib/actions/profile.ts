@@ -1,4 +1,6 @@
 "use server";
+import { requireStepUp, securityEvent } from "@/lib/platform/core";
+import { cookies } from "next/headers";
 
 import { sql } from "@/lib/db";
 import { getCurrentUser } from "@/lib/actions/auth";
@@ -9,6 +11,7 @@ export async function updateProfile(data: {
   lastName?: string;
   phone?: string;
 }) {
+  await requireStepUp();
   const user = await getCurrentUser();
   if (!user) throw new Error("Unauthorized");
 
@@ -31,6 +34,7 @@ export async function updateProfile(data: {
     WHERE id = ${user.id}
   `;
 
+  await securityEvent(user.id, "profile_changed", "Your account details changed", {}, "warning");
   return { success: true };
 }
 
@@ -38,6 +42,7 @@ export async function updatePassword(data: {
   currentPassword?: string;
   newPassword?: string;
 }) {
+  await requireStepUp();
   const user = await getCurrentUser();
   if (!user) return { success: false, error: "Unauthorized" };
 
@@ -46,8 +51,8 @@ export async function updatePassword(data: {
     return { success: false, error: "Current and new passwords are required" };
   }
 
-  if (newPassword.length < 8) {
-    return { success: false, error: "New password must be at least 8 characters" };
+  if (newPassword.length < 12 || newPassword.length > 72 || Buffer.byteLength(newPassword, "utf8") > 72) {
+    return { success: false, error: "Use at least 12 characters and at most 72 UTF-8 bytes" };
   }
 
   const result = await sql`
@@ -58,7 +63,7 @@ export async function updatePassword(data: {
   const isValid = await bcrypt.compare(currentPassword, result[0].password_hash);
   if (!isValid) return { success: false, error: "Incorrect current password" };
 
-  const newHash = await bcrypt.hash(newPassword, 10);
+  const newHash = await bcrypt.hash(newPassword, 12);
 
   await sql`
     UPDATE users
@@ -66,5 +71,8 @@ export async function updatePassword(data: {
     WHERE id = ${user.id}
   `;
 
+  const token = (await cookies()).get("session_token")?.value || "";
+  await sql`DELETE FROM auth_sessions WHERE user_id::text = ${user.id} AND token::text <> ${token}`;
+  await securityEvent(user.id, "password_changed", "Your password changed and other sessions were signed out", {}, "warning");
   return { success: true };
 }

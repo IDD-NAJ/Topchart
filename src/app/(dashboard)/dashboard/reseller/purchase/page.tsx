@@ -1,27 +1,25 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { toast } from "sonner";
-import { 
-  ShoppingCart, 
-  ArrowLeft, 
-  Smartphone, 
-  Wifi, 
-  GraduationCap,
-  Zap,
-  Check,
-  Loader2,
-  Tag,
-  Wallet
+import {
+ArrowLeft,
+Check,
+GraduationCap,
+Loader2,
+ShoppingCart,
+Tag,
+Wallet,
+Wifi
 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState, useEffect } from "react";
+import { toast } from "sonner";
 
 interface PricingData {
   discountRate: number;
@@ -63,7 +61,7 @@ export default function ResellerPurchasePage() {
       if (data.success) {
         setPricing(data);
       }
-    } catch (error) {
+    } catch  {
       toast.error("Failed to load pricing");
     } finally {
       setLoading(false);
@@ -202,7 +200,7 @@ export default function ResellerPurchasePage() {
       } else {
         toast.error(data.error || "Purchase failed");
       }
-    } catch (error) {
+    } catch  {
       toast.error("Purchase failed");
     } finally {
       setPurchasing(false);
@@ -223,7 +221,7 @@ export default function ResellerPurchasePage() {
     <div className="container mx-auto py-6 sm:py-8 px-4 sm:px-6 lg:px-8 max-w-5xl">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 sm:mb-8">
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" className="border-slate-200 hover:bg-slate-100" onClick={() => router.back()}>
+          <Button aria-label="Go back" variant="ghost" size="icon" className="border-slate-200 hover:bg-slate-100" onClick={() => router.back()}>
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <div>

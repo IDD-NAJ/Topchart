@@ -1,4 +1,4 @@
-import { generateDynamicMetadata, generateLocationMetadata } from './dynamic-metadata'
+import { generateDynamicMetadata } from './dynamic-metadata'
 import { generateProductSchema, generateFAQSchema, generateBreadcrumbSchema } from './dynamic-schema'
 import { SERVICE_KEYWORDS } from './service-keywords'
 

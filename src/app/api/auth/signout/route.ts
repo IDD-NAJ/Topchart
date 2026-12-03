@@ -1,7 +1,7 @@
-import { NextRequest, NextResponse } from "next/server";
-import { Auth } from "@auth/core";
 import { authConfig } from "@/lib/auth.config";
 import { shouldUseSecureCookies } from "@/lib/utils";
+import { Auth } from "@auth/core";
+import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -40,7 +40,6 @@ export async function POST(request: NextRequest) {
       sameSite: "lax",
       path: "/",
       maxAge: 0,
-      domain: process.env.NODE_ENV === "production" ? ".topchart.store" : undefined,
     });
     response.cookies.set("session_token", "", {
       httpOnly: true,
@@ -48,7 +47,6 @@ export async function POST(request: NextRequest) {
       sameSite: "lax",
       path: "/",
       maxAge: 0,
-      domain: process.env.NODE_ENV === "production" ? ".topchart.store" : undefined,
     });
     return response;
   }

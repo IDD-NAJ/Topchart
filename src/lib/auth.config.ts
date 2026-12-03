@@ -33,12 +33,11 @@ export const authConfig: AuthConfig = {
         sameSite: "lax",
         path: "/",
         secure: process.env.NODE_ENV === "production",
-        domain: process.env.NODE_ENV === "production" ? ".topchart.store" : undefined,
       },
     },
   },
   callbacks: {
-    async signIn({ user, account, profile }: { user: any; account: any; profile?: any }) {
+    async signIn() {
       // Allow sign in
       return true;
     },

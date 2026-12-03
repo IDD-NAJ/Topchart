@@ -1,11 +1,11 @@
-import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/actions/auth";
+import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     const user = await getCurrentUser();
     

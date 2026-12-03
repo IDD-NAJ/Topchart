@@ -1,11 +1,22 @@
-"use client"
+"use client";
+import { useEffectEvent } from "react";
 
-import { useState, useEffect, Suspense } from "react"
-import Link from "next/link"
-import { useRouter, useSearchParams } from "next/navigation"
-import { Card, CardContent, CardHeader } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
+import { TicketCreateForm } from "@/components/dashboard/ticket-create-form"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import { useToast } from "@/hooks/use-toast"
+import { Ticket, TicketStatus, TICKET_CATEGORIES } from "@/lib/ticket-types"
+import { cn } from "@/lib/utils"
 import {
   MessageSquare,
   Plus,
@@ -18,19 +29,9 @@ import {
   HelpCircle,
   Tag,
 } from "lucide-react"
-import { Input } from "@/components/ui/input"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog"
-import { useToast } from "@/hooks/use-toast"
-import { cn } from "@/lib/utils"
-import { Ticket, TicketStatus, TICKET_CATEGORIES } from "@/lib/actions/tickets"
-import { TicketCreateForm } from "@/components/dashboard/ticket-create-form"
+import Link from "next/link"
+import { useRouter, useSearchParams } from "next/navigation"
+import { useState, useEffect, Suspense } from "react"
 
 const STATUS_FILTERS = ["All", "OPEN", "IN_PROGRESS", "RESOLVED", "CLOSED"] as const
 type StatusFilter = (typeof STATUS_FILTERS)[number]
@@ -99,8 +100,9 @@ function TicketsPageContent() {
     }
   }
 
+  const onEffectFetchTickets104 = useEffectEvent((...args: Parameters<typeof fetchTickets>) => fetchTickets(...args));
   useEffect(() => {
-    fetchTickets()
+    onEffectFetchTickets104()
   }, [])
 
   useEffect(() => {

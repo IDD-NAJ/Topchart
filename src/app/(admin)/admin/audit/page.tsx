@@ -1,23 +1,23 @@
 "use client"
 
-import React, { useState } from "react"
-import useSWR from "swr"
-import { adminFetcher, formatDateTime, exportToCsv } from "@/lib/admin-fetcher"
 import { AdminPageShell, AdminTableShell, AdminTableHeader, EmptyState } from "@/components/admin/AdminPageShell"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import {
+  Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table"
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/components/ui/select"
-import {
-  Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle,
-} from "@/components/ui/dialog"
+import { adminFetcher, formatDateTime, exportToCsv } from "@/lib/admin-fetcher"
 import { ClipboardList, RefreshCw, Search, Download, Eye, ChevronLeft, ChevronRight } from "lucide-react"
+import { useState } from "react"
+import useSWR from "swr"
 
 interface AuditLog {
   id: string
@@ -184,7 +184,7 @@ export default function AdminAuditLogsPage() {
                     </TableCell>
                     <TableCell className="text-sm text-muted-foreground whitespace-nowrap">{formatDateTime(l.created_at)}</TableCell>
                     <TableCell>
-                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setSelected(l)}>
+                      <Button aria-label="View details" variant="ghost" size="icon" className="h-8 w-8" onClick={() => setSelected(l)}>
                         <Eye className="w-3.5 h-3.5" />
                       </Button>
                     </TableCell>
@@ -200,10 +200,10 @@ export default function AdminAuditLogsPage() {
           <div className="flex items-center justify-between border-t border-border px-4 py-3">
             <p className="text-sm text-muted-foreground">Page {page} of {totalPages}</p>
             <div className="flex gap-2">
-              <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+              <Button aria-label="Previous page" variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
                 <ChevronLeft className="w-4 h-4" />
               </Button>
-              <Button variant="outline" size="sm" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>
+              <Button aria-label="Next page" variant="outline" size="sm" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>
                 <ChevronRight className="w-4 h-4" />
               </Button>
             </div>

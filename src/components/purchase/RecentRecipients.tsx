@@ -1,9 +1,8 @@
 "use client";
 
-import { cn } from "@/lib/utils";
 import { RecentRecipient, formatPhoneNumber, _NETWORKS } from "@/lib/purchase-data";
+import { cn } from "@/lib/utils";
 import { History, User, ChevronRight, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
 
 interface RecentRecipientsProps {
   recipients: RecentRecipient[];

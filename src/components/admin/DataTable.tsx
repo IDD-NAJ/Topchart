@@ -1,26 +1,5 @@
 "use client"
 
-import { useState, useEffect, useCallback } from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
-import { Label } from "@/components/ui/label"
-import { toast } from "sonner"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@/components/ui/dialog"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -31,7 +10,26 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import {
   Search,
   ChevronLeft,
@@ -47,6 +45,8 @@ import {
   AlertCircle,
   X,
 } from "lucide-react"
+import { useState, useEffect, useCallback } from "react"
+import { toast } from "sonner"
 
 interface Column {
   key: string
@@ -58,6 +58,8 @@ interface Column {
   options?: { value: string; label: string }[]
   optionsFetcher?: () => Promise<{ value: string; label: string }[]>
 }
+
+const EMPTY_SEARCH_COLUMNS: string[] = []
 
 interface DataTableProps {
   title: string
@@ -79,7 +81,7 @@ export function DataTable({
   tableName,
   columns,
   icon,
-  searchableColumns = [],
+  searchableColumns = EMPTY_SEARCH_COLUMNS,
   defaultOrderBy = "createdAt",
   defaultOrderDir = "desc",
   allowCreate = true,
@@ -137,7 +139,7 @@ export function DataTable({
       } else {
         setError(json.error || "Failed to fetch data")
       }
-    } catch (err) {
+    } catch  {
       setError("Network error")
     } finally {
       setLoading(false)
@@ -198,13 +200,15 @@ export function DataTable({
         return typeof value === "object" ? JSON.stringify(value).slice(0, 50) + "..." : String(value)
       case "number":
         return typeof value === "number" ? value.toLocaleString() : value
-      case "badge":
+      case "badge": {
         const strVal = String(value)
         const variant = column.badgeVariants?.[strVal] || column.badgeVariants?.[strVal.toLowerCase()] || column.badgeVariants?.[strVal.toUpperCase()] || "secondary"
         return <Badge variant={variant}>{strVal}</Badge>
-      default:
+      }
+      default: {
         const str = String(value)
         return str.length > 50 ? str.slice(0, 50) + "..." : str
+      }
     }
   }
 
@@ -268,7 +272,7 @@ export function DataTable({
       } else {
         toast.error(json.error || "Failed to save")
       }
-    } catch (err) {
+    } catch  {
       toast.error("Network error")
     } finally {
       setSaving(false)
@@ -298,7 +302,7 @@ export function DataTable({
           toast.error(json.error || "Failed to delete")
         }
       }
-    } catch (err) {
+    } catch  {
       toast.error("Network error")
     } finally {
       setSaving(false)
@@ -354,7 +358,7 @@ export function DataTable({
           toast.error(json.error || "Failed to delete records")
         }
       }
-    } catch (err) {
+    } catch  {
       toast.error("Network error")
     } finally {
       setSaving(false)
@@ -385,7 +389,7 @@ export function DataTable({
       } else {
         toast.error(json.error || "Failed to update records")
       }
-    } catch (err) {
+    } catch  {
       toast.error("Network error")
     } finally {
       setSaving(false)

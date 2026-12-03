@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { CheckCircle,Loader2,Lock,Star,TrendingUp,Trophy,Users } from "lucide-react";
+import { useState, useEffect } from "react";
 import { toast } from "sonner";
-import { Trophy, Star, CheckCircle, Lock, TrendingUp, Users, DollarSign, Loader2 } from "lucide-react";
 
 interface Tier {
   id: string;
@@ -51,7 +51,7 @@ export default function ResellerTiersPage() {
           totalReferrals: data.totalReferrals
         });
       }
-    } catch (error) {
+    } catch  {
       toast.error("Failed to load tier data");
     } finally {
       setLoading(false);
@@ -169,7 +169,7 @@ export default function ResellerTiersPage() {
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
-            {allTiers.map((tier, index) => {
+            {allTiers.map((tier) => {
               const isCurrentTier = currentTier?.name === tier.name;
               const isLocked = stats.totalSales < tier.min_sales_amount;
               

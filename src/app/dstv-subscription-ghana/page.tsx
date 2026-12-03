@@ -1,75 +1,15 @@
-import { Metadata } from 'next'
+import { pageMetadata } from "@/lib/seo/site";
+import { ServicePageFrame, ServiceHero } from "@/components/service-page-frame";
 import Link from 'next/link'
 import { Tv, Zap, Shield, Clock, CheckCircle, CreditCard } from 'lucide-react'
 
-export const metadata: Metadata = {
-  title: 'DSTV Subscription Ghana | Pay DSTV Online Cheap & Instant',
-  description: 'Pay DSTV subscription online in Ghana at cheap prices. Instant DSTV renewal via MoMo. All DSTV packages available. Lowest prices guaranteed.',
-  keywords: [
-    'DSTV subscription Ghana',
-    'pay DSTV online Ghana',
-    'cheap DSTV renewal Ghana',
-    'instant TV subscription Ghana',
-    'renew DSTV online',
-    'DSTV payment Ghana',
-    'cable TV payment online',
-    'DSTV Ghana',
-    'DSTV MoMo payment',
-    'DSTV packages Ghana',
-    'DSTV compact',
-    'DSTV premium',
-  ],
-  alternates: { canonical: 'https://topchart.store/dstv-subscription-ghana' },
-  openGraph: {
-    title: 'DSTV Subscription Ghana | Pay DSTV Online Cheap & Instant',
-    description: 'Pay DSTV subscription online in Ghana at cheap prices. Instant DSTV renewal via MoMo. All DSTV packages available.',
-    url: 'https://topchart.store/dstv-subscription-ghana',
-    type: 'website',
-  },
-}
+export const metadata = pageMetadata({"title":"DStv subscription payments in Ghana","description":"Explore DStv subscription payments in Ghana. Review available packages, account validation and payment status tools on Topchart.","path":"/dstv-subscription-ghana"});
 
 export default function DSTVLandingPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-neutral-50 to-white">
+    <ServicePageFrame>
       {/* Hero Section */}
-      <section className="relative overflow-hidden border-b border-neutral-200/40 px-4 py-20 sm:px-6">
-        <div className="mx-auto max-w-[1200px]">
-          <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
-            <div>
-              <div className="mb-6 inline-flex items-center rounded-full bg-blue-600/10 px-4 py-2 text-sm font-semibold text-blue-600">
-                <Tv className="mr-2 h-4 w-4" />
-                DSTV Ghana
-              </div>
-              <h1 className="text-balance text-4xl font-bold text-neutral-900 sm:text-5xl lg:text-6xl">
-                Pay DSTV Subscription Ghana
-              </h1>
-              <p className="mt-6 max-w-xl text-lg text-neutral-600 leading-relaxed">
-                Pay DSTV subscription online in Ghana at cheap prices. Instant DSTV renewal via MTN MoMo, Telecel Cash, AirtelTigo Money. All DSTV packages available with lowest prices guaranteed.
-              </p>
-              <div className="mt-8 flex flex-wrap gap-4">
-                <Link
-                  href="/dashboard/bills"
-                  className="inline-flex items-center justify-center rounded-lg bg-primary px-8 py-3 font-semibold text-white transition-colors hover:bg-primary/90"
-                >
-                  Pay DSTV Now
-                  <Zap className="ml-2 h-4 w-4" />
-                </Link>
-                <Link
-                  href="/faq"
-                  className="inline-flex items-center justify-center rounded-lg border-2 border-neutral-200 px-8 py-3 font-semibold text-neutral-700 transition-colors hover:border-primary hover:text-primary"
-                >
-                  Learn More
-                </Link>
-              </div>
-            </div>
-            <div className="relative aspect-video overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600/20 to-blue-600/5 shadow-2xl">
-              <div className="absolute inset-0 flex items-center justify-center">
-                <Tv className="h-32 w-32 text-blue-600/30" />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <ServiceHero title="Keep your DStv day going." description="Explore supported bill services, check your account details, and review the total before you continue to payment." category="BILL PAYMENTS" href="/dashboard/bills" kind="bills" />
 
       {/* Features Section */}
       <section className="border-b border-neutral-200/40 px-4 py-20 sm:px-6">
@@ -176,7 +116,7 @@ export default function DSTVLandingPage() {
                   </div>
                 )}
                 {pkg.premium && (
-                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 rounded-full bg-blue-600 px-4 py-1 text-sm font-semibold text-white">
+                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 rounded-full bg-primary px-4 py-1 text-sm font-semibold text-white">
                     Premium
                   </div>
                 )}
@@ -192,7 +132,7 @@ export default function DSTVLandingPage() {
                 </ul>
                 <Link
                   href="/dashboard/bills"
-                  className="mt-8 block w-full rounded-lg bg-blue-600 px-6 py-3 text-center font-semibold text-white transition-colors hover:bg-blue-700"
+                  className="mt-8 block w-full rounded-lg bg-primary px-6 py-3 text-center font-semibold text-white transition-colors hover:bg-blue-700"
                 >
                   Subscribe Now
                 </Link>
@@ -232,7 +172,7 @@ export default function DSTVLandingPage() {
               },
             ].map((item, i) => (
               <div key={i} className="text-center">
-                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-blue-600 text-2xl font-bold text-white">
+                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary text-2xl font-bold text-white">
                   {item.step}
                 </div>
                 <h3 className="text-xl font-bold text-neutral-900">{item.title}</h3>
@@ -244,12 +184,12 @@ export default function DSTVLandingPage() {
       </section>
 
       {/* CTA Section */}
-      <section className="px-4 py-20 sm:px-6 bg-blue-600">
+      <section className="px-4 py-20 sm:px-6 bg-primary">
         <div className="mx-auto max-w-[800px] text-center">
           <h2 className="text-3xl font-bold text-white sm:text-4xl">
             Ready to Renew Your DSTV Subscription?
           </h2>
-          <p className="mt-4 text-lg text-white/80">
+          <p className="mt-4 text-lg text-white">
             Join thousands of Ghanaians paying DSTV on Topchart
           </p>
           <Link
@@ -261,6 +201,6 @@ export default function DSTVLandingPage() {
           </Link>
         </div>
       </section>
-    </div>
+    </ServicePageFrame>
   )
 }

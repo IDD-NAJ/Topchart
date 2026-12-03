@@ -76,7 +76,7 @@ export async function POST(request: NextRequest) {
 }
 
 // GET endpoint for health check and manual trigger
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     const lastSync = await getLastSyncTime()
     return NextResponse.json({
@@ -84,7 +84,7 @@ export async function GET(request: NextRequest) {
       lastSync,
       message: 'Use POST to trigger sync. Requires DATAMART_SYNC_SECRET_KEY header.',
     })
-  } catch (error) {
+  } catch  {
     return NextResponse.json(
       { status: 'error', message: 'Datamart sync service error' },
       { status: 500 }
@@ -94,7 +94,7 @@ export async function GET(request: NextRequest) {
 
 async function getLastSyncTime(): Promise<string | null> {
   try {
-    const response = await fetch(process.env.NEXT_PUBLIC_APP_URL + '/api/datamart/sync-status', {
+    const response = await fetch(process.env.NEXT_PUBLIC_APP_URL + '/api/datamart/sync-delivery-status', {
       method: 'GET',
     })
     const data = await response.json()

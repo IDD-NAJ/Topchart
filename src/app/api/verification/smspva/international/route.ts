@@ -1,5 +1,5 @@
-import { NextRequest, NextResponse } from "next/server";
 import { getSmspvaV2Operators, getSmspvaV2ServicePrice, SMSPVA_SERVICES } from "@/lib/smspva";
+import { NextRequest, NextResponse } from "next/server";
 
 /**
  * GET /api/verification/smspva/international?country=ru&service=opt6
@@ -61,7 +61,6 @@ export async function GET(req: NextRequest) {
 
     // Map operators to services by operator ID, then fetch prices
     const services = SMSPVA_SERVICES.slice(0, 10); // Use first 10 services for demo
-    const operatorMap = new Map(operatorsResult.data.map(op => [op.id, op]));
 
     // Fetch price for first operator/service combo to estimate
     const firstOp = operatorsResult.data[0];

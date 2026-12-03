@@ -6,7 +6,7 @@
   package = "@netlify/plugin-nextjs"
 
 [build.environment]
-  NODE_VERSION = "20"
+  NODE_VERSION = "22"
   NPM_FLAGS = "--legacy-peer-deps"
   NEXT_TELEMETRY_DISABLED = "1"
   NETLIFY_NEXT_PLUGIN_SKIP = "false"
@@ -125,3 +125,12 @@
 [[scheduled]]
   path = "/api/admin/sync-datamart-plans-scheduled"
   schedule = "0 * * * *"
+
+[context.production.environment]
+  SEO_INDEXING_ENABLED = "true"
+
+[context.deploy-preview.environment]
+  SEO_INDEXING_ENABLED = "false"
+
+[context.branch-deploy.environment]
+  SEO_INDEXING_ENABLED = "false"

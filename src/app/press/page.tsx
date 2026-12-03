@@ -1,13 +1,14 @@
 "use client"
 
-import React, { useEffect, useState } from "react"
-import Link from "next/link"
-import { Header } from "@/components/header"
+import { PublicDataState } from "@/components/public-data-state";
 import { Footer } from "@/components/footer"
-import { Download, FileText, Image as ImageIcon, Mail, Newspaper, TrendingUp, Loader2 } from "lucide-react"
+import { Header } from "@/components/header"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { motion } from "framer-motion"
+import { Download,Image as ImageIcon,Loader2,Mail,Newspaper,TrendingUp } from "lucide-react"
+import Link from "next/link"
+import { useEffect,useState } from "react"
 
 interface PressStat {
   id: string
@@ -26,10 +27,10 @@ interface PressAsset {
 }
 
 const brandColors = [
-  { name: "Coral", hex: "#F28D61", label: "Primary" },
-  { name: 'Wine', hex: '#FF5630', label: 'Accent' },
-  { name: 'Mid Blue', hex: '#1A85B8', label: 'Secondary' },
-  { name: 'Grey', hex: '#6B7280', label: 'Neutral' },
+  { name: "Topchart Blue", hex: "#1648A3", label: "Primary" },
+  { name: 'Deep Navy', hex: '#162640', label: 'Text' },
+  { name: 'Soft Blue', hex: '#EAF1FC', label: 'Surface' },
+  { name: 'Slate', hex: '#52627A', label: 'Secondary text' },
 ]
 
 const fadeInUp = {
@@ -113,7 +114,7 @@ export default function PressPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.4 }}
               className="text-xl text-muted-foreground font-body max-w-xl mx-auto"
-            >Resources, assets, and information for media and press inquiries about Topchart .</motion.p>
+            >Resources, assets, and information for media and press inquiries about Topchart.</motion.p>
           </div>
         </motion.div>
 
@@ -123,7 +124,7 @@ export default function PressPage() {
               <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
           ) : error ? (
-            <div className="text-center py-20 text-muted-foreground">{error}</div>
+            <PublicDataState />
           ) : (
             <>
               {/* Key Stats for Press */}
@@ -267,14 +268,12 @@ export default function PressPage() {
                     <p className="text-muted-foreground text-sm font-body">For media inquiries, interview requests, or to be added to our press list, please reach out to our communications team.</p>
                   </div>
                   <motion.div whileHover={{ scale: 1.02 }} transition={{ duration: 0.2 }}>
-                    <Link href="mailto:press@topchart.store">
-                      <Button
+                    <Button asChild
                         className="shrink-0 rounded-full text-white shadow-lg hover:opacity-95"
                         style={{ backgroundColor: "var(--marketing-accent)" }}
-                      >
+                      ><Link href="mailto:press@topchart.store">
                         press@topchart.store
-                      </Button>
-                    </Link>
+                      </Link></Button>
                   </motion.div>
                 </div>
               </CardContent>

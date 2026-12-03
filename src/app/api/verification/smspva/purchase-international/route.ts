@@ -1,9 +1,9 @@
-import { NextRequest, NextResponse } from "next/server";
-import { cookies } from "next/headers";
-import { v4 as uuidv4 } from "uuid";
 import { sql } from "@/lib/db";
+import { USD_TO_GHS_RATE } from "@/lib/pvadeals";
 import { getSmspvaV2Number, getSmspvaV2ServicePrice } from "@/lib/smspva";
-import { USD_TO_GHS_RATE, DEFAULT_MARKUP_PERCENT } from "@/lib/pvadeals";
+import { cookies } from "next/headers";
+import { NextRequest, NextResponse } from "next/server";
+import { v4 as uuidv4 } from "uuid";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

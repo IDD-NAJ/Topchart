@@ -1,74 +1,15 @@
-import { Metadata } from 'next'
+import { pageMetadata } from "@/lib/seo/site";
+import { ServicePageFrame, ServiceHero } from "@/components/service-page-frame";
 import Link from 'next/link'
 import { Tv, Zap, Shield, Clock, CheckCircle, CreditCard } from 'lucide-react'
 
-export const metadata: Metadata = {
-  title: 'GOtv Payment Ghana | Pay GOtv Online Cheap & Instant',
-  description: 'Pay GOtv subscription online in Ghana at cheap prices. Instant GOtv payment via MoMo. All GOtv packages available. Lowest prices guaranteed.',
-  keywords: [
-    'GOtv payment Ghana',
-    'pay GOTV online Ghana',
-    'cheap GOTV subscription',
-    'instant GOTV payment',
-    'GOTV Ghana',
-    'GOTV MoMo payment',
-    'GOTV packages Ghana',
-    'cable TV payment Ghana',
-    'renew GOTV online',
-    'GOTV Max',
-    'GOTV Jolli',
-  ],
-  alternates: { canonical: 'https://topchart.store/gotv-payment-ghana' },
-  openGraph: {
-    title: 'GOtv Payment Ghana | Pay GOtv Online Cheap & Instant',
-    description: 'Pay GOtv subscription online in Ghana at cheap prices. Instant GOtv payment via MoMo. All GOtv packages available.',
-    url: 'https://topchart.store/gotv-payment-ghana',
-    type: 'website',
-  },
-}
+export const metadata = pageMetadata({"title":"GOtv payments in Ghana","description":"Explore GOtv subscription payments in Ghana. Check available packages and review account details before paying with Topchart.","path":"/gotv-payment-ghana"});
 
 export default function GOTVLandingPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-neutral-50 to-white">
+    <ServicePageFrame>
       {/* Hero Section */}
-      <section className="relative overflow-hidden border-b border-neutral-200/40 px-4 py-20 sm:px-6">
-        <div className="mx-auto max-w-[1200px]">
-          <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
-            <div>
-              <div className="mb-6 inline-flex items-center rounded-full bg-orange-600/10 px-4 py-2 text-sm font-semibold text-orange-600">
-                <Tv className="mr-2 h-4 w-4" />
-                GOtv Ghana
-              </div>
-              <h1 className="text-balance text-4xl font-bold text-neutral-900 sm:text-5xl lg:text-6xl">
-                GOtv Payment Ghana
-              </h1>
-              <p className="mt-6 max-w-xl text-lg text-neutral-600 leading-relaxed">
-                Pay GOtv subscription online in Ghana at cheap prices. Instant GOtv payment via MTN MoMo, Telecel Cash, AirtelTigo Money. All GOtv packages including Max, Jolli, Plus available with lowest prices guaranteed.
-              </p>
-              <div className="mt-8 flex flex-wrap gap-4">
-                <Link
-                  href="/dashboard/bills"
-                  className="inline-flex items-center justify-center rounded-lg bg-primary px-8 py-3 font-semibold text-white transition-colors hover:bg-primary/90"
-                >
-                  Pay GOtv Now
-                  <Zap className="ml-2 h-4 w-4" />
-                </Link>
-                <Link
-                  href="/faq"
-                  className="inline-flex items-center justify-center rounded-lg border-2 border-neutral-200 px-8 py-3 font-semibold text-neutral-700 transition-colors hover:border-primary hover:text-primary"
-                >
-                  Learn More
-                </Link>
-              </div>
-            </div>
-            <div className="relative aspect-video overflow-hidden rounded-3xl bg-gradient-to-br from-orange-600/20 to-orange-600/5 shadow-2xl">
-              <div className="absolute inset-0 flex items-center justify-center">
-                <Tv className="h-32 w-32 text-orange-600/30" />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <ServiceHero title="More of your GOtv favourites." description="Explore supported bill services, check your account details, and review the total before you continue to payment." category="BILL PAYMENTS" href="/dashboard/bills" kind="bills" />
 
       {/* GOtv Packages */}
       <section className="border-b border-neutral-200/40 px-4 py-20 sm:px-6">
@@ -123,7 +64,7 @@ export default function GOTVLandingPage() {
                   </div>
                 )}
                 {pkg.premium && (
-                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 rounded-full bg-orange-600 px-4 py-1 text-sm font-semibold text-white">
+                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 rounded-full bg-primary px-4 py-1 text-sm font-semibold text-white">
                     Premium
                   </div>
                 )}
@@ -132,14 +73,14 @@ export default function GOTVLandingPage() {
                 <ul className="mt-6 space-y-3">
                   {pkg.features.map((feature, j) => (
                     <li key={j} className="flex items-center text-neutral-600">
-                      <CheckCircle className="mr-2 h-5 w-5 text-orange-600" />
+                      <CheckCircle className="mr-2 h-5 w-5 text-primary" />
                       {feature}
                     </li>
                   ))}
                 </ul>
                 <Link
                   href="/dashboard/bills"
-                  className="mt-8 block w-full rounded-lg bg-orange-600 px-6 py-3 text-center font-semibold text-white transition-colors hover:bg-orange-700"
+                  className="mt-8 block w-full rounded-lg bg-primary px-6 py-3 text-center font-semibold text-white transition-colors hover:bg-orange-700"
                 >
                   Subscribe Now
                 </Link>
@@ -189,7 +130,7 @@ export default function GOTVLandingPage() {
               },
             ].map((feature, i) => (
               <div key={i} className="rounded-2xl border border-neutral-200 bg-white p-8 shadow-sm">
-                <feature.icon className="mb-4 h-12 w-12 text-orange-600" />
+                <feature.icon className="mb-4 h-12 w-12 text-primary" />
                 <h3 className="text-xl font-bold text-neutral-900">{feature.title}</h3>
                 <p className="mt-3 text-neutral-600">{feature.description}</p>
               </div>
@@ -199,20 +140,20 @@ export default function GOTVLandingPage() {
       </section>
 
       {/* CTA */}
-      <section className="px-4 py-20 sm:px-6 bg-orange-600">
+      <section className="px-4 py-20 sm:px-6 bg-primary">
         <div className="mx-auto max-w-[800px] text-center">
           <h2 className="text-3xl font-bold text-white sm:text-4xl">
             Ready to Pay GOtv Subscription?
           </h2>
           <Link
             href="/dashboard/bills"
-            className="mt-8 inline-flex items-center justify-center rounded-lg bg-white px-8 py-4 font-semibold text-orange-600 transition-colors hover:bg-neutral-100"
+            className="mt-8 inline-flex items-center justify-center rounded-lg bg-white px-8 py-4 font-semibold text-primary transition-colors hover:bg-neutral-100"
           >
             Pay GOtv Now
             <Tv className="ml-2 h-5 w-5" />
           </Link>
         </div>
       </section>
-    </div>
+    </ServicePageFrame>
   )
 }

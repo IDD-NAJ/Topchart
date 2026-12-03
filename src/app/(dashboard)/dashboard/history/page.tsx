@@ -1,10 +1,7 @@
 "use client"
 
-import { useState, useMemo, Suspense } from "react"
-import { useSearchParams } from "next/navigation"
-import type { jsPDF as JsPDFType } from "jspdf"
-import useSWR from "swr"
-import { motion, AnimatePresence } from "framer-motion"
+import { PageHeader } from "@/components/dashboard/page-header"
+import { FundWalletModal } from "@/components/fund-wallet-modal"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -12,6 +9,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Separator } from "@/components/ui/separator"
+import { Textarea } from "@/components/ui/textarea"
+import { useToast } from "@/hooks/use-toast"
+import { copyToClipboard } from "@/lib/clipboard"
+import { cn } from "@/lib/utils"
+import { motion, AnimatePresence } from "framer-motion"
+import type { jsPDF as JsPDFType } from "jspdf"
 import {
   ArrowDownRight,
   Phone,
@@ -31,15 +37,9 @@ import {
   Receipt,
   ChevronRight,
 } from "lucide-react"
-import { FundWalletModal } from "@/components/fund-wallet-modal"
-import { PageHeader } from "@/components/dashboard/page-header"
-import { copyToClipboard } from "@/lib/clipboard"
-import { useToast } from "@/hooks/use-toast"
-import { Textarea } from "@/components/ui/textarea"
-import { Label } from "@/components/ui/label"
-import { Input } from "@/components/ui/input"
-import { Separator } from "@/components/ui/separator"
-import { cn } from "@/lib/utils"
+import { useSearchParams } from "next/navigation"
+import { useState, useMemo, Suspense } from "react"
+import useSWR from "swr"
 
 type TransactionType = "deposit" | "airtime" | "data" | "referral" | "bonus" | "withdrawal" | "refund"
 type FilterType = "all" | TransactionType
@@ -65,7 +65,7 @@ interface Transaction {
   created_at: string
 }
 
-const fetcher = async (url: string) => {
+const fetcher = async () => {
   const meRes = await fetch("/api/auth/me", { credentials: "include", cache: "no-store" })
   if (!meRes.ok) throw new Error("Not authenticated")
   const meData = await meRes.json()
@@ -104,7 +104,7 @@ function HistoryContent() {
   const { toast } = useToast()
 
   const { data, isLoading, isValidating, mutate, error } = useSWR(
-    "/api/history-page",
+    "/api/transactions",
     fetcher,
     {
       refreshInterval: 30_000,
@@ -116,7 +116,7 @@ function HistoryContent() {
     }
   )
 
-  const transactions = data?.transactions ?? []
+  const transactions = useMemo(() => data?.transactions ?? [], [data])
 
   const filteredTransactions = useMemo(() => {
     return transactions.filter((tx) => {
@@ -135,7 +135,7 @@ function HistoryContent() {
       const today = new Date()
       const yesterday = new Date()
       yesterday.setDate(yesterday.getDate() - 1)
-      let groupKey = ""
+      let groupKey: string
       if (date.toDateString() === today.toDateString()) groupKey = "Today"
       else if (date.toDateString() === yesterday.toDateString()) groupKey = "Yesterday"
       else groupKey = date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })

@@ -1,37 +1,33 @@
 "use client"
 
-import { useState, useEffect, useCallback } from "react"
-import { motion, AnimatePresence } from "framer-motion"
-import Link from "next/link"
-import { useAuth } from "@/lib/auth-context"
-import { Button } from "@/components/ui/button"
-import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet"
-import {
-  Menu,
-  ChevronDown,
-  LayoutDashboard,
-  Wifi,
-  PhoneCall,
-  GraduationCap,
-  ShieldCheck,
-  Asterisk,
-  Smartphone,
-  Shield,
-  Gift,
-  CreditCard,
-  Store,
-  type LucideIcon,
-} from "lucide-react"
-import { cn } from "@/lib/utils"
-import { DynamicHeaderLogo } from "@/components/dynamic-header-logo"
-import { useServiceStatus, SERVICE_KEYS, type ServiceKey } from "@/hooks/use-service-status"
 import { ComingSoonBadge } from "@/components/coming-soon-badge"
+import { DynamicHeaderLogo } from "@/components/dynamic-header-logo"
+import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet"
+import { useServiceStatus, SERVICE_KEYS, type ServiceKey } from "@/hooks/use-service-status"
+import { useAuth } from "@/lib/auth-context"
+import { cn } from "@/lib/utils"
+import { motion, AnimatePresence } from "framer-motion"
+import {
+ChevronDown,
+CreditCard,
+GraduationCap,
+LayoutDashboard,
+Menu,
+PhoneCall,
+ShieldCheck,
+Store,
+Wifi
+} from "lucide-react"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { useState, useEffect, useCallback } from "react"
 
 const ICON_MAP: Record<string, any> = {
   LayoutDashboard,
@@ -91,10 +87,11 @@ const DEFAULT_SERVICE_LINKS: { href: string; label: string; description: string;
 const topLinks = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About Us" },
-  { href: "/faq", label: "Support" },
+  { href: "/support", label: "Support" },
 ] as const
 
 export function Header() {
+  const pathname = usePathname()
   const { user } = useAuth()
   const { isEnabled, isComingSoon } = useServiceStatus()
   const [isOpen, setIsOpen] = useState(false)
@@ -138,27 +135,28 @@ export function Header() {
 
   return (
     <header
-      className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-slate-200 transition-all duration-300"
+      className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-xl border-b border-slate-200/80 transition-all duration-300"
     >
-      <div className="mx-auto flex h-14 sm:h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
 
         {/* LOGO */}
-        <Link href="/" className="shrink-0 flex items-center group relative z-10">
+        <Link href="/" aria-label="Topchart home" className="shrink-0 flex items-center group relative z-10">
           <DynamicHeaderLogo />
         </Link>
 
         {/* DESKTOP NAV */}
-        <nav className="absolute left-1/2 hidden lg:flex -translate-x-1/2 items-center gap-6 xl:gap-8">
+        <nav aria-label="Primary navigation" className="absolute left-1/2 hidden lg:flex -translate-x-1/2 items-center gap-6 xl:gap-8">
           <Link
             href="/"
-            className="text-sm font-[family-name:var(--font-aesthetic)] font-medium text-slate-700 hover:text-[#F38F20] transition-colors"
+            aria-current={pathname === "/" ? "page" : undefined}
+            className="text-sm font-[family-name:var(--font-aesthetic)] font-medium text-slate-700 hover:text-[#1648a3] transition-colors"
           >
             Home
           </Link>
 
           <DropdownMenu>
             <DropdownMenuTrigger
-              className="flex items-center gap-1.5 text-sm font-[family-name:var(--font-aesthetic)] font-medium text-slate-700 hover:text-[#F38F20] outline-none transition-colors group data-[state=open]:text-[#F38F20]"
+              className="flex items-center gap-1.5 text-sm font-[family-name:var(--font-aesthetic)] font-medium text-slate-700 hover:text-[#1648a3] outline-none transition-colors group data-[state=open]:text-[#1648a3]"
               suppressHydrationWarning
             >
               Services
@@ -174,12 +172,12 @@ export function Header() {
                   const serviceKey = SERVICE_KEY_MAP[s.href]
                   const isComing = serviceKey ? isComingSoon(serviceKey) : false
                   return (
-                    <DropdownMenuItem key={s.href} asChild className="focus:bg-[#F38F20]/5 focus:text-[#F38F20] cursor-pointer rounded-md">
+                    <DropdownMenuItem key={s.href} asChild className="focus:bg-[#1648a3]/5 focus:text-[#1648a3] cursor-pointer rounded-md">
                       <Link
                         href={s.href}
                         className="flex items-center gap-3 px-3 py-2.5 outline-none transition-colors w-full"
                       >
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#F38F20]/10 text-[#F38F20]">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#1648a3]/10 text-[#1648a3]">
                           <IconComponent className="h-4 w-4" aria-hidden />
                         </div>
                         <div className="flex flex-col gap-0.5">
@@ -201,13 +199,15 @@ export function Header() {
 
           <Link
             href="/about"
-            className="text-sm font-[family-name:var(--font-aesthetic)] font-medium text-slate-700 hover:text-[#F38F20] transition-colors"
+            aria-current={pathname === "/about" ? "page" : undefined}
+            className="text-sm font-[family-name:var(--font-aesthetic)] font-medium text-slate-700 hover:text-[#1648a3] transition-colors"
           >
             About Us
           </Link>
           <Link
-            href="/faq"
-            className="text-sm font-[family-name:var(--font-aesthetic)] font-medium text-slate-700 hover:text-[#F38F20] transition-colors"
+            href="/support"
+            aria-current={pathname === "/support" ? "page" : undefined}
+            className="text-sm font-[family-name:var(--font-aesthetic)] font-medium text-slate-700 hover:text-[#1648a3] transition-colors"
           >
             Support
           </Link>
@@ -229,13 +229,13 @@ export function Header() {
             <div className="hidden sm:flex items-center gap-4">
               <Link
                 href="/login"
-                className="text-sm font-[family-name:var(--font-aesthetic)] font-medium text-slate-700 hover:text-[#F38F20] transition-colors px-2"
+                className="text-sm font-[family-name:var(--font-aesthetic)] font-medium text-slate-700 hover:text-[#1648a3] transition-colors px-2"
               >
                 Sign In
               </Link>
               <Button
                 asChild
-                className="h-9 rounded-lg bg-[#F38F20] hover:bg-[#cc7414] text-white text-sm font-[family-name:var(--font-aesthetic)] font-medium px-5"
+                className="h-11 rounded-xl bg-[#1648a3] hover:bg-[#10377e] text-white text-sm font-[family-name:var(--font-aesthetic)] font-medium px-5"
               >
                 <Link href="/register">
                   Get Started
@@ -310,7 +310,7 @@ export function Header() {
                                 }}
                                 className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-slate-600 hover:bg-slate-50 transition-colors"
                               >
-                                <IconComponent className="h-4 w-4 shrink-0 text-[#F38F20]" aria-hidden />
+                                <IconComponent className="h-4 w-4 shrink-0 text-[#1648a3]" aria-hidden />
                                 <span className="text-sm font-medium">{s.label}</span>
                               </Link>
                             )
@@ -349,7 +349,7 @@ export function Header() {
                 {user ? (
                    <Button
                      asChild
-                     className="w-full h-11 rounded-lg bg-[#F38F20] hover:bg-[#cc7414] text-white font-medium"
+                     className="w-full h-11 rounded-lg bg-[#1648a3] hover:bg-[#10377e] text-white font-medium"
                    >
                      <Link href="/dashboard" onClick={() => setIsOpen(false)}>
                        Go to Dashboard
@@ -358,7 +358,7 @@ export function Header() {
                 ) : (
                    <Button
                      asChild
-                     className="w-full h-11 rounded-lg bg-[#F38F20] hover:bg-[#cc7414] text-white font-medium"
+                     className="w-full h-11 rounded-lg bg-[#1648a3] hover:bg-[#10377e] text-white font-medium"
                    >
                      <Link href="/register" onClick={() => setIsOpen(false)}>
                        Get Started

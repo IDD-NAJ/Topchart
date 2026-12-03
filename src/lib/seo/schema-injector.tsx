@@ -1,5 +1,6 @@
 "use client"
 
+import { serializeJsonLd } from "./site"
 import Script from "next/script"
 
 interface SchemaProps {
@@ -11,7 +12,7 @@ export function SchemaInjector({ schema }: SchemaProps) {
     <Script
       id={`schema-${schema['@type']}`}
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+      dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
     />
   )
 }

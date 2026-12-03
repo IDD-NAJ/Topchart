@@ -1,27 +1,26 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { toast } from "sonner";
-import { 
-  Store, 
-  ArrowLeft, 
-  Package, 
-  CheckCircle, 
-  Copy,
-  ShoppingCart,
-  TrendingUp,
-  DollarSign,
-  Loader2,
-  Tag,
-  Eye,
-  EyeOff
+import {
+ArrowLeft,
+CheckCircle,
+Copy,
+DollarSign,
+Eye,
+EyeOff,
+Loader2,
+Package,
+ShoppingCart,
+Tag,
+TrendingUp
 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState, useEffect } from "react";
+import { toast } from "sonner";
 
 interface InventoryItem {
   id: string;
@@ -86,7 +85,7 @@ export default function ResellerInventoryPage() {
         setSales(data.sales);
         setStats(data.stats);
       }
-    } catch (error) {
+    } catch  {
       toast.error("Failed to load inventory");
     } finally {
       setLoading(false);
@@ -125,7 +124,7 @@ export default function ResellerInventoryPage() {
       } else {
         toast.error(data.error || "Failed to mark as sold");
       }
-    } catch (error) {
+    } catch  {
       toast.error("Failed to mark as sold");
     }
   };
@@ -258,7 +257,7 @@ export default function ResellerInventoryPage() {
                             >
                               {showPins[card.id] ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                             </Button>
-                            <Button 
+                            <Button aria-label="Copy to clipboard"
                               variant="ghost" 
                               size="sm"
                               className="hover:bg-slate-100"

@@ -1,13 +1,13 @@
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-import { NextRequest, NextResponse } from "next/server";
-import { sql, sqlUnsafe } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin-auth";
+import { sql, sqlUnsafe } from "@/lib/db";
+import { NextResponse } from "next/server";
 
 const MIGRATION_KEY = "039-ensure-data-bundles-columns";
 
-export async function POST(request: NextRequest) {
+export async function POST() {
   const adminCheck = await requireAdmin();
   if (!adminCheck.ok) {
     return NextResponse.json(

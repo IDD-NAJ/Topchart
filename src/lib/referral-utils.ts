@@ -1,5 +1,5 @@
-import crypto from "crypto";
 import { sql } from "@/lib/db";
+import crypto from "crypto";
 
 async function getReferralSettings() {
   const rows = await sql`
@@ -101,4 +101,4 @@ async function checkAndCreditReferrer(userId: string, depositAmount: number) {
   }
 }
 
-export { getReferralSettings, checkAndCreditReferrer };
+export { checkAndCreditReferrer,getReferralSettings };

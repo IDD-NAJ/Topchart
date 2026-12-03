@@ -1,26 +1,26 @@
 "use client"
 
-import React, { useState } from "react"
-import useSWR from "swr"
-import { toast } from "sonner"
-import { adminFetcher, adminMutate, formatDate } from "@/lib/admin-fetcher"
 import { AdminPageShell, AdminTableShell, AdminTableHeader, EmptyState, StatCard } from "@/components/admin/AdminPageShell"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import {
+  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { Badge } from "@/components/ui/badge"
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table"
-import {
-  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
-} from "@/components/ui/dialog"
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/components/ui/select"
+import { Textarea } from "@/components/ui/textarea"
+import { adminFetcher, adminMutate, formatDate } from "@/lib/admin-fetcher"
 import { CheckSquare, RefreshCw, Search, ShieldCheck, Clock, XCircle, Eye, CheckCircle } from "lucide-react"
+import { useState } from "react"
+import { toast } from "sonner"
+import useSWR from "swr"
 
 interface VerificationRequest {
   id: string
@@ -172,7 +172,7 @@ export default function AdminVerificationPage() {
                     <TableCell className="text-sm text-muted-foreground">{formatDate(v.submitted_at || v.created_at)}</TableCell>
                     <TableCell className="text-sm text-muted-foreground">{formatDate(v.reviewed_at)}</TableCell>
                     <TableCell>
-                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => { setSelected(v); setNotes("") }}>
+                      <Button aria-label="View details" variant="ghost" size="icon" className="h-8 w-8" onClick={() => { setSelected(v); setNotes("") }}>
                         <Eye className="w-3.5 h-3.5" />
                       </Button>
                     </TableCell>

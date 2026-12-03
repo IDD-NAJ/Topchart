@@ -1,8 +1,7 @@
-import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
 import { sql } from "@/lib/db";
 import { withRateLimit } from "@/lib/rate-limit";
-import { validateRequest, formatZodError, adminUserUpdateSchema } from "@/lib/validation/schemas";
+import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

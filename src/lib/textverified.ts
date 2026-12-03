@@ -213,8 +213,5 @@ export function mapCategory(textverifiedCategory: string): string {
 }
 
 export type {
-  TextverifiedService,
-  TextverifiedNumber,
-  TextverifiedSMS,
-  ApiResponse,
+ApiResponse,TextverifiedNumber,TextverifiedService,TextverifiedSMS
 };

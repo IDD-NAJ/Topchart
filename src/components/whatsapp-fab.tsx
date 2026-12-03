@@ -1,9 +1,8 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import { usePathname } from "next/navigation"
 import { useAuth } from "@/lib/auth-context"
-import { MessageCircle } from "lucide-react"
+import { usePathname } from "next/navigation"
+import { useEffect, useState } from "react"
 
 export function WhatsAppFAB() {
   const phoneNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.trim()

@@ -1,11 +1,13 @@
 "use client";
+import { useEffectEvent } from "react";
+;
 
-import { useEffect, useState, useRef } from "react";
-import { useRouter } from "next/navigation";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Loader2, CheckCircle, XCircle, Clock, Store } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, useRef } from "react";
 import { toast } from "sonner";
 
 type AppStatus = "loading" | "pending" | "approved" | "rejected" | "none";
@@ -89,9 +91,10 @@ export default function ResellerStatusPage() {
     }, 1000);
   };
 
+  const onEffectFetchStatus99 = useEffectEvent((...args: Parameters<typeof fetchStatus>) => fetchStatus(...args));
   useEffect(() => {
-    fetchStatus();
-    pollRef.current = setInterval(fetchStatus, 30000);
+    onEffectFetchStatus99();
+    pollRef.current = setInterval(onEffectFetchStatus99, 30000);
     return () => {
       stopPolling();
       if (countdownRef.current) clearInterval(countdownRef.current);

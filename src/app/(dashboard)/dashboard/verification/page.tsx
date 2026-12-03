@@ -1,53 +1,52 @@
 "use client"
 
-import { useState, useEffect, useCallback } from "react"
-import { cn } from "@/lib/utils"
-import Link from "next/link"
-import { useAuth } from "@/lib/auth-context"
-import { formatCurrency } from "@/lib/networks"
 import { ServiceGuard } from "@/components/service-guard"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { motion, AnimatePresence } from "framer-motion"
-import { Input } from "@/components/ui/input"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
-import { VerificationServiceSchema } from "./schema"
-import {
-  MessageCircle,
-  CreditCard,
-  Briefcase,
-  Play,
-  Clock,
-  Loader2,
-  Shield,
-  AlertCircle,
-  X,
-  Check,
-  RefreshCw,
-  Copy,
-  Wallet,
-  ExternalLink,
-  History,
-  Settings,
-  Save,
-  ChevronDown,
-  ChevronUp,
-  SlidersHorizontal,
-  ArrowUpDown,
-  Globe,
-  Filter,
-  Search,
-  MessageSquare,
-  Flag,
-} from "lucide-react"
-import { SMSPVA_COUNTRIES } from "@/lib/smspva"
+import { Input } from "@/components/ui/input"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useToast } from "@/hooks/use-toast"
 import { trackAdsPurchase } from "@/lib/ads"
+import { useAuth } from "@/lib/auth-context"
+import { formatCurrency } from "@/lib/networks"
+import { SMSPVA_COUNTRIES } from "@/lib/smspva"
+import { cn } from "@/lib/utils"
+import { motion, AnimatePresence } from "framer-motion"
+import {
+AlertCircle,
+ArrowUpDown,
+Briefcase,
+Check,
+ChevronDown,
+ChevronUp,
+Clock,
+Copy,
+CreditCard,
+ExternalLink,
+Filter,
+Flag,
+Globe,
+History,
+Loader2,
+MessageCircle,
+MessageSquare,
+Play,
+RefreshCw,
+Save,
+Search,
+Settings,
+Shield,
+Wallet,
+X
+} from "lucide-react"
+import Link from "next/link"
+import { useState, useEffect, useCallback } from "react"
+import { VerificationServiceSchema } from "./schema"
 
 const CATEGORIES = [
   { id: "social_media", name: "Social Media", shortName: "Social", icon: MessageCircle, color: "text-blue-600 bg-blue-50 dark:bg-blue-950/40" },
@@ -75,7 +74,7 @@ function getAvatarColor(name: string): string {
   return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length]
 }
 
-function ServiceIcon({ name, pictureUrl, fallbackIcon: FallbackIcon, fallbackColor, size = "md" }: {
+function ServiceIcon({ name, pictureUrl, size = "md" }: {
   name: string
   pictureUrl?: string | null
   fallbackIcon: React.ComponentType<{ className?: string }>
@@ -562,9 +561,6 @@ function UkNumbersSection({ onPurchaseSuccess }: { onPurchaseSuccess: () => Prom
     if (!modal.service) return
     setModal(m => ({ ...m, purchasing: true, error: null }))
 
-    const price = modal.type === "STR"
-      ? modal.service.str_price
-      : getUkLtrPrice(modal.service, modal.ltrDays)
 
     try {
       const res = await fetch("/api/verification/purchase", {
@@ -757,7 +753,7 @@ function UkNumbersSection({ onPurchaseSuccess }: { onPurchaseSuccess: () => Prom
                   </h2>
                   <p className="text-xs text-muted-foreground">United Kingdom number</p>
                 </div>
-                <button onClick={closeModal} disabled={modal.purchasing} className="p-2 rounded hover:bg-muted transition-colors shrink-0 sm:p-1">
+                <button aria-label="Close dialog" onClick={closeModal} disabled={modal.purchasing} className="p-2 rounded hover:bg-muted transition-colors shrink-0 sm:p-1">
                   <X className="h-4 w-4" />
                 </button>
               </div>
@@ -1029,7 +1025,7 @@ export default function VerificationPage() {
         setIntlNumbers(data?.data?.services || [])
         if (data?.data?.countries?.length > 0) setIntlCountries(data.data.countries)
       }
-    } catch {}
+    } catch { void 0; }
     finally { setIntlLoading(false) }
   }, [])
 
@@ -1097,7 +1093,7 @@ export default function VerificationPage() {
       let data: any = null
       try { data = await res.json() } catch { /* non-JSON response */ }
       if (data?.success) setAdminServices(data?.data?.services)
-    } catch {}
+    } catch { void 0; }
     finally { setAdminLoading(false) }
   }, [isAdmin])
 
@@ -1161,7 +1157,7 @@ export default function VerificationPage() {
       let data: any = null
       try { data = await res.json() } catch { /* non-JSON response */ }
       if (data?.success) setActiveNumbers(data?.data?.numbers || [])
-    } catch {}
+    } catch { void 0; }
     finally { setLoading(false) }
   }, [])
 
@@ -1294,7 +1290,7 @@ export default function VerificationPage() {
             value: data?.data?.price,
             currency: "GHS",
           })
-        } catch {}
+        } catch { void 0; }
         setModal(m => ({
           ...m,
           purchasing: false,
@@ -1393,12 +1389,10 @@ export default function VerificationPage() {
             Get temporary phone numbers for SMS verification — USA numbers (STR/LTR) and international numbers from 20+ countries.
           </p>
         </div>
-        <Link href="/dashboard/verification/history" className="shrink-0 self-start">
-          <Button variant="outline" size="sm" className="gap-2 whitespace-nowrap">
+        <Button asChild variant="outline" size="sm" className="gap-2 whitespace-nowrap"><Link href="/dashboard/verification/history" className="shrink-0 self-start">
             <History className="h-3.5 w-3.5" />
             <span className="hidden min-[480px]:inline">View History</span>
-          </Button>
-        </Link>
+          </Link></Button>
       </div>
 
       {/* Admin Pricing Panel */}
@@ -1415,7 +1409,7 @@ export default function VerificationPage() {
                 <Badge variant="outline" className="text-[10px] h-4 border-amber-300 text-amber-700 bg-amber-50">Admin Only</Badge>
               </div>
               <div className="flex items-center gap-2">
-                <Link href="/admin/verification/pricing" onClick={e => e.stopPropagation()}>
+                <Link href="/admin/verification-pricing" onClick={e => e.stopPropagation()}>
                   <span className="inline-flex items-center gap-1 text-xs text-amber-700 hover:underline">
                     Full Editor <ExternalLink className="h-3 w-3" />
                   </span>
@@ -1441,12 +1435,10 @@ export default function VerificationPage() {
                       {adminSyncing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
                       Sync Services
                     </Button>
-                    <Link href="/admin/verification/pricing">
-                      <Button size="sm" variant="outline" className="h-7 text-xs gap-1.5 border-amber-300">
+                    <Button asChild size="sm" variant="outline" className="h-7 text-xs gap-1.5 border-amber-300"><Link href="/admin/verification-pricing">
                         <Settings className="h-3.5 w-3.5" />
                         Full Pricing Editor
-                      </Button>
-                    </Link>
+                      </Link></Button>
                   </div>
                 </div>
 
@@ -1823,7 +1815,7 @@ export default function VerificationPage() {
             className="pl-9 pr-9"
           />
           {searchActive && (
-            <button
+            <button aria-label="Clear search"
               onClick={() => setSearchQuery("")}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
             >
@@ -2082,7 +2074,7 @@ export default function VerificationPage() {
                     {intlCountries.find((c: any) => c.code === selectedSmspvaCountry)?.name} · STR 20-min
                   </p>
                 </div>
-                <button
+                <button aria-label="Close dialog"
                   onClick={() => { if (!smspvaModal.purchasing) setSmspvaModal(m => ({ ...m, open: false })) }}
                   className="p-2 rounded hover:bg-muted transition-colors shrink-0 sm:p-1"
                 >
@@ -2146,12 +2138,10 @@ export default function VerificationPage() {
               <div className="border-t p-4 sm:p-5 flex gap-2">
                 {smspvaModal.result ? (
                   <>
-                    <Link href="/dashboard/verification/history" className="flex-1">
-                      <Button variant="outline" size="sm" className="w-full gap-2">
+                    <Button asChild variant="outline" size="sm" className="w-full gap-2"><Link href="/dashboard/verification/history" className="flex-1">
                         <History className="h-3.5 w-3.5" />
                         View History
-                      </Button>
-                    </Link>
+                      </Link></Button>
                     <Button size="sm" className="flex-1" onClick={() => setSmspvaModal(m => ({ ...m, open: false, result: null }))}
                     >
                       Done
@@ -2228,7 +2218,7 @@ export default function VerificationPage() {
                   <h2 className="font-semibold text-sm sm:text-base truncate">{modal.service.name}</h2>
                   <p className="text-xs text-muted-foreground">Select purchase type</p>
                 </div>
-                <button onClick={closeModal} className="p-2 rounded hover:bg-muted transition-colors shrink-0 sm:p-1">
+                <button aria-label="Close dialog" onClick={closeModal} className="p-2 rounded hover:bg-muted transition-colors shrink-0 sm:p-1">
                   <X className="h-4 w-4" />
                 </button>
               </div>

@@ -1,6 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
 import { sql } from "@/lib/db";
+import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -39,8 +39,8 @@ interface ServiceStatusAudit {
 const SERVICE_HEALTH_ENDPOINTS: Record<string, string> = {
   data: "/api/purchases/plans",
   verification: "/api/verification/numbers",
-  giftcards: "/api/giftcards/providers",
-  exam_checker: "/api/results/checkers",
+  giftcards: "/api/giftcards/products",
+  exam_checker: "/api/result-checkers",
 };
 
 async function applyScheduledMaintenance() {
@@ -68,8 +68,7 @@ async function applyScheduledMaintenance() {
         AND NOW() > maintenance_ends_at
         AND is_maintenance = true
     `;
-  } catch {
-  }
+  } catch { void 0; }
 }
 
 async function checkServiceHealth(serviceKey: string, request: NextRequest): Promise<{ status: "healthy" | "degraded" | "unreachable"; latencyMs: number | null; endpoint: string | null }> {
@@ -78,16 +77,12 @@ async function checkServiceHealth(serviceKey: string, request: NextRequest): Pro
     return { status: "healthy", latencyMs: null, endpoint: null };
   }
 
-  const protocol = request.headers.get("x-forwarded-proto") || "http";
-  const host = request.headers.get("host") || "localhost:3000";
-  const target = `${protocol}://${host}${endpoint}`;
+  const base = process.env.NEXT_PUBLIC_APP_URL || "https://topchart.store";
+  const target = new URL(endpoint, base);
   const start = Date.now();
 
   try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 4000);
-    const response = await fetch(target, { cache: "no-store", signal: controller.signal });
-    clearTimeout(timeout);
+    const response = await fetch(target, { cache: "no-store", redirect: "error", signal: AbortSignal.timeout(4000), headers: { cookie: request.headers.get("cookie") || "" } });
     const latencyMs = Date.now() - start;
     if (response.ok && latencyMs <= 2000) {
       return { status: "healthy", latencyMs, endpoint };

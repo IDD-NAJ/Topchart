@@ -1,6 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
-import { sql } from "@/lib/db";
 import { getCurrentUser } from "@/lib/actions/auth";
+import { sql } from "@/lib/db";
+import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
     // unless they are an admin (assuming role-based check)
     let targetUserId = user.id;
     if (requestedUserId && requestedUserId !== user.id) {
-      if (user.role !== "admin") {
+      if (user.role?.toUpperCase() !== "ADMIN") {
         return NextResponse.json(
           { success: false, error: "Forbidden: You can only view your own transactions" },
           { status: 403 }

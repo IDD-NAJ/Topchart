@@ -1,11 +1,11 @@
-import { cookies } from "next/headers";
-import { NextRequest, NextResponse } from "next/server";
-import { sql, sqlUnsafe } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin-auth";
 import { withCSRFProtection } from "@/lib/csrf-middleware";
+import { sql, sqlUnsafe } from "@/lib/db";
 import { withRateLimit } from "@/lib/rate-limit";
-import { validateRequest, formatZodError, resellerApplySchema, resellerApplicationUpdateSchema } from "@/lib/validation/schemas";
 import { finalizeResellerApplicationPayment } from "@/lib/reseller-payment";
+import { validateRequest, formatZodError, resellerApplySchema, resellerApplicationUpdateSchema } from "@/lib/validation/schemas";
+import { cookies } from "next/headers";
+import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -182,7 +182,7 @@ async function POSTHandler(request: NextRequest) {
       business_phone,
       business_email,
       business_type,
-      accepted_terms,
+      accepted_terms: _acceptedTerms,
       ...customFields
     } = validation.data!;
     

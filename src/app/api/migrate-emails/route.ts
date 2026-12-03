@@ -1,11 +1,14 @@
-import { NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/admin-auth";
 import { sql } from "@/lib/db";
+import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export async function POST() {
+  const admin = await requireAdmin();
+  if (!admin.ok) return NextResponse.json({ success: false, error: admin.error }, { status: admin.status });
   try {
     console.log('🔄 Starting email normalization migration...');
     

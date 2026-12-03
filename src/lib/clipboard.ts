@@ -4,8 +4,7 @@ export async function copyToClipboard(text: string): Promise<boolean> {
       await navigator.clipboard.writeText(text)
       return true
     }
-  } catch (e) {
-  }
+  } catch  { void 0; }
   
   try {
     const textArea = document.createElement("textarea")
@@ -20,13 +19,13 @@ export async function copyToClipboard(text: string): Promise<boolean> {
     let success = false
     try {
       success = document.execCommand("copy")
-    } catch (err) {
+    } catch  {
       success = false
     }
     
     document.body.removeChild(textArea)
     return success
-  } catch (e) {
+  } catch  {
     return false
   }
 }

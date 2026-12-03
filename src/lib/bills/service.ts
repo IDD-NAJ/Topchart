@@ -1,5 +1,5 @@
-import { vtpassProvider } from "./providers/vtpass";
 import { datamartBillProvider } from "./providers/datamart";
+import { vtpassProvider } from "./providers/vtpass";
 import type {
   BillCategory,
   BillProviderInterface,
@@ -20,15 +20,12 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-class UnifiedBillService {
+export class UnifiedBillService {
   private providers: Map<BillProvider, BillProviderInterface>;
   private providerOrder: BillProvider[] = ["vtpass", "datamart"];
 
-  constructor() {
-    this.providers = new Map<BillProvider, BillProviderInterface>([
-      ["vtpass", vtpassProvider],
-      ["datamart", datamartBillProvider],
-    ]);
+  constructor(providers: BillProviderInterface[] = [vtpassProvider, datamartBillProvider]) {
+    this.providers = new Map(providers.map(provider => [provider.name, provider]));
   }
 
   private async getAvailableProviders(): Promise<BillProviderInterface[]> {
@@ -52,7 +49,7 @@ class UnifiedBillService {
   }
 
   private async retryWithProvider<T>(
-    provider: BillProviderInterface,
+    _provider: BillProviderInterface,
     operation: () => Promise<T>,
     maxRetries = RETRY_CONFIG.maxRetries
   ): Promise<T> {
@@ -135,39 +132,15 @@ class UnifiedBillService {
       };
     }
 
-    const errors: { provider: BillProvider; error: string }[] = [];
-
     for (const provider of availableProviders) {
-      try {
-        const result = await this.retryWithProvider(provider, () =>
-          provider.pay(request)
-        );
-
-        if (result.status === "success" || result.status === "pending") {
-          return result;
-        }
-
-        errors.push({
-          provider: provider.name,
-          error: result.message,
-        });
-      } catch (error) {
-        errors.push({
-          provider: provider.name,
-          error: error instanceof Error ? error.message : "Unknown error",
-        });
+      const services = await provider.getServices().catch(() => []);
+      if (!services.some(service => service.id === request.serviceId)) continue;
+      try { return await provider.pay(request); }
+      catch {
+        return { status: "pending", provider: provider.name, service: request.serviceId, amount: request.amount, reference: request.reference || "", message: "Provider confirmation is pending. Do not submit another payment.", raw: null };
       }
     }
-
-    return {
-      status: "failed",
-      provider: "vtpass",
-      service: request.serviceId,
-      amount: request.amount,
-      reference: request.reference || "",
-      message: `All providers failed: ${errors.map((e) => `${e.provider}: ${e.error}`).join(", ")}`,
-      raw: { errors },
-    };
+    return { status: "failed", provider: "vtpass", service: request.serviceId, amount: request.amount, reference: request.reference || "", message: "This service is unavailable.", raw: null };
   }
 
   async checkStatus(reference: string): Promise<BillPaymentResult> {

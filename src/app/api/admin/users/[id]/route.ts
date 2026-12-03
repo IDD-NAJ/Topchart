@@ -1,7 +1,7 @@
-import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
-import { isValidRole, ROLES } from "@/lib/roles";
 import { sql } from "@/lib/db";
+import { isValidRole, ROLES } from "@/lib/roles";
+import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -73,9 +73,7 @@ export async function PATCH(
   }
 }
 
-export async function DELETE(
-  request: NextRequest,
-  context: { params: Promise<{ id: string }> }
+export async function DELETE(_request: NextRequest, context: { params: Promise<{ id: string }> }
 ) {
   try {
     const admin = await requireAdmin();
@@ -94,9 +92,9 @@ export async function DELETE(
       );
     }
 
-    try { await sql`DELETE FROM transactions WHERE user_id::text = ${id}`; } catch {}
-    try { await sql`DELETE FROM wallets WHERE "userId"::text = ${id}`; } catch {}
-    try { await sql`DELETE FROM auth_sessions WHERE user_id::text = ${id}`; } catch {}
+    try { await sql`DELETE FROM transactions WHERE user_id::text = ${id}`; } catch { void 0; }
+    try { await sql`DELETE FROM wallets WHERE "userId"::text = ${id}`; } catch { void 0; }
+    try { await sql`DELETE FROM auth_sessions WHERE user_id::text = ${id}`; } catch { void 0; }
 
     const deleted = await sql`
       DELETE FROM users WHERE id::text = ${id} RETURNING id

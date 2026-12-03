@@ -1,36 +1,35 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import Link from "next/link";
-import { useAuth } from "@/lib/auth-context";
-import { formatCurrency } from "@/lib/networks";
 import { ServiceGuard } from "@/components/service-guard";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Dialog,DialogContent,DialogHeader,DialogTitle,DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { toast } from "sonner";
 import { trackAdsPurchase } from "@/lib/ads";
+import { useAuth } from "@/lib/auth-context";
+import { formatCurrency } from "@/lib/networks";
 import { motion } from "framer-motion";
 import {
-  CreditCard,
-  Loader2,
-  Copy,
-  CheckCircle,
-  Search,
-  History,
-  Info,
-  ExternalLink,
-  Wallet,
-  ShoppingCart,
-  GraduationCap,
-  AlertCircle,
-  ChevronRight
+AlertCircle,
+CheckCircle,
+Copy,
+CreditCard,
+ExternalLink,
+GraduationCap,
+History,
+Info,
+Loader2,
+Search,
+ShoppingCart,
+Wallet
 } from "lucide-react";
+import Link from "next/link";
+import { useState, useEffect } from "react";
+import { toast } from "sonner";
 import { ResultCheckerServiceSchema } from "./schema";
 
 interface ResultCard {
@@ -110,7 +109,7 @@ export default function ResultCheckersPage() {
       if (data.success) {
         setCards(data.cards);
       }
-    } catch (error) {
+    } catch  {
       toast.error("Failed to load cards");
     } finally {
       setLoading(false);
@@ -126,9 +125,7 @@ export default function ResultCheckersPage() {
       toast.error(
         <div className="flex flex-col gap-2">
           <span>Insufficient balance</span>
-          <Link href="/dashboard/wallet">
-            <Button size="sm" variant="outline">Fund Wallet</Button>
-          </Link>
+          <Button asChild size="sm" variant="outline"><Link href="/dashboard/wallet">Fund Wallet</Link></Button>
         </div>,
         { duration: 5000 }
       );
@@ -152,7 +149,7 @@ export default function ResultCheckersPage() {
             value: data.purchase?.amount_paid,
             currency: "GHS",
           })
-        } catch {}
+        } catch { void 0; }
         toast.success("Purchase successful!");
         savePurchase({
           id: data.card.id,
@@ -169,7 +166,7 @@ export default function ResultCheckersPage() {
         toast.error(data.error || "Purchase failed");
         refreshUser();
       }
-    } catch (error) {
+    } catch  {
       toast.error("Network error");
       refreshUser();
     } finally {
@@ -221,9 +218,7 @@ export default function ResultCheckersPage() {
               <span className="font-medium">{formatCurrency(user?.walletBalance || 0)}</span>
             </CardContent>
           </Card>
-          <Link href="/dashboard/wallet">
-            <Button variant="outline" size="sm">Fund Wallet</Button>
-          </Link>
+          <Button asChild variant="outline" size="sm"><Link href="/dashboard/wallet">Fund Wallet</Link></Button>
         </div>
       </div>
 
@@ -369,7 +364,7 @@ export default function ResultCheckersPage() {
                                   <label className="text-xs font-medium text-muted-foreground uppercase">Serial Number</label>
                                   <div className="flex items-center gap-2 mt-1">
                                     <code className="flex-1 p-2 bg-muted rounded font-mono">{purchase.serial_number}</code>
-                                    <Button variant="outline" size="sm" onClick={() => copySerial(purchase.serial_number)}><Copy className="h-4 w-4" /></Button>
+                                    <Button aria-label="Copy to clipboard" variant="outline" size="sm" onClick={() => copySerial(purchase.serial_number)}><Copy className="h-4 w-4" /></Button>
                                   </div>
                                 </div>
                               )}

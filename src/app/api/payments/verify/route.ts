@@ -1,11 +1,12 @@
+import { paymentMatchesTransaction } from "@/lib/payment-integrity";
 export const dynamic = "force-dynamic";
 
-import { NextRequest, NextResponse } from "next/server";
-import { cookies } from "next/headers";
 import { sql } from "@/lib/db";
 import { verifyPaystackTransaction } from "@/lib/paystack";
-import { finalizeResellerApplicationPayment } from "@/lib/reseller-payment";
 import { checkAndCreditReferrer } from "@/lib/referral-utils";
+import { finalizeResellerApplicationPayment } from "@/lib/reseller-payment";
+import { cookies } from "next/headers";
+import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(request: NextRequest) {
   try {
@@ -143,6 +144,7 @@ export async function GET(request: NextRequest) {
     const paystackStatus = paystackData.status;
 
     if (paystackStatus === "success") {
+      if (!paymentMatchesTransaction(transaction, paystackData)) return NextResponse.json({ success: false, error: "Payment amount or currency does not match" }, { status: 400 });
       const paidAmount = paystackData.amount / 100;
       
       // Update transaction and credit wallet in a single operation

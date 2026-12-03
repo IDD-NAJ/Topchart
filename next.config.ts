@@ -19,19 +19,14 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: [
     "localhost",
     "*.orchids.cloud",
+    "*.preview.chatgpt.site",
     "*.daytona.works",
     "*.proxy.daytona.works",
   ],
   experimental: {
     serverActions: {
-      allowedOrigins: [
-        "*.orchids.cloud",
-        "*.daytona.works",
-        "*.proxy.daytona.works",
-        "topchart.store",
-        "www.topchart.store",
-      ],
-      bodySizeLimit: "100mb",
+      allowedOrigins: process.env.NEXT_PUBLIC_APP_URL ? [new URL(process.env.NEXT_PUBLIC_APP_URL).host] : [],
+      bodySizeLimit: "2mb",
     },
     optimizePackageImports: [
       "lucide-react",
@@ -88,10 +83,29 @@ const nextConfig: NextConfig = {
     formats: ['image/avif', 'image/webp'],
   },
   typescript: {
-    ignoreBuildErrors: true,
+    ignoreBuildErrors: false,
   },
   async headers() {
     return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "geolocation=(), microphone=(), camera=()" },
+          { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
+          { key: "Content-Security-Policy", value: `default-src 'self'; script-src 'self' 'unsafe-inline' ${process.env.NODE_ENV === 'development' ? "'unsafe-eval' " : ''}https://*.tawk.to https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https: wss:; frame-src 'self' https://*.tawk.to https://checkout.paystack.com https://js.paystack.co; media-src 'self' blob: https:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'` },
+        ],
+      },
+      {
+        source: "/:path(api|admin|dashboard|auth|login|register|forgot-password|reset-password|checkout|track|receipt|reseller)/:rest*",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+          { key: "Cache-Control", value: "private, no-store" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+        ],
+      },
       {
         source: "/uploads/:path*",
         headers: [

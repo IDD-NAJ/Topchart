@@ -1,46 +1,41 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Progress } from "@/components/ui/progress";
-import { toast } from "sonner";
 import { MetricCard } from "@/components/dashboard/reseller/MetricCard";
-import { QuickActionCard } from "@/components/dashboard/reseller/QuickActionCard";
-import { ResellerServiceSchema } from "./schema";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { getAppOrigin } from "@/lib/app-url";
 import {
-  Store,
-  DollarSign,
-  Users,
-  ShoppingCart,
-  TrendingUp,
-  Shield,
-  Trophy,
-  Megaphone,
-  BarChart3,
-  AlertTriangle,
-  CheckCircle,
-  Copy,
-  Building2,
-  Phone,
-  Mail,
-  MapPin,
-  Percent,
-  Wallet,
-  ArrowRight,
-  Package,
-  Link as LinkIcon,
-  Activity,
-  ChevronRight,
-  QrCode,
-  Share2,
-  MessageCircle,
-  Trash2
+Activity,
+AlertTriangle,
+ArrowRight,
+BarChart3,
+Building2,
+CheckCircle,
+ChevronRight,
+Copy,
+DollarSign,
+Link as LinkIcon,
+MapPin,
+Megaphone,
+MessageCircle,
+Percent,
+Phone,
+QrCode,
+Share2,
+Shield,
+ShoppingCart,
+Store,
+Trash2,
+TrendingUp,
+Trophy,
+Users,
+Wallet
 } from "lucide-react";
+import { useState, useEffect } from "react";
+import { toast } from "sonner";
+import { ResellerServiceSchema } from "./schema";
 
 interface ResellerProfile {
   id: string;
@@ -91,14 +86,6 @@ interface TrendData {
   amount: number;
 }
 
-interface DashboardData {
-  profile: ResellerProfile;
-  stats: ResellerStats;
-  trends?: {
-    sales: TrendData[];
-    commissions: TrendData[];
-  };
-}
 
 interface ResellerState {
   role: string | null;
@@ -175,7 +162,7 @@ export default function ResellerDashboardPage() {
       } else {
         toast.error(data.error || "Failed to create link");
       }
-    } catch (error) {
+    } catch  {
       toast.error("Failed to create link");
     }
   };
@@ -193,7 +180,7 @@ export default function ResellerDashboardPage() {
       } else {
         toast.error(data.error || "Failed to delete link");
       }
-    } catch (error) {
+    } catch  {
       toast.error("Failed to delete link");
     }
   };
@@ -456,7 +443,7 @@ export default function ResellerDashboardPage() {
                     <p className="text-xs text-slate-500 uppercase tracking-wide">Reseller Code</p>
                     <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                       <code className="px-2 py-1 bg-slate-100 rounded text-sm font-mono text-slate-900 break-all">{profile.reseller_code}</code>
-                      <Button
+                      <Button aria-label="Copy to clipboard"
                         size="icon"
                         variant="ghost"
                         className="h-6 w-6 hover:bg-slate-100"
@@ -797,7 +784,7 @@ export default function ResellerDashboardPage() {
                 <Copy className="h-4 w-4 mr-2" />
                 Copy Code
               </Button>
-              <Button size="sm" variant="outline" className="border-slate-300 text-slate-700 hover:bg-slate-100">View Assets</Button>
+              <Button size="sm" variant="outline" onClick={(event) => { event.stopPropagation(); window.location.assign("/dashboard/reseller/marketing"); }} className="border-slate-300 text-slate-700 hover:bg-slate-100">View Assets</Button>
             </div>
           </CardContent>
         </Card>

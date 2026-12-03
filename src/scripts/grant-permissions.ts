@@ -1,6 +1,6 @@
 import { loadEnvConfig } from '@next/env';
-import { fileURLToPath } from 'url';
 import path from 'path';
+import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 loadEnvConfig(path.join(__dirname, '..', '..'));
@@ -28,7 +28,7 @@ async function main() {
     try {
       await sqlUnsafe(`GRANT ALL PRIVILEGES ON TABLE ${table} TO ${role}`);
       ok++;
-    } catch (err: any) {
+    } catch  {
       fail++;
     }
   }

@@ -1,24 +1,24 @@
 "use client"
 
-import React, { useState } from "react"
-import useSWR from "swr"
-import { toast } from "sonner"
-import { adminFetcher, adminMutate } from "@/lib/admin-fetcher"
 import { AdminPageShell, AdminTableShell, AdminTableHeader, EmptyState, StatCard } from "@/components/admin/AdminPageShell"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Switch } from "@/components/ui/switch"
-import { Textarea } from "@/components/ui/textarea"
-import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
-} from "@/components/ui/table"
+import { Button } from "@/components/ui/button"
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Switch } from "@/components/ui/switch"
+import {
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+} from "@/components/ui/table"
+import { Textarea } from "@/components/ui/textarea"
+import { adminFetcher, adminMutate } from "@/lib/admin-fetcher"
 import { Activity, RefreshCw, Pencil, CheckCircle2, AlertTriangle, WrenchIcon, Zap } from "lucide-react"
+import { useState } from "react"
+import { toast } from "sonner"
+import useSWR from "swr"
 
 interface ServiceStatus {
   id: string
@@ -124,7 +124,7 @@ export default function AdminServiceStatusPage() {
                   <div className="mt-0.5">{getStatusBadge(s)}</div>
                 </div>
               </div>
-              <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={() => openEdit(s)}>
+              <Button aria-label="Edit record" variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={() => openEdit(s)}>
                 <Pencil className="w-3.5 h-3.5" />
               </Button>
             </div>
@@ -169,7 +169,7 @@ export default function AdminServiceStatusPage() {
                     <TableCell>{s.is_coming_soon ? <Zap className="w-4 h-4 text-blue-500" /> : <span className="text-muted-foreground">—</span>}</TableCell>
                     <TableCell>{getStatusBadge(s)}</TableCell>
                     <TableCell>
-                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(s)}>
+                      <Button aria-label="Edit record" variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(s)}>
                         <Pencil className="w-3.5 h-3.5" />
                       </Button>
                     </TableCell>

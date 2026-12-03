@@ -1,52 +1,57 @@
 "use client"
 
-import React, { useState } from "react"
+import { BrandLockup } from "@/components/dynamic-header-logo";
+import { Button } from "@/components/ui/button"
+import { ScrollArea } from "@/components/ui/scroll-area"
+import { Separator } from "@/components/ui/separator"
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
+import { WorkspaceToolbar } from "@/components/workspace-toolbar"
+import { useAuth } from "@/lib/auth-context"
+import { cn } from "@/lib/utils"
+import {
+Activity,
+AlertCircle,
+AlertTriangle,
+ArrowLeftRight,
+Bell,
+BookOpen,
+Box,
+CheckSquare,
+ClipboardList,
+CreditCard,
+Database,
+DollarSign,
+ExternalLink,
+Eye,
+FileText,
+Gift,
+Image,
+LayoutDashboard,
+LogOut,
+Menu,
+Navigation,
+Network,
+Receipt,
+ServerCog,
+Settings,
+Shield,
+ShoppingCart,
+Smartphone,
+Store,
+Tag,
+Tickets,
+TrendingUp,
+Users,
+Wifi,
+Zap
+} from "lucide-react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { useAuth } from "@/lib/auth-context"
-import { Button } from "@/components/ui/button"
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
-import { Separator } from "@/components/ui/separator"
-import { ScrollArea } from "@/components/ui/scroll-area"
-import {
-  LayoutDashboard,
-  Users,
-  ArrowLeftRight,
-  AlertCircle,
-  TrendingUp,
-  Settings,
-  Menu,
-  LogOut,
-  Shield,
-  ExternalLink,
-  Database,
-  ShoppingCart,
-  Store,
-  AlertTriangle,
-  ClipboardList,
-  FileText,
-  Image,
-  Navigation,
-  Bell,
-  CheckSquare,
-  Wrench,
-  Activity,
-  Gift,
-  CreditCard,
-  Receipt,
-  ServerCog,
-  Tag,
-  Wifi,
-  Network,
-  Smartphone,
-  Tickets,
-  DollarSign,
-  Zap,
-  BookOpen,
-  Eye,
-  Box,
-} from "lucide-react"
-import { cn } from "@/lib/utils"
+import useSWR from "swr"
+import { platformFetch } from "@/components/platform/shared"
+import { controlSections } from "@/lib/platform/catalog"
+import { hasPermission, permissionForPath } from "@/lib/platform/policy"
+import React, { useState } from "react"
 import { Toaster } from "sonner"
 
 type NavSection = {
@@ -59,6 +64,10 @@ type NavSection = {
 }
 
 const navSections: NavSection[] = [
+  { label: "Operations centre", items: [
+    { href: "/admin/control", label: "All operations tools", icon: Shield },
+    ...controlSections.map(section => ({ href: `/admin/control/${section.key}`, label: section.title, icon: Shield })),
+  ] },
   {
     label: "Overview",
     items: [
@@ -136,15 +145,16 @@ const navSections: NavSection[] = [
 
 function NavContent({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname()
+  const { data } = useSWR("/api/account/security", platformFetch, { shouldRetryOnError: false })
 
   return (
     <nav className="flex flex-col gap-0.5" aria-label="Admin navigation">
       {navSections.map((section, si) => (
         <div key={section.label} className={cn("space-y-0.5", si > 0 && "mt-3")}>
-          <p className="px-3 pt-2 pb-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60 select-none">
+          <p className="px-3 pt-2 pb-1 text-xs font-bold uppercase tracking-widest text-muted-foreground/60 select-none">
             {section.label}
           </p>
-          {section.items.map((item) => {
+          {section.items.filter(item => { const operation = controlSections.find(section => item.href === `/admin/control/${section.key}`); return data?.state.role && hasPermission(data.state.role, item.href === "/admin/control" ? "overview.read" : operation?.permission || permissionForPath(item.href)); }).map((item) => {
             const Icon = item.icon
             const active =
               item.href === "/admin"
@@ -161,7 +171,7 @@ function NavContent({ onNavigate }: { onNavigate?: () => void }) {
                     ? "text-white shadow-sm"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 )}
-                style={active ? { backgroundColor: "var(--marketing-accent,#F38F20)" } : undefined}
+                style={active ? { backgroundColor: "var(--marketing-accent,#1648a3)" } : undefined}
                 aria-current={active ? "page" : undefined}
               >
                 <Icon className="h-4 w-4 shrink-0" />
@@ -192,19 +202,11 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   const initials = displayName.split(" ").map((n: string) => n[0]).join("").slice(0, 2).toUpperCase()
 
   return (
-    <div className="flex min-h-screen bg-muted/30">
+    <div className="workspace workspace-admin flex min-h-screen bg-muted/30">
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-56 flex-col border-r border-border bg-card lg:flex">
         {/* Logo */}
-        <div className="flex h-14 shrink-0 items-center gap-2 border-b border-border px-4">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg shrink-0" style={{ backgroundColor: "var(--marketing-accent,#F38F20)" }}>
-            <Shield className="h-4 w-4 text-white" />
-          </div>
-          <div>
-            <p className="text-sm font-black text-foreground leading-tight">Topchart</p>
-            <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider leading-tight">Admin Panel</p>
-          </div>
-        </div>
+        <Link href="/admin/control" className="admin-brand-link"><BrandLockup /><span>Administration</span></Link>
 
         {/* Nav */}
         <ScrollArea className="flex-1 px-2 py-2">
@@ -245,7 +247,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
               <SheetContent side="left" className="w-64 p-0">
                 <SheetHeader className="border-b border-border px-4 py-3">
                   <SheetTitle className="flex items-center gap-2 text-left">
-                    <div className="flex h-6 w-6 items-center justify-center rounded-md shrink-0" style={{ backgroundColor: "var(--marketing-accent,#F38F20)" }}>
+                    <div className="flex h-6 w-6 items-center justify-center rounded-md shrink-0" style={{ backgroundColor: "var(--marketing-accent,#1648a3)" }}>
                       <Shield className="h-3.5 w-3.5 text-white" />
                     </div>
                     Topchart Admin
@@ -263,7 +265,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
               </SheetContent>
             </Sheet>
             <span className="flex items-center gap-2 font-semibold text-foreground lg:hidden">
-              <Shield className="h-4 w-4" style={{ color: "var(--marketing-accent,#F38F20)" }} />
+              <Shield className="h-4 w-4" style={{ color: "var(--marketing-accent,#1648a3)" }} />
               Admin
             </span>
           </div>
@@ -273,7 +275,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
               <p className="text-sm font-semibold leading-tight text-foreground">{displayName}</p>
               <p className="text-xs text-muted-foreground">{user?.role || "ADMIN"}</p>
             </div>
-            <div className="flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold text-white shrink-0" style={{ backgroundColor: "var(--marketing-accent,#F38F20)" }}>
+            <div className="flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold text-white shrink-0" style={{ backgroundColor: "var(--marketing-accent,#1648a3)" }}>
               {initials}
             </div>
             <Button variant="ghost" size="icon" onClick={handleLogout} aria-label="Log out" className="h-8 w-8">
@@ -282,7 +284,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           </div>
         </header>
 
-        <main className="flex-1 min-h-0">{children}</main>
+        <main id="main-content" className="flex-1 min-h-0 min-w-0 p-4 sm:p-6 lg:p-8"><WorkspaceToolbar admin />{children}</main>
         <Toaster position="top-right" richColors closeButton />
       </div>
     </div>

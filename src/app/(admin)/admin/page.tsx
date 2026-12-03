@@ -1,13 +1,10 @@
 "use client"
 
-import React from "react"
-import Link from "next/link"
-import useSWR from "swr"
-import { adminFetcher, formatCurrency, formatDateTime } from "@/lib/admin-fetcher"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
+import { adminFetcher, formatCurrency, formatDateTime } from "@/lib/admin-fetcher"
 import {
   Users,
   ArrowLeftRight,
@@ -20,6 +17,8 @@ import {
   RefreshCw,
   ArrowRight,
 } from "lucide-react"
+import Link from "next/link"
+import useSWR from "swr"
 
 interface AdminStats {
   totalUsers: number

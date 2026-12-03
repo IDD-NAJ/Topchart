@@ -1,11 +1,7 @@
 import crypto from "crypto";
 
 function timingSafeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) {
-    const aBuf = Buffer.from(a, "hex");
-    const bBuf = Buffer.from(b.padEnd(a.length, "0"), "hex");
-    return crypto.timingSafeEqual(aBuf, bBuf) && false;
-  }
+  if (!/^[a-f0-9]{128}$/i.test(a) || !/^[a-f0-9]{128}$/i.test(b)) return false;
   return crypto.timingSafeEqual(Buffer.from(a, "hex"), Buffer.from(b, "hex"));
 }
 
@@ -13,7 +9,7 @@ export function validatePaystackWebhook(
   payload: string,
   signature: string
 ): boolean {
-  const secret = process.env.PAYSTACK_SECRET_KEY || process.env.STRIPE_ACCESS_TOKEN;
+  const secret = process.env.PAYSTACK_SECRET_KEY;
 
   if (!secret) {
     console.error("[Paystack] PAYSTACK_SECRET_KEY not configured - webhook validation failed");
@@ -37,7 +33,7 @@ export function assertPaystackWebhookValid(
   payload: string,
   signature: string
 ): void {
-  const secret = process.env.PAYSTACK_SECRET_KEY || process.env.STRIPE_ACCESS_TOKEN;
+  const secret = process.env.PAYSTACK_SECRET_KEY;
 
   if (!secret) {
     throw new Error("PAYSTACK_SECRET_KEY is not configured");

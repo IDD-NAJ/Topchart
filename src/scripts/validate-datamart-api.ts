@@ -1,5 +1,5 @@
-import { getDatamartEnv } from "@/lib/env";
 import { normalizeDatamartBaseUrl } from "@/lib/datamart";
+import { getDatamartEnv } from "@/lib/env";
 
 interface TestResult {
   endpoint: string;
@@ -37,7 +37,7 @@ async function testEndpoint(
     let data: any = null;
     try {
       data = await res.json();
-    } catch {}
+    } catch { void 0; }
     return {
       endpoint,
       method,

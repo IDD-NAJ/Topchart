@@ -1,13 +1,13 @@
 export const dynamic = "force-dynamic";
 
-import { NextRequest, NextResponse } from "next/server";
-import { cookies } from "next/headers";
-import { v4 as uuidv4 } from "uuid";
 import { sql } from "@/lib/db";
 import {
   initializePaystackTransaction,
   generatePaystackReference,
 } from "@/lib/paystack";
+import { cookies } from "next/headers";
+import { NextRequest, NextResponse } from "next/server";
+import { v4 as uuidv4 } from "uuid";
 
 export async function POST(request: NextRequest) {
   try {
@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
     let body;
     try {
       body = await request.json();
-    } catch (error) {
+    } catch  {
       return NextResponse.json(
         { success: false, error: "Invalid request body" },
         { status: 400 }

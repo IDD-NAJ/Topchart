@@ -1,13 +1,3 @@
-import crypto from "crypto";
-import { cookies } from "next/headers";
-import { NextRequest, NextResponse } from "next/server";
-import { logger } from "@/lib/logger";
-import { sql, withTransaction } from "@/lib/db";
-import {
-  createDatamartOrder,
-  submitDatamartPurchase,
-} from "@/lib/datamart-v2";
-import { hubnetPurchase } from "@/lib/providers/hubnet";
 import {
   resolveDatamartPurchaseIntent,
   fetchDatamartOrderByIdempotency,
@@ -15,6 +5,16 @@ import {
   applyDatamartTransactionAfterProviderSubmit,
   type DatamartPurchaseIntentBody,
 } from "@/lib/datamart-purchase-shared";
+import {
+  createDatamartOrder,
+  submitDatamartPurchase,
+} from "@/lib/datamart-v2";
+import { sql, withTransaction } from "@/lib/db";
+import { logger } from "@/lib/logger";
+import { hubnetPurchase } from "@/lib/providers/hubnet";
+import crypto from "crypto";
+import { cookies } from "next/headers";
+import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -198,7 +198,7 @@ export async function POST(request: NextRequest) {
           const newBalance = updatedUser.length > 0 ? Number((updatedUser[0] as { wallet_balance: unknown }).wallet_balance) : undefined;
           return NextResponse.json({ success: true, data: { provider: "hubnet", status: "success" }, idempotencyKey, correlationId, reference, newBalance });
         }
-      } catch {}
+      } catch { void 0; }
 
       await withTransaction(async (tx) => {
         await tx(

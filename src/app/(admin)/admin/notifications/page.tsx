@@ -1,26 +1,26 @@
 "use client"
 
-import React, { useState } from "react"
-import useSWR from "swr"
-import { toast } from "sonner"
-import { adminFetcher, adminMutate, formatDateTime } from "@/lib/admin-fetcher"
 import { AdminPageShell, AdminTableShell, AdminTableHeader, EmptyState, StatCard } from "@/components/admin/AdminPageShell"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import {
+  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { Badge } from "@/components/ui/badge"
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table"
-import {
-  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
-} from "@/components/ui/dialog"
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/components/ui/select"
-import { Bell, RefreshCw, Plus, Send, Megaphone, Users, Info } from "lucide-react"
+import { Textarea } from "@/components/ui/textarea"
+import { adminFetcher, adminMutate, formatDateTime } from "@/lib/admin-fetcher"
+import { Bell,Megaphone,Plus,RefreshCw,Send,Users } from "lucide-react"
+import { useState } from "react"
+import { toast } from "sonner"
+import useSWR from "swr"
 
 interface Notification {
   id: string
@@ -196,7 +196,7 @@ export default function AdminNotificationsPage() {
         <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Send className="w-5 h-5" style={{ color: "var(--marketing-accent,#F38F20)" }} />
+              <Send className="w-5 h-5" style={{ color: "var(--marketing-accent,#1648a3)" }} />
               Send Notification
             </DialogTitle>
             <DialogDescription>Broadcast a message to users on the platform.</DialogDescription>

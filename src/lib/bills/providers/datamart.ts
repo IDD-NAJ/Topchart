@@ -1,5 +1,5 @@
-import { getDatamartEnv } from "@/lib/env";
 import { normalizeDatamartBaseUrl } from "@/lib/datamart";
+import { getDatamartEnv } from "@/lib/env";
 import { providerRequest } from "@/lib/providers/http-client";
 import type {
   BillCategory,
@@ -288,7 +288,7 @@ export class DatamartBillProvider implements BillProviderInterface {
 
     if (!result.success || !result.data?.data) {
       return {
-        status: "failed",
+        status: result.error?.retryable ? "pending" : "failed",
         provider: this.name,
         service: request.serviceId,
         amount: request.amount,

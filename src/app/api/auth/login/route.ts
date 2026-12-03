@@ -1,14 +1,15 @@
-import { NextRequest, NextResponse } from "next/server";
+import { recordLogin, actorSecurity, digest } from "@/lib/platform/core";
 import { login } from "@/lib/actions/auth";
-import { shouldUseSecureCookies } from "@/lib/utils";
 import { withRateLimit } from "@/lib/rate-limit";
+import { shouldUseSecureCookies } from "@/lib/utils";
 import { validateRequest, formatZodError, loginSchema } from "@/lib/validation/schemas";
+import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-const rateLimitedPOST = withRateLimit({ type: "public" })(POST);
+const rateLimitedPOST = withRateLimit({ type: "public", maxRequests: 5 })(POST);
 
 async function POST(request: NextRequest) {
   try {
@@ -33,7 +34,9 @@ async function POST(request: NextRequest) {
     });
 
     if (result.success && result.user && result.token && result.expiresAt) {
-      const response = NextResponse.json({ success: true, user: result.user, token: result.token, expiresAt: result.expiresAt }, { status: 200 });
+      await recordLogin(result.user.id, result.token, request);
+      const security = await actorSecurity(result.user.id, result.user.email, result.user.role || "USER", digest(result.token));
+      const response = NextResponse.json({ success: true, user: result.user, mfaRequired: security.mfaRequired, expiresAt: result.expiresAt }, { status: 200 });
 
         // Set auth loading cookie to prevent middleware redirect during auth flow
         response.cookies.set("auth_loading", "true", {
@@ -42,7 +45,6 @@ async function POST(request: NextRequest) {
           sameSite: "lax",
           maxAge: 30,
           path: "/",
-          domain: process.env.NODE_ENV === "production" ? ".topchart.store" : undefined,
         });
 
         // Set cookie on the response (this is what the browser receives)
@@ -52,7 +54,6 @@ async function POST(request: NextRequest) {
           sameSite: "lax",
           maxAge: 24 * 60 * 60,
           path: "/",
-          domain: process.env.NODE_ENV === "production" ? ".topchart.store" : undefined,
         });
 
       console.log('[Login API] Login successful, set session_token and auth_loading cookies');

@@ -1,5 +1,9 @@
 "use client";
 
+import { InactivityWarningModal } from "@/components/inactivity-warning-modal";
+import { type User as ServerUser } from "@/lib/actions/auth";
+import { isAdmin as checkIsAdmin } from "@/lib/roles";
+import { useRouter, usePathname } from "next/navigation";
 import {
   createContext,
   useContext,
@@ -9,10 +13,6 @@ import {
   useRef,
   type ReactNode,
 } from "react";
-import { useRouter, usePathname } from "next/navigation";
-import { type User as ServerUser } from "@/lib/actions/auth";
-import { isAdmin as checkIsAdmin } from "@/lib/roles";
-import { InactivityWarningModal } from "@/components/inactivity-warning-modal";
 
 const INACTIVITY_TIMEOUT = 5 * 60 * 1000;
 const WARNING_BEFORE_LOGOUT = 60 * 1000;
@@ -107,7 +107,7 @@ interface AuthContextType {
   login: (
     email: string,
     password: string
-  ) => Promise<{ success: boolean; error?: string; user?: User }>;
+  ) => Promise<{ success: boolean; error?: string; user?: User; mfaRequired?: boolean }>;
   register: (data: RegisterData) => Promise<{ success: boolean; error?: string }>;
   logout: () => Promise<void>;
   updateBalance: (newBalance: number) => void;
@@ -153,7 +153,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const inactivityTimerRef = useRef<NodeJS.Timeout | null>(null);
   const warningTimerRef = useRef<NodeJS.Timeout | null>(null);
   const countdownIntervalRef = useRef<NodeJS.Timeout | null>(null);
-  const lastActivityRef = useRef<number>(Date.now());
+  const lastActivityRef = useRef<number>(0);
+  useEffect(() => { lastActivityRef.current = Date.now(); }, []);
   const authCompleteRef = useRef(false);
   const refreshSequenceRef = useRef(0);
 
@@ -203,7 +204,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (requestId !== refreshSequenceRef.current) return;
       setUser(null);
     }
-  }, [invalidateAuthState]);
+  }, []);
 
   useEffect(() => {
     // Only refresh user on mount, not on every render
@@ -268,7 +269,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = async (
     email: string,
     password: string
-  ): Promise<{ success: boolean; error?: string; user?: User }> => {
+  ): Promise<{ success: boolean; error?: string; user?: User; mfaRequired?: boolean }> => {
     try {
       // Normalize email to lowercase for case-insensitive authentication
       const normalizedEmail = email.toLowerCase();
@@ -284,11 +285,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       const result = await response.json();
 
-      if (result.success && result.user && result.token && result.expiresAt) {
+      if (result.success && result.user && result.expiresAt) {
         invalidateAuthState();
         const u = mapServerUser(result.user);
         setUser(u);
-        return { success: true, user: u };
+        return { success: true, user: u, mfaRequired: result.mfaRequired === true };
       }
 
       return { success: false, error: result.error || "Login failed" };

@@ -1,55 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/actions/auth";
-import { sql, isPgMissingRelation } from "@/lib/db";
+import { sql } from "@/lib/db";
 import { v4 as uuidv4 } from "uuid";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  try {
-    const user = await getCurrentUser();
-    if (!user) {
-      return NextResponse.json({ success: true, notifications: [], unreadCount: 0 });
-    }
-
-    const notifications = await sql`
-      SELECT id, user_id, type, title, message, is_read, action_url, created_at
-      FROM notifications
-      WHERE user_id = ${user.id}::uuid
-      ORDER BY created_at DESC
-      LIMIT 50
-    `;
-
-    const unreadCount = await sql`
-      SELECT COUNT(*)::int as count
-      FROM notifications
-      WHERE user_id = ${user.id}::uuid AND is_read = false
-    `;
-
-    return NextResponse.json({
-      success: true,
-      notifications,
-      unreadCount: unreadCount[0]?.count || 0,
-    });
-  } catch (error: any) {
-    if (
-      isPgMissingRelation(error) ||
-      error?.code === "42703" ||
-      error?.code === "22P02" ||
-      error?.code === "3D000" ||
-      error?.code === "42P01" ||
-      (typeof error?.message === "string" && /does not exist|invalid input syntax|does not exist|relation/i.test(error.message))
-    ) {
-      return NextResponse.json({ success: true, notifications: [], unreadCount: 0 });
-    }
-    console.error("[Notifications API] GET error:", error);
-    return NextResponse.json({
-      success: true,
-      notifications: [],
-      unreadCount: 0,
-    });
-  }
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ success: true, notifications: [], unreadCount: 0 });
+  const results = await Promise.allSettled([
+    sql`SELECT id,user_id,type,title,message,is_read,action_url,created_at FROM notifications WHERE user_id::text = ${user.id} ORDER BY created_at DESC LIMIT 50`,
+    sql`SELECT id,kind,severity,title,details,read_at,created_at FROM platform_events WHERE user_id = ${user.id} AND hidden_at IS NULL ORDER BY created_at DESC LIMIT 50`,
+  ]);
+  const legacy = results[0].status === "fulfilled" ? results[0].value : [];
+  const platform = results[1].status === "fulfilled" ? results[1].value : [];
+  if (results.every(result => result.status === "rejected")) return NextResponse.json({ success: false, error: "Notifications are unavailable" }, { status: 503 });
+  const notifications = [...legacy,...platform.map(event => ({ id: "platform:" + event.id, type: event.severity === "critical" ? "error" : event.severity === "warning" ? "warning" : "info", title: event.title, message: event.kind === "order_status" ? `Order ${event.details?.reference || ""}: ${event.details?.status || "updated"}` : "Open Security to review your account activity.", is_read: Boolean(event.read_at), action_url: event.kind === "order_status" ? "/dashboard/orders?reference=" + encodeURIComponent(event.details?.reference || "") : "/dashboard/security", created_at: event.created_at }))].sort((a,b) => new Date(b.created_at).getTime()-new Date(a.created_at).getTime());
+  return NextResponse.json({ success: true, notifications: notifications.slice(0, 50), unreadCount: notifications.filter(event => !event.is_read).length });
 }
 
 export async function POST(request: NextRequest) {
@@ -99,6 +67,12 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
     }
 
+    const platformBody = await request.clone().json();
+    if (typeof platformBody.notificationId === "string" && platformBody.notificationId.startsWith("platform:")) {
+      await sql`UPDATE platform_events SET read_at = NOW() WHERE id::text = ${platformBody.notificationId.slice(9)} AND user_id = ${user.id}`;
+      return NextResponse.json({ success: true });
+    }
+    if (platformBody.markAllRead) await sql`UPDATE platform_events SET read_at = NOW() WHERE user_id = ${user.id} AND read_at IS NULL`;
     const body = await request.json();
     const { notificationId, markAllRead } = body;
 
@@ -138,6 +112,11 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
     }
 
+    const platformBody = await request.clone().json();
+    if (typeof platformBody.notificationId === "string" && platformBody.notificationId.startsWith("platform:")) {
+      await sql`UPDATE platform_events SET hidden_at = NOW() WHERE id::text = ${platformBody.notificationId.slice(9)} AND user_id = ${user.id}`;
+      return NextResponse.json({ success: true });
+    }
     const body = await request.json();
     const { notificationId } = body;
 

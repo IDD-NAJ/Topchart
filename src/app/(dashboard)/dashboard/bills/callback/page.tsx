@@ -1,12 +1,12 @@
 "use client"
 
-import { Suspense, useEffect, useState } from "react"
-import { useRouter, useSearchParams } from "next/navigation"
-import Link from "next/link"
-import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Loader2, CheckCircle, XCircle, ArrowLeft } from "lucide-react"
+import { Card, CardContent } from "@/components/ui/card"
 import { trackAdsPurchase, adsValueFromData } from "@/lib/ads"
+import { Loader2, CheckCircle, XCircle, ArrowLeft } from "lucide-react"
+import Link from "next/link"
+import { useRouter, useSearchParams } from "next/navigation"
+import { Suspense, useEffect, useState } from "react"
 
 type Phase = "verifying" | "pending" | "success" | "error"
 
@@ -35,7 +35,7 @@ function CallbackInner() {
         let data: Record<string, unknown> | null = null
         try {
           data = (await res.json()) as Record<string, unknown>
-        } catch {}
+        } catch { void 0; }
         const d = data?.data as Record<string, unknown> | undefined
         const status = typeof d?.status === "string" ? d.status : ""
 
@@ -43,7 +43,7 @@ function CallbackInner() {
 
         if (data?.success && status === "success") {
           setPhase("success")
-          try { trackAdsPurchase(reference, { value: adsValueFromData(d), currency: "GHS" }) } catch {}
+          try { trackAdsPurchase(reference, { value: adsValueFromData(d), currency: "GHS" }) } catch { void 0; }
           router.replace(`/dashboard?bill_success=1&reference=${encodeURIComponent(reference)}`)
           return
         }

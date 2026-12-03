@@ -1,12 +1,12 @@
-import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
-import { sql, withTransaction } from "@/lib/db";
 import { getOrderStatus } from "@/lib/datamart";
+import { sql, withTransaction } from "@/lib/db";
+import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function POST(request: NextRequest) {
+export async function POST() {
   const correlationId = crypto.randomUUID();
   try {
     const adminCheck = await requireAdmin();

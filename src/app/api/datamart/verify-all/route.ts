@@ -1,5 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/admin-auth";
 import { syncAllPendingOrders } from "@/lib/datamart-v2";
+import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -10,6 +11,8 @@ export const dynamic = "force-dynamic";
  * Called after checkout/Paystack success to sweep pending orders.
  */
 export async function POST(request: NextRequest) {
+  const admin = await requireAdmin();
+  if (!admin.ok) return NextResponse.json({ success: false, error: admin.error }, { status: admin.status });
   try {
     const body = await request.json().catch(() => ({}));
     
@@ -58,7 +61,9 @@ export async function POST(request: NextRequest) {
 /**
  * GET endpoint to check the count of pending orders waiting to be verified.
  */
-export async function GET(request: NextRequest) {
+export async function GET() {
+  const admin = await requireAdmin();
+  if (!admin.ok) return NextResponse.json({ success: false, error: admin.error }, { status: admin.status });
   try {
     const { sql } = await import("@/lib/db");
 

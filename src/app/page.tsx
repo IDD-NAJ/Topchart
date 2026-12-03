@@ -1,35 +1,10 @@
 import HomeClient from "./home-client";
 import { HomepageMediaItem } from "@/hooks/use-homepage-media";
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/site";
 
 export const revalidate = 3600; // Cache for 1 hour
 
-export const metadata: Metadata = {
-  title: "Cheap Data Bundles Ghana | MTN, Telecel & AirtelTigo | Instant Delivery",
-  description: "Buy cheap MTN, Telecel & AirtelTigo data bundles instantly in Ghana. Lowest prices, non-expiry bundles, instant delivery via MoMo. Trusted by 500K+ users.",
-  keywords: [
-    'cheap data bundles Ghana',
-    'MTN cheap data bundles',
-    'buy MTN data online Ghana',
-    'affordable internet bundles Ghana',
-    'instant data delivery Ghana',
-    'cheapest MTN bundles Ghana',
-    'buy cheap data online',
-    'Telecel cheap bundles',
-    'AirtelTigo cheap data',
-    'non expiry data bundles Ghana',
-    'fast data bundles Ghana',
-    'buy data with MoMo Ghana',
-    'data reseller Ghana',
-    'cheap internet Ghana',
-  ],
-  alternates: { canonical: "https://topchart.store" },
-  openGraph: {
-    title: "Cheap Data Bundles Ghana | MTN, Telecel & AirtelTigo | Instant Delivery",
-    description: "Buy cheap MTN, Telecel & AirtelTigo data bundles instantly in Ghana. Lowest prices, non-expiry bundles, instant delivery via MoMo.",
-    url: "https://topchart.store",
-  },
-};
+export const metadata = pageMetadata({ title: "Data bundles & digital essentials", description: "Buy MTN, Telecel and AT data bundles in Ghana. Compare current plans, explore bill payments and track your orders with Topchart.", path: "/" });
 
 async function getHomepageMedia(): Promise<HomepageMediaItem[]> {
   // Check if database is configured before attempting connection

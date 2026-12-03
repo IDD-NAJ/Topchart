@@ -1,6 +1,7 @@
-import { NextRequest, NextResponse } from "next/server";
+import { withAdminApiErrors } from "@/lib/admin-api";
 import { requireAdmin } from "@/lib/admin-auth";
 import { sql } from "@/lib/db";
+import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,7 +15,7 @@ type ColumnMeta = {
   isPrimaryKey: boolean;
 };
 
-export async function GET(
+export const GET = withAdminApiErrors(async function GET(
   _request: NextRequest,
   context: { params: Promise<{ table: string }> }
 ) {
@@ -73,5 +74,5 @@ export async function GET(
     },
     { status: 200 }
   );
-}
+});
 

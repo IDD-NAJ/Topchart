@@ -1,15 +1,14 @@
 export const dynamic = "force-dynamic";
 
-import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
+import { sql } from "@/lib/db";
 import {
-  getGuestOrderByTracking,
-  adminUpdateGuestOrder,
-  type FulfillmentStatus,
-  type PaymentStatus,
+adminUpdateGuestOrder,
+type FulfillmentStatus,
+type PaymentStatus
 } from "@/lib/guest-orders";
 import { createPaystackRefund } from "@/lib/paystack";
-import { sql } from "@/lib/db";
+import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(
   _request: NextRequest,

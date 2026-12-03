@@ -1,34 +1,33 @@
 "use client"
 
-import { useState, useEffect, useCallback, useRef } from "react"
-import { useRouter, useSearchParams } from "next/navigation"
-import { detectNetwork, networks, type Network } from "@/lib/networks"
-import { datamartNetworkMatches } from "@/lib/datamart"
+import { FavoriteNumbers } from "@/components/favorite-numbers"
 import { NetworkSelector } from "@/components/network-selector"
+import { PurchaseCard } from "@/components/purchase/PurchaseCard"
+import { RecentRecipients } from "@/components/purchase/RecentRecipients"
 import { ServiceGuard } from "@/components/service-guard"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { DataServiceSchema } from "./schema"
-import { Input } from "@/components/ui/input"
+import { Card,CardContent,CardHeader,CardTitle } from "@/components/ui/card"
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { AlertCircle, CheckCircle2, Loader2, ArrowLeft, Star, Zap, ShieldCheck, Target, Users, Smartphone, Receipt, Check, Database, Clock, X, Wallet, ExternalLink } from "lucide-react"
-import Link from "next/link"
-import { cn } from "@/lib/utils"
-import { useAuth } from "@/lib/auth-context"
-import { addFavorite } from "@/lib/actions/favorites"
-import { FavoriteNumbers } from "@/components/favorite-numbers"
-import { toast } from "sonner"
-import { trackAdsPurchase } from "@/lib/ads"
+import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { PurchaseCard } from "@/components/purchase/PurchaseCard"
-import { RecentRecipients } from "@/components/purchase/RecentRecipients"
+import { addFavorite } from "@/lib/actions/favorites"
+import { trackAdsPurchase } from "@/lib/ads"
+import { useAuth } from "@/lib/auth-context"
+import { datamartNetworkMatches } from "@/lib/datamart"
+import { detectNetwork, networks, type Network } from "@/lib/networks"
 import { addRecentRecipient, getRecentRecipients, type RecentRecipient } from "@/lib/purchase-data"
-import { Skeleton } from "@/components/ui/skeleton"
+import { cn } from "@/lib/utils"
+import { AlertCircle,ArrowLeft,Check,Clock,Database,ExternalLink,Loader2,Receipt,ShieldCheck,Star,Target,Wallet,X } from "lucide-react"
+import Link from "next/link"
+import { useRouter, useSearchParams } from "next/navigation"
+import { useState, useEffect, useCallback, useRef } from "react"
+import { toast } from "sonner"
+import { DataServiceSchema } from "./schema"
 
 interface DatamartPlan {
   id: string
@@ -166,7 +165,7 @@ export default function DataPage() {
   const searchParams = useSearchParams()
   const { user: authUser, refreshUser } = useAuth()
 
-  const [selectedNetwork, setSelectedNetwork] = useState<Network | null>(() => networks.find(n => n.id === "mtn") || null)
+  const [selectedNetwork, setSelectedNetwork] = useState<Network | null>(() => networks.find(n => (searchParams.get("network") || "").toLowerCase().includes(n.id.toLowerCase()) || (searchParams.get("network") || "").toLowerCase() === n.name.toLowerCase()) || networks.find(n => n.id === "mtn") || null)
   const [selectedPlan, setSelectedPlan] = useState<DatamartPlan | null>(null)
   const [phone, setPhone] = useState(searchParams.get("phone") || "")
   const [step, setStep] = useState<Step>("form")
@@ -178,6 +177,13 @@ export default function DataPage() {
   const [recentRecipients, setRecentRecipients] = useState<RecentRecipient[]>([])
 
   const [plans, setPlans] = useState<DatamartPlan[]>([])
+  const reorderApplied = useRef(false)
+  useEffect(() => {
+    const requested = searchParams.get("plan")
+    if (!requested || reorderApplied.current || !plans.length) return
+    const match = plans.find(plan => String(plan.id) === requested || extractPlanCapacity(plan) === requested)
+    if (match) { setSelectedPlan(match); reorderApplied.current = true }
+  }, [plans, searchParams])
   const [plansLoading, setPlansLoading] = useState(false)
   const [plansError, setPlansError] = useState("")
   const [plansStale, setPlansStale] = useState(false)
@@ -187,16 +193,17 @@ export default function DataPage() {
   const [availabilityLoading, setAvailabilityLoading] = useState(false)
   const [activeType, setActiveType] = useState<string>("ALL")
   const [favoritesRefreshKey, setFavoritesRefreshKey] = useState(0)
-  const [currentIdempotencyKey, setCurrentIdempotencyKey] = useState<string | null>(null)
+  const [, setCurrentIdempotencyKey] = useState<string | null>(null)
   const [currentOrder, setCurrentOrder] = useState<DatamartOrderRow | null>(null)
   const [orderStatusSnapshot, setOrderStatusSnapshot] = useState<DatamartOrderStatusSnapshot | null>(null)
   const [pollingOrder, setPollingOrder] = useState(false)
   const [pollError, setPollError] = useState<string | null>(null)
   const [deliveryTracker, setDeliveryTracker] = useState<DatamartDeliveryTrackerPayload | null>(null)
-  const [correlationId, setCorrelationId] = useState<string>("")
+  const [, setCorrelationId] = useState<string>("")
   const [newWalletBalance, setNewWalletBalance] = useState<number | null>(null)
   const pollTimerRef = useRef<number | null>(null)
   const pendingPhoneRef = useRef<string>("")
+  const [submittedPhone, setSubmittedPhone] = useState("")
   const pendingNetworkIdRef = useRef<string | null>(null)
   const confirmTimerRef = useRef<number | null>(null)
   const successTimerRef = useRef<number | null>(null)
@@ -370,8 +377,7 @@ export default function DataPage() {
       const res = await fetch("/api/purchases/plans/availability", { credentials: "include" })
       const json = await res.json()
       if (json.success && json.data) setPlanAvailability(json.data)
-    } catch {
-    } finally {
+    } catch { void 0; } finally {
       setAvailabilityLoading(false)
     }
   }, [])
@@ -573,6 +579,7 @@ export default function DataPage() {
     const idempotencyKey = crypto.randomUUID()
     setCurrentIdempotencyKey(idempotencyKey)
     pendingPhoneRef.current = phone
+    setSubmittedPhone(phone)
     pendingNetworkIdRef.current = selectedNetwork?.id || null
 
     const networkCode = resolveDatamartNetworkCode(selectedPlan?.network, selectedNetwork?.id, selectedNetwork?.name)
@@ -652,7 +659,7 @@ export default function DataPage() {
             value: selectedPlan?.effectivePrice ?? 0,
             currency: "GHS",
           })
-        } catch {}
+        } catch { void 0; }
       }
       const order = result.data as DatamartOrderRow | null
       if (!order) {
@@ -806,6 +813,7 @@ export default function DataPage() {
         const digits = normalizeProviderPhone(order.phone_number || "")
         if (digits) setPhone(digits)
         pendingPhoneRef.current = digits || pendingPhoneRef.current
+        setSubmittedPhone(digits)
         pendingNetworkIdRef.current = normalizeNetworkId(String(order.network || ""), pendingNetworkIdRef.current || undefined)
         setCurrentOrder(order)
         const snapshot: DatamartOrderStatusSnapshot =
@@ -857,7 +865,7 @@ export default function DataPage() {
         <div className="flex items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-3 mb-1">
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ backgroundColor: "var(--marketing-accent,#F38F20)" }}>
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ backgroundColor: "var(--marketing-accent,#1648a3)" }}>
                 <Database className="w-5 h-5 text-white" />
               </div>
               <h1 className="text-3xl font-black tracking-tight text-foreground">Data Bundles</h1>
@@ -1282,10 +1290,10 @@ export default function DataPage() {
           {/* Right Sidebar - Summary */}
           <div className="lg:col-span-4">
             <Card className="sticky top-24 shadow-xl border-0 overflow-hidden" style={{ background: "linear-gradient(145deg, hsl(var(--card)) 0%, hsl(var(--muted)/0.3) 100%)" }}>
-              <div className="h-1.5 w-full" style={{ backgroundColor: "var(--marketing-accent,#F38F20)" }} />
+              <div className="h-1.5 w-full" style={{ backgroundColor: "var(--marketing-accent,#1648a3)" }} />
               <CardHeader className="pb-4 border-b">
                 <CardTitle className="flex items-center gap-2 text-lg font-bold">
-                  <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ backgroundColor: "var(--marketing-accent,#F38F20)" }}>
+                  <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ backgroundColor: "var(--marketing-accent,#1648a3)" }}>
                     <Receipt className="w-4 h-4 text-white" />
                   </div>
                   Order Summary
@@ -1455,7 +1463,7 @@ export default function DataPage() {
                     ? `Your order has been confirmed. Status: ${(orderStatusSnapshot?.orderStatus || currentOrder.status || "pending").toLowerCase().replace(/_/g, " ")}`
                     : "Please wait while we secure your transaction."
                 )}
-                {step === "success" && (orderStatusSnapshot?.orderStatus ? `${orderStatusSnapshot.orderStatus.toLowerCase().replace(/_/g, " ")}. Data delivered to ${normalizeProviderPhone(pendingPhoneRef.current || phone)}.` : `${selectedPlan?.name} delivered.`)}
+                {step === "success" && (orderStatusSnapshot?.orderStatus ? `${orderStatusSnapshot.orderStatus.toLowerCase().replace(/_/g, " ")}. Data delivered to ${normalizeProviderPhone(submittedPhone || phone)}.` : `${selectedPlan?.name} delivered.`)}
                 {step === "failed" && (error || "Your transaction could not be completed.")}
               </DialogDescription>
             </div>

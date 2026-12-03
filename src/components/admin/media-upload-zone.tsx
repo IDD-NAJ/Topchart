@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useState, useCallback, useRef } from "react";
-import { Upload, X, AlertCircle, CheckCircle, RefreshCw, Film, ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
+import { Upload, X, AlertCircle, CheckCircle, RefreshCw, Film, ImageIcon } from "lucide-react";
+import React, { useState, useCallback, useRef } from "react";
 
 export interface UploadConstraints {
   image: {
@@ -89,8 +89,6 @@ export function MediaUploadZone({
   maxFiles = 5,
   disabled = false,
   className,
-  slotKey,
-  section,
   mediaType,
 }: MediaUploadZoneProps) {
   const [isDragging, setIsDragging] = useState(false);
@@ -272,7 +270,6 @@ export function MediaUploadZone({
 
   const hasFiles = files.length > 0;
   const hasPending = files.some(f => f.status === "pending");
-  const hasErrors = files.some(f => f.status === "error");
 
   return (
     <div className={cn("space-y-4", className)}>

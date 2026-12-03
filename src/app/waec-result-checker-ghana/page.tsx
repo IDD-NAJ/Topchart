@@ -1,74 +1,15 @@
-import { Metadata } from 'next'
+import { pageMetadata } from "@/lib/seo/site";
+import { ServicePageFrame, ServiceHero } from "@/components/service-page-frame";
 import Link from 'next/link'
 import { GraduationCap, Zap, Shield, Clock, CheckCircle, FileText } from 'lucide-react'
 
-export const metadata: Metadata = {
-  title: 'WAEC Result Checker Ghana | Buy WAEC Checker Online Instant',
-  description: 'Buy WAEC result checker online in Ghana instantly. Cheap WAEC checker vouchers for WASSCE results. Instant PIN delivery via MoMo.',
-  keywords: [
-    'WAEC result checker Ghana',
-    'buy WAEC checker online',
-    'WASSCE result checker',
-    'WAEC checker voucher',
-    'cheap WAEC checker',
-    'instant WAEC result checker',
-    'WAEC PIN Ghana',
-    'buy result checker Ghana',
-    'WASSCE checker online',
-    'exam result voucher',
-    'WAEC verification',
-  ],
-  alternates: { canonical: 'https://topchart.store/waec-result-checker-ghana' },
-  openGraph: {
-    title: 'WAEC Result Checker Ghana | Buy WAEC Checker Online Instant',
-    description: 'Buy WAEC result checker online in Ghana instantly. Cheap WAEC checker vouchers for WASSCE results.',
-    url: 'https://topchart.store/waec-result-checker-ghana',
-    type: 'website',
-  },
-}
+export const metadata = pageMetadata({"title":"WAEC result checkers in Ghana","description":"Explore WAEC result checkers in Ghana. Review checker availability, pricing and usage instructions with Topchart.","path":"/waec-result-checker-ghana"});
 
 export default function WAECCheckerLandingPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-neutral-50 to-white">
+    <ServicePageFrame>
       {/* Hero Section */}
-      <section className="relative overflow-hidden border-b border-neutral-200/40 px-4 py-20 sm:px-6">
-        <div className="mx-auto max-w-[1200px]">
-          <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
-            <div>
-              <div className="mb-6 inline-flex items-center rounded-full bg-primary/10 px-4 py-2 text-sm font-semibold text-primary">
-                <GraduationCap className="mr-2 h-4 w-4" />
-                WAEC Ghana
-              </div>
-              <h1 className="text-balance text-4xl font-bold text-neutral-900 sm:text-5xl lg:text-6xl">
-                WAEC Result Checker Ghana
-              </h1>
-              <p className="mt-6 max-w-xl text-lg text-neutral-600 leading-relaxed">
-                Buy WAEC result checker online in Ghana instantly. Cheap WAEC checker vouchers for WASSCE and BECE results. Instant PIN and serial number delivery via MoMo. Lowest prices guaranteed.
-              </p>
-              <div className="mt-8 flex flex-wrap gap-4">
-                <Link
-                  href="/dashboard/result-checkers"
-                  className="inline-flex items-center justify-center rounded-lg bg-primary px-8 py-3 font-semibold text-white transition-colors hover:bg-primary/90"
-                >
-                  Buy WAEC Checker
-                  <Zap className="ml-2 h-4 w-4" />
-                </Link>
-                <Link
-                  href="/faq"
-                  className="inline-flex items-center justify-center rounded-lg border-2 border-neutral-200 px-8 py-3 font-semibold text-neutral-700 transition-colors hover:border-primary hover:text-primary"
-                >
-                  Learn More
-                </Link>
-              </div>
-            </div>
-            <div className="relative aspect-video overflow-hidden rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 shadow-2xl">
-              <div className="absolute inset-0 flex items-center justify-center">
-                <GraduationCap className="h-32 w-32 text-primary/30" />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <ServiceHero title="Your next chapter awaits." description="Find available result-checker vouchers and review the details for your examination before making a purchase." category="EXAM RESULT CHECKERS" href="/dashboard/result-checkers" kind="results" />
 
       {/* Exam Types */}
       <section className="border-b border-neutral-200/40 px-4 py-20 sm:px-6">
@@ -209,6 +150,6 @@ export default function WAECCheckerLandingPage() {
           </Link>
         </div>
       </section>
-    </div>
+    </ServicePageFrame>
   )
 }

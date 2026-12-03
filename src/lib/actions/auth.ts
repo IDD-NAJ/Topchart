@@ -1,12 +1,10 @@
-"use server";
+import "server-only";
 
-import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
-import bcrypt from "bcryptjs";
-import { v4 as uuidv4 } from "uuid";
 import { isPgMissingRelation, sql } from "@/lib/db";
 import { ROLES } from "@/lib/roles";
-import { shouldUseSecureCookies } from "@/lib/utils";
+import bcrypt from "bcryptjs";
+import { cookies } from "next/headers";
+import { v4 as uuidv4 } from "uuid";
 
 export interface User {
   id: string;
@@ -115,8 +113,8 @@ export async function register(formData: {
     }
 
     // Password validation
-    if (password.length < 8) {
-      return { success: false, error: "Password must be at least 8 characters" };
+    if (password.length < 12 || password.length > 72 || Buffer.byteLength(password, "utf8") > 72) {
+      return { success: false, error: "Use at least 12 characters and at most 72 UTF-8 bytes" };
     }
     if (!/[A-Z]/.test(password)) {
       return { success: false, error: "Password must contain at least one uppercase letter" };
@@ -406,6 +404,8 @@ export async function getCurrentUser(): Promise<User | null> {
         FROM auth_sessions s
         JOIN users u ON s.user_id::text = u.id::text
         WHERE s.token::text = ${token} AND s.expires_at > NOW()
+        AND LOWER(COALESCE(to_jsonb(u)->>'status', 'active')) NOT IN ('blocked', 'suspended', 'disabled', 'inactive')
+        AND LOWER(COALESCE(to_jsonb(u)->>'status', 'active')) NOT IN ('blocked', 'suspended', 'disabled', 'inactive')
       `;
     } catch (error) {
       if (!isPgMissingRelation(error)) throw error;
@@ -416,11 +416,13 @@ export async function getCurrentUser(): Promise<User | null> {
         FROM sessions s
         JOIN users u ON s.user_id::text = u.id::text
         WHERE s.token::text = ${token} AND s.expires_at > NOW()
+        AND LOWER(COALESCE(to_jsonb(u)->>'status', 'active')) NOT IN ('blocked', 'suspended', 'disabled', 'inactive')
+        AND LOWER(COALESCE(to_jsonb(u)->>'status', 'active')) NOT IN ('blocked', 'suspended', 'disabled', 'inactive')
       `;
     }
 
     if (result.length === 0) {
-      console.log("[getCurrentUser] session not found or expired for token prefix:", token.slice(0, 8));
+      console.log("[getCurrentUser] session not found or expired");
       return null;
     }
 
@@ -445,37 +447,6 @@ export async function getCurrentUser(): Promise<User | null> {
     }
     console.error("[getCurrentUser] Error:", error instanceof Error ? error.message : String(error));
     return null;
-  }
-}
-
-export async function updateWalletBalance(
-  userId: string,
-  amount: number,
-  operation: "add" | "subtract"
-): Promise<{ success: boolean; newBalance?: number; error?: string }> {
-  try {
-    const result = await (operation === "add"
-      ? sql`
-        UPDATE users
-        SET wallet_balance = wallet_balance + ${amount}
-        WHERE id = ${userId}
-        RETURNING wallet_balance
-      `
-      : sql`
-        UPDATE users
-        SET wallet_balance = wallet_balance - ${amount}
-        WHERE id = ${userId}
-        RETURNING wallet_balance
-      `);
-
-    if (result.length === 0) {
-      return { success: false, error: "User not found" };
-    }
-
-    return { success: true, newBalance: Number(result[0].wallet_balance) };
-  } catch (error) {
-    console.error("Update wallet balance error:", error);
-    return { success: false, error: "Failed to update wallet balance" };
   }
 }
 

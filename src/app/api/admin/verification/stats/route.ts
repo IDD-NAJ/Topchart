@@ -1,10 +1,10 @@
 export const dynamic = "force-dynamic";
 
-import { NextRequest, NextResponse } from "next/server";
-import { sql } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin-auth";
+import { sql } from "@/lib/db";
+import { NextResponse } from "next/server";
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     const adminCheck = await requireAdmin();
     if (!adminCheck.ok) {

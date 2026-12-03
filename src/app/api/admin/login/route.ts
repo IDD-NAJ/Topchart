@@ -1,10 +1,10 @@
-import { NextRequest, NextResponse } from "next/server";
+import { recordLogin, actorSecurity, digest } from "@/lib/platform/core";
 import { login } from "@/lib/actions/auth";
-import { shouldUseSecureCookies } from "@/lib/utils";
-import { isAdmin, ROLES } from "@/lib/roles";
-import { sql } from "@/lib/db";
 import { withRateLimit } from "@/lib/rate-limit";
+import { isAdmin } from "@/lib/roles";
+import { shouldUseSecureCookies } from "@/lib/utils";
 import { validateRequest, formatZodError, adminLoginSchema } from "@/lib/validation/schemas";
+import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -64,7 +64,9 @@ async function POSTHandler(request: NextRequest) {
       );
     }
 
-    const response = NextResponse.json({ success: true, user: result.user, token: result.token, expiresAt: result.expiresAt }, { status: 200 });
+    await recordLogin(result.user.id, result.token, request);
+      const security = await actorSecurity(result.user.id, result.user.email, result.user.role || "USER", digest(result.token));
+      const response = NextResponse.json({ success: true, user: result.user, mfaRequired: security.mfaRequired, expiresAt: result.expiresAt }, { status: 200 });
 
     const cookieOpts = {
       httpOnly: true,
@@ -72,7 +74,6 @@ async function POSTHandler(request: NextRequest) {
       sameSite: "lax" as const,
       maxAge: 24 * 60 * 60,
       path: "/",
-      domain: process.env.NODE_ENV === "production" ? ".topchart.store" : undefined,
     };
 
     // Set auth loading cookie to prevent middleware redirect during auth flow
@@ -82,7 +83,6 @@ async function POSTHandler(request: NextRequest) {
       sameSite: "lax",
       maxAge: 30,
       path: "/",
-      domain: process.env.NODE_ENV === "production" ? ".topchart.store" : undefined,
     });
 
     response.cookies.set("session_token", result.token, cookieOpts);

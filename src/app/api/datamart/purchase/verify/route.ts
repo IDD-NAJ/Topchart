@@ -1,18 +1,18 @@
-import { NextRequest, NextResponse } from "next/server";
-import { cookies } from "next/headers";
-import { sql } from "@/lib/db";
-import { verifyPaystackTransaction } from "@/lib/paystack";
+import {
+  fetchDatamartOrderByIdempotency,
+  applyDatamartTransactionAfterProviderSubmit,
+} from "@/lib/datamart-purchase-shared";
 import {
   createDatamartOrder,
   resolveNetworkCode,
   submitDatamartPurchase,
   type DatamartNetworkCode,
 } from "@/lib/datamart-v2";
-import {
-  fetchDatamartOrderByIdempotency,
-  applyDatamartTransactionAfterProviderSubmit,
-} from "@/lib/datamart-purchase-shared";
+import { sql } from "@/lib/db";
+import { verifyPaystackTransaction } from "@/lib/paystack";
 import { hubnetPurchase } from "@/lib/providers/hubnet";
+import { cookies } from "next/headers";
+import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -155,7 +155,7 @@ export async function GET(request: NextRequest) {
       userId,
       price: basePrice,
     });
-    existingOrder = await fetchDatamartOrderByIdempotency(idempotencyKey);
+    await fetchDatamartOrderByIdempotency(idempotencyKey);
   }
 
   try {
@@ -184,7 +184,7 @@ export async function GET(request: NextRequest) {
           data: { status: "success", provider: "hubnet" },
         });
       }
-    } catch {}
+    } catch { void 0; }
     await sql`
       UPDATE transactions
       SET status = 'refunded',

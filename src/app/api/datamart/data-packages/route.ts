@@ -1,7 +1,7 @@
-import crypto from "crypto";
-import { NextRequest, NextResponse } from "next/server";
 import { DATA_PACKAGE_TTL_MS, getPackages, resolveNetworkCode, type DatamartNetworkCode } from "@/lib/datamart-v2";
 import { logger } from "@/lib/logger";
+import crypto from "crypto";
+import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
   if (networkParam) {
     try {
       network = resolveNetworkCode(networkParam);
-    } catch (error) {
+    } catch  {
       return NextResponse.json(
         {
           success: false,

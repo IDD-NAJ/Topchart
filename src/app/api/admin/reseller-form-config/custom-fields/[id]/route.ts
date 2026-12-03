@@ -1,14 +1,12 @@
-import { NextRequest, NextResponse } from "next/server";
-import { sql } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin-auth";
+import { sql } from "@/lib/db";
+import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 // DELETE - Remove custom field
-export async function DELETE(
-  request: NextRequest,
-  context: { params: Promise<{ id: string }> }
+export async function DELETE(_request: NextRequest, context: { params: Promise<{ id: string }> }
 ) {
   try {
     const admin = await requireAdmin();

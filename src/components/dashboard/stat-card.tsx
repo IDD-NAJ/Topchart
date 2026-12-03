@@ -1,25 +1,19 @@
 "use client";
 
+import { StatCard as StatCardType } from "@/lib/actions/dashboard";
+import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { TrendingUp, TrendingDown, ShoppingCart, DollarSign, Gift, Briefcase } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { StatCard as StatCardType } from "@/lib/actions/dashboard";
 
 interface StatCardProps {
   stat: StatCardType;
   index?: number;
 }
 
-function getIcon(label: string) {
-  if (label.toLowerCase().includes("order")) return ShoppingCart;
-  if (label.toLowerCase().includes("sale")) return DollarSign;
-  if (label.toLowerCase().includes("loyal")) return Gift;
-  return Briefcase;
-}
-
 export function StatCard({ stat, index = 0 }: StatCardProps) {
   const isPositive = stat.percentageChange >= 0;
-  const Icon = getIcon(stat.label);
+  const iconLabel = stat.label.toLowerCase();
+  const Icon = iconLabel.includes("order") ? ShoppingCart : iconLabel.includes("sale") ? DollarSign : iconLabel.includes("loyal") ? Gift : Briefcase;
 
   return (
     <motion.div

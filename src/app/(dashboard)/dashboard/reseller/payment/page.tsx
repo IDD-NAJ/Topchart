@@ -1,15 +1,17 @@
 "use client";
+import { useEffectEvent } from "react";
+;
 
-import { useState, useEffect } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { trackAdsPurchase } from "@/lib/ads";
 import { secureFetch } from "@/lib/csrf";
 import { CreditCard, Wallet, ArrowLeft, AlertTriangle, CheckCircle, Loader2 } from "lucide-react";
 import Link from "next/link";
+import { useSearchParams, useRouter } from "next/navigation";
+import { useState, useEffect } from "react";
+import { toast } from "sonner";
 
 interface ApplicationData {
   id: string;
@@ -34,14 +36,15 @@ export default function ResellerPaymentPage() {
   const [processing, setProcessing] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<"paystack" | "wallet" | null>(null);
 
+  const onEffectLoadData44 = useEffectEvent((...args: Parameters<typeof loadData>) => loadData(...args));
   useEffect(() => {
     if (!applicationId) {
       toast.error("No application ID provided");
       router.push("/dashboard/reseller/apply");
       return;
     }
-    loadData();
-  }, [applicationId]);
+    onEffectLoadData44();
+  }, [applicationId, router]);
 
   const loadData = async () => {
     try {
@@ -74,7 +77,7 @@ export default function ResellerPaymentPage() {
       if (walletData.success) {
         setWallet({ balance: walletData.data?.balance || 0 });
       }
-    } catch (error) {
+    } catch  {
       toast.error("Failed to load payment details");
     } finally {
       setLoading(false);
@@ -109,7 +112,7 @@ export default function ResellerPaymentPage() {
         toast.error(data.error || "Failed to initialize payment");
         setProcessing(false);
       }
-    } catch (error) {
+    } catch  {
       toast.error("Network error");
       setProcessing(false);
     }
@@ -145,14 +148,14 @@ export default function ResellerPaymentPage() {
             value: data.data?.amount ?? application.application_fee,
             currency: "GHS",
           })
-        } catch {}
+        } catch { void 0; }
         toast.success("Payment successful! Your application has been approved.");
         router.push("/dashboard/reseller/status");
       } else {
         toast.error(data.error || "Payment failed");
         setProcessing(false);
       }
-    } catch (error) {
+    } catch  {
       toast.error("Network error");
       setProcessing(false);
     }
@@ -172,9 +175,7 @@ export default function ResellerPaymentPage() {
         <Card className="border-slate-200">
           <CardContent className="flex flex-col items-center justify-center py-12">
             <p className="text-muted-foreground">Application not found</p>
-            <Link href="/dashboard/reseller/apply">
-              <Button className="mt-4">Back to Application</Button>
-            </Link>
+            <Button asChild className="mt-4"><Link href="/dashboard/reseller/apply">Back to Application</Link></Button>
           </CardContent>
         </Card>
       </div>
@@ -297,12 +298,10 @@ export default function ResellerPaymentPage() {
             </div>
 
             {/* Back Link */}
-            <Link href="/dashboard/reseller/apply">
-              <Button variant="ghost" className="w-full border-slate-200 hover:bg-slate-100">
+            <Button asChild variant="ghost" className="w-full border-slate-200 hover:bg-slate-100"><Link href="/dashboard/reseller/apply">
                 <ArrowLeft className="h-4 w-4 mr-2" />
                 Back to Application
-              </Button>
-            </Link>
+              </Link></Button>
           </CardContent>
         </Card>
       </div>

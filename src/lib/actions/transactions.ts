@@ -1,7 +1,8 @@
 "use server";
 
+import { requireAdmin } from "@/lib/admin-auth";
 import { sql } from "@/lib/db";
-import { getCurrentUser, updateWalletBalance } from "./auth";
+import { getCurrentUser } from "./auth";
 
 export interface Transaction {
   id: string;
@@ -33,115 +34,14 @@ export interface TransactionResult {
   newBalance?: number;
 }
 
-function generateReference(prefix: string): string {
-  const timestamp = Date.now().toString(36).toUpperCase();
-  const random = Math.random().toString(36).substring(2, 8).toUpperCase();
-  return `${prefix}-${timestamp}-${random}`;
-}
 
 export async function fundWallet(
   amount: number,
   paymentMethod: string
 ): Promise<TransactionResult> {
-  try {
-    const user = await getCurrentUser();
-    if (!user) {
-      return { success: false, error: "Not authenticated" };
-    }
-
-    const reference = generateReference("DEP");
-    const nowIso = new Date().toISOString();
-
-    // Ensure wallet exists
-    const userIdText = String(user.id);
-    let walletId: string;
-    const existingWallet = await sql`
-      SELECT id FROM wallets WHERE "userId" = ${userIdText} LIMIT 1
-    `;
-    if (existingWallet.length > 0) {
-      walletId = existingWallet[0].id as string;
-    } else {
-      walletId = `WALLET_${generateReference("W")}`;
-      await sql`
-        INSERT INTO wallets (
-          id,
-          "userId",
-          currency,
-          status,
-          "availableBalance",
-          "pendingBalance",
-          "createdAt",
-          "updatedAt"
-        ) VALUES (
-          ${walletId},
-          ${userIdText},
-          'GHS',
-          'ACTIVE',
-          0,
-          0,
-          NOW(),
-          NOW()
-        )
-      `;
-    }
-    
-    const result = await sql`
-      INSERT INTO transactions (
-        id,
-        type,
-        status,
-        amount,
-        currency,
-        user_id,
-        reference,
-        source,
-        metadata,
-        created_at,
-        updated_at
-      )
-      VALUES (
-        ${generateReference("TX")},
-        'DEPOSIT',
-        'SUCCESS',
-        ${amount},
-        'GHS',
-        ${userIdText},
-        ${reference},
-        ${paymentMethod.toUpperCase()},
-        ${JSON.stringify({
-          description: "Wallet funding via " + paymentMethod,
-          payment_method: paymentMethod,
-          wallet_id: walletId,
-        })}::jsonb,
-        ${nowIso},
-        ${nowIso}
-      )
-      RETURNING *
-    `;
-
-    // Update wallet balance
-    const walletResult = await updateWalletBalance(user.id, amount, "add");
-    
-    if (!walletResult.success) {
-      // Mark transaction as failed
-      await sql`
-        UPDATE transactions
-        SET status = 'FAILED',
-            updated_at = NOW()
-        WHERE reference = ${reference}
-      `;
-      return { success: false, error: walletResult.error };
-    }
-
-    return {
-      success: true,
-      transaction: result[0] as Transaction,
-      newBalance: walletResult.newBalance,
-    };
-  } catch (error) {
-    console.error("Fund wallet error:", error);
-    return { success: false, error: "Failed to fund wallet. Please try again." };
-  }
+  void amount;
+  void paymentMethod;
+  return { success: false, error: "Use the verified payment checkout to fund your wallet." };
 }
 
 export async function purchaseData(
@@ -195,9 +95,11 @@ export async function getTransactionByReference(
   reference: string
 ): Promise<Transaction | null> {
   try {
+    const user = await getCurrentUser();
+    if (!user) return null;
     const result = await sql`
       SELECT * FROM transactions 
-      WHERE reference = ${reference}
+      WHERE reference = ${reference} AND user_id = ${user.id}
     `;
 
     if (result.length === 0) {
@@ -213,6 +115,8 @@ export async function getTransactionByReference(
 
 export async function confirmPurchase(reference: string): Promise<{ success: boolean; error?: string }> {
   try {
+    const admin = await requireAdmin();
+    if (!admin.ok) return { success: false, error: admin.error };
     const tx = await sql`
       SELECT type, status, amount
       FROM transactions

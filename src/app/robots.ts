@@ -1,38 +1,9 @@
-import type { MetadataRoute } from 'next'
+import type { MetadataRoute } from "next";
+import { SITE_URL, indexingEnabled } from "@/lib/seo/site";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: [
-      {
-        userAgent: '*',
-        allow: '/',
-        disallow: [
-          '/api/',
-          '/login',
-          '/register',
-          '/dashboard/settings',
-          '/dashboard/history',
-          '/dashboard/wallet',
-          '/dashboard/tickets',
-          '/admin',
-        ],
-      },
-      {
-        userAgent: 'Googlebot',
-        allow: '/',
-        disallow: [
-          '/api/',
-          '/login',
-          '/register',
-          '/dashboard/settings',
-          '/dashboard/history',
-          '/dashboard/wallet',
-          '/dashboard/tickets',
-          '/admin',
-        ],
-      },
-    ],
-    sitemap: 'https://topchart.store/sitemap.xml',
-    host: 'https://topchart.store',
-  }
+    rules: indexingEnabled() ? { userAgent: "*", allow: "/", disallow: ["/api/", "/admin", "/dashboard", "/auth/", "/login", "/register", "/forgot-password", "/reset-password", "/checkout", "/track", "/receipt/", "/reseller/"] } : { userAgent: "*", disallow: "/" },
+    ...(indexingEnabled() ? { sitemap: `${SITE_URL}/sitemap.xml`, host: SITE_URL } : {}),
+  };
 }

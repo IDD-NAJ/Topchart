@@ -1,6 +1,6 @@
-import { NextRequest, NextResponse } from "next/server"
-import { sql, sqlUnsafe } from "@/lib/db"
 import { getCurrentUser } from "@/lib/actions/auth"
+import { sql, sqlUnsafe } from "@/lib/db"
+import { NextRequest, NextResponse } from "next/server"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -32,7 +32,7 @@ export async function GET() {
           VALUES (1, 5.00, 10, 20.00)
           ON CONFLICT (id) DO NOTHING
         `;
-      } catch (createErr) {
+      } catch  {
         // If table creation fails, return defaults gracefully
         return NextResponse.json({
           success: true,
@@ -80,7 +80,6 @@ export async function POST(request: NextRequest) {
     const { rewardAmount, minInvites, minDeposit } = body
 
     let updates = []
-    let values = []
 
     if (rewardAmount !== undefined && !isNaN(parseFloat(rewardAmount))) {
       updates.push(`referral_reward_amount = ${parseFloat(rewardAmount)}`)

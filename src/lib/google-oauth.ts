@@ -1,3 +1,4 @@
+import { safeReturnPath } from "@/lib/return-path";
 import crypto from "crypto";
 
 const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
@@ -8,7 +9,6 @@ const TOKEN_ENCRYPTION_KEY = process.env.AUTH_SECRET || process.env.SESSION_SECR
 
 interface OAuthState {
   nonce: string;
-  pkceVerifier: string;
   callbackUrl: string;
   timestamp: number;
 }
@@ -97,8 +97,7 @@ export function generateOAuthState(callbackUrl: string): { state: string; verifi
 
   const payload: OAuthState = {
     nonce,
-    pkceVerifier: verifier,
-    callbackUrl,
+    callbackUrl: safeReturnPath(callbackUrl),
     timestamp: Date.now(),
   };
 
@@ -109,9 +108,9 @@ export function generateOAuthState(callbackUrl: string): { state: string; verifi
 export function parseOAuthState(state: string): OAuthState | null {
   try {
     const payload: OAuthState = JSON.parse(Buffer.from(state, "base64url").toString());
-    if (!payload.nonce || !payload.pkceVerifier || !payload.timestamp) return null;
+    if (!payload.nonce || !payload.timestamp) return null;
     if (Date.now() - payload.timestamp > 10 * 60 * 1000) return null;
-    return payload;
+    return { ...payload, callbackUrl: safeReturnPath(payload.callbackUrl) };
   } catch {
     return null;
   }
@@ -302,4 +301,4 @@ export function getGoogleEnv(): { clientId: string; clientSecret: string } | nul
 }
 
 export { encryptToken };
-export type { GoogleTokenResponse, GoogleIdTokenPayload, GoogleUserInfo };
+export type { GoogleIdTokenPayload,GoogleTokenResponse,GoogleUserInfo };

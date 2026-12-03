@@ -1,6 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
 import { syncAllPendingOrders } from "@/lib/datamart-v2";
+import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
   }
 }
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   const adminCheck = await requireAdmin();
   if (!adminCheck.ok) {
     return NextResponse.json({ success: false, error: adminCheck.error }, { status: adminCheck.status });
@@ -63,7 +63,7 @@ export async function GET(request: NextRequest) {
       success: true,
       pendingCount: parseInt(row?.pending_count ?? "0", 10),
     });
-  } catch (error) {
+  } catch  {
     return NextResponse.json({ success: false, error: "Failed to count pending orders" }, { status: 500 });
   }
 }

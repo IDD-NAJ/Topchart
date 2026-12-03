@@ -1,23 +1,6 @@
-"use client"
+"use client";
+import { useEffectEvent } from "react";
 
-import React from "react"
-import { useEffect, useState } from "react"
-import { getAbsoluteUrl } from "@/lib/app-url"
-import { getAppOrigin } from "@/lib/app-url"
-import { useRouter } from "next/navigation"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Input } from "@/components/ui/input"
-import { Checkbox } from "@/components/ui/checkbox"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -28,26 +11,28 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Checkbox } from "@/components/ui/checkbox"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { 
-  Users, 
-  Shield, 
-  Settings, 
-  BarChart3, 
-  LogOut, 
-  AlertTriangle,
-  TrendingUp,
-  DollarSign,
-  Activity,
-  Eye,
-  Edit,
-  Trash2,
-  Search,
-  Filter,
-  Download,
-  ChevronDown,
-  MoreHorizontal
-} from "lucide-react"
+import {
+Edit,
+Eye,
+Trash2,
+Users
+} from "lucide-react";
+import { useRouter } from "next/navigation"
+import { useEffect, useState } from "react"
 
 interface AdminUser {
   id: string
@@ -61,18 +46,11 @@ interface AdminUser {
   role?: string
 }
 
-interface AdminStats {
-  totalUsers: number
-  activeUsers: number
-  totalTransactions: number
-  totalRevenue: number
-  recentSignups: number
-}
 
 export default function AdminUserTable() {
   const [users, setUsers] = useState<AdminUser[]>([])
-  const [loading, setLoading] = useState(true)
-  const [searchTerm, setSearchTerm] = useState("")
+  const [, setLoading] = useState(true)
+  const [searchTerm] = useState("")
   const [editingUser, setEditingUser] = useState<AdminUser | null>(null)
   const [editMode, setEditMode] = useState<"view" | "edit">("edit")
   const [editForm, setEditForm] = useState({
@@ -194,10 +172,11 @@ export default function AdminUserTable() {
     }
   }
 
+  const onEffectLoadUsers180 = useEffectEvent((...args: Parameters<typeof loadUsers>) => loadUsers(...args));
   useEffect(() => {
     setLoading(true)
     const handle = setTimeout(() => {
-      loadUsers(searchTerm)
+      onEffectLoadUsers180(searchTerm)
     }, 300)
     return () => clearTimeout(handle)
   }, [searchTerm])

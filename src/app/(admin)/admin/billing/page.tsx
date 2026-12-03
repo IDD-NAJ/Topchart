@@ -1,23 +1,23 @@
 "use client"
 
-import React, { useState } from "react"
-import useSWR from "swr"
-import { adminFetcher, exportToCsv, formatCurrency, formatDateTime } from "@/lib/admin-fetcher"
 import { AdminPageShell, AdminTableShell, AdminTableHeader, EmptyState, StatCard } from "@/components/admin/AdminPageShell"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table"
-import {
-  Dialog, DialogContent, DialogHeader, DialogTitle,
-} from "@/components/ui/dialog"
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/components/ui/select"
+import { adminFetcher, exportToCsv, formatCurrency, formatDateTime } from "@/lib/admin-fetcher"
 import { CreditCard, RefreshCw, Search, Download, Eye, TrendingUp, DollarSign } from "lucide-react"
+import { useState } from "react"
+import useSWR from "swr"
 
 interface BillPayment {
   id: string
@@ -174,7 +174,7 @@ export default function AdminBillingPage() {
                     </TableCell>
                     <TableCell className="text-sm text-muted-foreground whitespace-nowrap">{formatDateTime(b.created_at)}</TableCell>
                     <TableCell>
-                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setViewItem(b)}>
+                      <Button aria-label="View details" variant="ghost" size="icon" className="h-8 w-8" onClick={() => setViewItem(b)}>
                         <Eye className="w-3.5 h-3.5" />
                       </Button>
                     </TableCell>

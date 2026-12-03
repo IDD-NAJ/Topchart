@@ -1,8 +1,13 @@
 "use client"
 
-import { useState } from "react"
-import Link from "next/link"
-import { usePathname, useRouter } from "next/navigation"
+import { Button } from "@/components/ui/button"
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet"
 import { useAuth } from "@/lib/auth-context"
 import { cn } from "@/lib/utils"
 import {
@@ -22,14 +27,9 @@ import {
   LogOut,
   Repeat2,
 } from "lucide-react"
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet"
-import { Button } from "@/components/ui/button"
+import Link from "next/link"
+import { usePathname, useRouter } from "next/navigation"
+import { useState } from "react"
 
 const mainNavItems = [
   { href: "/dashboard", label: "Home", icon: LayoutDashboard },
@@ -38,6 +38,14 @@ const mainNavItems = [
 ]
 
 const moreNavItems = [
+  { href: "/dashboard/orders", label: "Track orders", icon: History },
+  { href: "/dashboard/security", label: "Security & devices", icon: ShieldAlert },
+  { href: "/dashboard/recipients", label: "Saved recipients", icon: User },
+  { href: "/dashboard/budgets", label: "Spending controls", icon: CreditCard },
+  { href: "/dashboard/preferences", label: "Preferences", icon: User },
+  { href: "/dashboard/refunds", label: "Refund centre", icon: Receipt },
+  { href: "/dashboard/privacy", label: "Privacy & data", icon: ShieldAlert },
+  { href: "/dashboard/kyc", label: "Identity verification", icon: ShieldAlert },
   { href: "/dashboard/bills", label: "Pay Bills", icon: Receipt },
   { href: "/dashboard/verification", label: "Foreign Numbers", icon: PhoneCall },
   { href: "/dashboard/result-checkers", label: "Result Checkers", icon: GraduationCap },
@@ -82,6 +90,7 @@ export function MobileBottomNav() {
             return (
               <Link
                 key={item.href}
+                aria-current={active ? "page" : undefined}
                 href={item.href}
                 className={cn(
                   "flex flex-col items-center justify-center gap-0.5 px-2 py-1.5 rounded-lg transition-colors min-w-[56px] min-h-[44px]",
@@ -91,7 +100,7 @@ export function MobileBottomNav() {
                 )}
               >
                 <Icon className="h-5 w-5 shrink-0" />
-                <span className="text-[10px] font-medium leading-none">{item.label}</span>
+                <span className="text-xs font-medium leading-none">{item.label}</span>
               </Link>
             )
           })}
@@ -107,10 +116,10 @@ export function MobileBottomNav() {
                 )}
               >
                 <MoreHorizontal className="h-5 w-5 shrink-0" />
-                <span className="text-[10px] font-medium leading-none">More</span>
+                <span className="text-xs font-medium leading-none">More</span>
               </button>
             </SheetTrigger>
-            <SheetContent side="bottom" className="h-auto max-h-[72vh] bg-card border-border rounded-t-2xl">
+            <SheetContent side="bottom" className="h-auto max-h-[85dvh] overflow-y-auto bg-card border-border rounded-t-2xl">
               <SheetHeader className="pb-4">
                 <SheetTitle className="text-sm font-semibold">More Options</SheetTitle>
               </SheetHeader>

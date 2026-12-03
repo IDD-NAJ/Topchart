@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic";
 
-import { NextRequest, NextResponse } from "next/server";
 import { getHubnetPlans } from "@/lib/providers/hubnet";
+import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 
@@ -21,7 +21,7 @@ export async function GET(request: NextRequest) {
     }
 
     return NextResponse.json({ success: true, data: { packages: res.packages || [] } });
-  } catch (error) {
+  } catch  {
     return NextResponse.json({ success: false, error: "Server error" }, { status: 500 });
   }
 }

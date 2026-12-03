@@ -1,20 +1,18 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { ErrorBoundary, useErrorHandler } from "@/components/error-boundary";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
-import { toast } from "sonner";
-import { ErrorBoundary, useErrorHandler } from "@/components/error-boundary";
-import { secureFetch } from "@/lib/csrf";
-import { saveFormData, loadFormData, clearFormData, hasCachedData } from "@/lib/form-cache";
 import { useFormCache } from "@/hooks/use-form-cache";
+import { secureFetch } from "@/lib/csrf";
+import { hasCachedData,loadFormData } from "@/lib/form-cache";
 import { Store, ArrowLeft, ArrowRight, Loader2, CreditCard, CheckCircle, AlertCircle, Circle, Check, RotateCcw, CloudUpload, Wallet, AlertTriangle } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { toast } from "sonner";
 
 interface FormField {
   enabled: boolean;
@@ -49,8 +47,7 @@ interface ValidationErrors {
 
 function ResellerApplyContent() {
   const router = useRouter();
-  const { captureError } = useErrorHandler();
-  const [loading, setLoading] = useState(false);
+  useErrorHandler();
   const [configLoading, setConfigLoading] = useState(true);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [errors, setErrors] = useState<ValidationErrors>({});
@@ -80,7 +77,7 @@ function ResellerApplyContent() {
     business_type: "individual"
   });
 
-  const { save: saveToCache, load: loadFromCache, clear: clearCache, hasCache } = useFormCache(formData);
+  const { save: saveToCache, load: loadFromCache, clear: clearCache } = useFormCache(formData);
 
   const autoSave = useCallback((data: Record<string, string>) => {
     if (autoSaveTimer.current) clearTimeout(autoSaveTimer.current);
@@ -722,7 +719,7 @@ function ResellerApplyContent() {
                       className="w-full border rounded-md p-2"
                     >
                       <option value="individual">Individual</option>
-                      <option value="shop">Shop</option>
+                      <option value="partnership">Partnership</option>
                       <option value="company">Company</option>
                     </select>
                   </div>
@@ -775,6 +772,10 @@ function ResellerApplyContent() {
                   </div>
                 </div>
 
+                <label className="flex items-start gap-3 rounded-xl border p-4 text-sm leading-6">
+                  <input type="checkbox" checked={acceptedTerms} onChange={event => setAcceptedTerms(event.target.checked)} className="mt-1 size-4 accent-blue-700" />
+                  <span>I agree to the <a href="/terms" target="_blank" rel="noopener noreferrer" className="underline">terms of service</a> and the <a href="/privacy" target="_blank" rel="noopener noreferrer" className="underline">privacy policy</a>.</span>
+                </label>
                 {config.require_payment_before_approval && config.application_fee > 0 && (
                   <div className="space-y-3">
                     <h4 className="text-sm font-medium text-slate-900">Select Payment Method</h4>

@@ -1,8 +1,8 @@
 export const dynamic = "force-dynamic";
 
-import { NextRequest, NextResponse } from "next/server";
-import { sql } from "@/lib/db";
 import { getCurrentUser } from "@/lib/actions/auth";
+import { sql } from "@/lib/db";
+import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 
 export const runtime = "nodejs";
@@ -60,13 +60,13 @@ export async function PATCH(request: NextRequest) {
 
     const updateSchema = z.object({
       processingStatus: z.enum(['pending', 'processing', 'completed', 'failed']).optional(),
-      deliveryDetails: z.record(z.any()).optional(),
+      deliveryDetails: z.record(z.string(), z.any()).optional(),
       adminNotes: z.string().optional(),
     });
 
     const validation = updateSchema.safeParse({ processingStatus, deliveryDetails, adminNotes });
     if (!validation.success) {
-      return NextResponse.json({ success: false, error: "Invalid data", details: validation.error.errors }, { status: 400 });
+      return NextResponse.json({ success: false, error: "Invalid data", details: validation.error.issues }, { status: 400 });
     }
 
     const data = validation.data;

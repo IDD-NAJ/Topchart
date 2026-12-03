@@ -1,8 +1,7 @@
-"use client"
+"use client";
+import { useEffectEvent } from "react";
 
-import { useState, useEffect } from "react"
-import { useAuth } from "@/lib/auth-context"
-import { formatCurrency } from "@/lib/networks"
+import { Button } from "@/components/ui/button"
 import {
   Dialog,
   DialogContent,
@@ -10,10 +9,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { useAuth } from "@/lib/auth-context"
+import { formatCurrency } from "@/lib/networks"
 import { AlertCircle, CheckCircle2, Loader2, CreditCard, ExternalLink } from "lucide-react"
+import { useState, useEffect } from "react"
 
 const quickAmounts = [10, 20, 50, 100, 200, 500]
 
@@ -34,11 +35,12 @@ export function FundWalletModal({ open, onOpenChange, pendingReference }: FundWa
   const [reference, setReference] = useState("")
 
   // Handle pending reference from callback
+  const onEffectVerifyPayment43 = useEffectEvent((...args: Parameters<typeof verifyPayment>) => verifyPayment(...args));
   useEffect(() => {
     if (pendingReference && open) {
       setReference(pendingReference)
       setStep("verifying")
-      verifyPayment(pendingReference)
+      onEffectVerifyPayment43(pendingReference)
     }
   }, [pendingReference, open])
 

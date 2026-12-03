@@ -1,14 +1,13 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import { useAuth } from "@/lib/auth-context"
 import { ServiceGuard } from "@/components/service-guard"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { BillsServiceSchema } from "./schema"
+import { trackAdsPurchase } from "@/lib/ads"
+import { useAuth } from "@/lib/auth-context"
+import { cn } from "@/lib/utils"
 import { motion, AnimatePresence } from "framer-motion"
 import {
   Receipt,
@@ -23,9 +22,9 @@ import {
   AlertCircle,
   Wallet,
 } from "lucide-react"
-import { cn } from "@/lib/utils"
+import { useEffect,useRef,useState } from "react"
 import { toast } from "sonner"
-import { trackAdsPurchase } from "@/lib/ads"
+import { BillsServiceSchema } from "./schema"
 
 type Step = "select" | "form" | "confirm" | "processing" | "success" | "failed"
 type PaymentMethod = "wallet" | "paystack"
@@ -115,7 +114,9 @@ export default function BillsPage() {
     return ICON_MAP[iconName] || Receipt
   }
 
+  const orderKey = useRef("")
   const handleOrder = async () => {
+    if (!orderKey.current) orderKey.current = crypto.randomUUID()
     if (!selectedProvider || !accountNumber || !amount) return
 
     const numAmount = parseFloat(amount)
@@ -138,6 +139,7 @@ export default function BillsPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           providerId: selectedProvider.id,
+          idempotencyKey: orderKey.current,
           accountNumber,
           amount: numAmount,
           paymentMethod,
@@ -156,9 +158,13 @@ export default function BillsPage() {
             value: data.data?.amount ?? numAmount,
             currency: "GHS",
           })
-        } catch {}
-        setStep("success")
-        toast.success("Bill payment successful!")
+        } catch { void 0; }
+        if (data.data?.status === "completed") {
+          setStep("success")
+          toast.success("Bill payment successful!")
+        } else {
+          window.location.assign(`/dashboard/bills/callback?reference=${encodeURIComponent(data.data.reference)}`)
+        }
       } else {
         setStep("failed")
         setError(data.error || "Payment failed. Please try again.")
@@ -173,6 +179,7 @@ export default function BillsPage() {
 
   const reset = () => {
     setStep("select")
+    orderKey.current = ""
     setSelectedProvider(null)
     setAccountNumber("")
     setAmount("")
@@ -185,7 +192,7 @@ export default function BillsPage() {
     <div className="space-y-6">
       <div className="flex items-center gap-3">
         {step !== "select" && (
-          <Button variant="ghost" size="icon" onClick={reset} className="shrink-0">
+          <Button aria-label="Go back" variant="ghost" size="icon" onClick={reset} className="shrink-0">
             <ArrowLeft className="h-5 w-5" />
           </Button>
         )}
@@ -242,7 +249,8 @@ export default function BillsPage() {
                           : "border-transparent hover:border-[color:var(--marketing-accent)]/30"
                       )}
                       onClick={() => {
-                        setSelectedProvider(provider)
+                        orderKey.current = ""
+                      setSelectedProvider(provider)
                         setStep("form")
                       }}
                     >

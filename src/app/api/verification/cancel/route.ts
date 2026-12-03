@@ -1,11 +1,11 @@
 export const dynamic = "force-dynamic";
 
-import { NextRequest, NextResponse } from "next/server";
-import { cookies } from "next/headers";
 import { sql } from "@/lib/db";
 import { flagNumber } from "@/lib/pvadeals";
 import { banSmspvaNumber } from "@/lib/smspva";
 import { syncPvadealsRequestAndSms } from "@/lib/verification-sms-sync";
+import { cookies } from "next/headers";
+import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(request: NextRequest) {
   try {
@@ -56,7 +56,7 @@ export async function POST(request: NextRequest) {
     let body;
     try {
       body = await request.json();
-    } catch (error) {
+    } catch  {
       return NextResponse.json(
         { success: false, error: "Invalid request body" },
         { status: 400 }

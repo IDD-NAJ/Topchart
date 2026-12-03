@@ -1,7 +1,7 @@
-import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
 import { getSupabaseStorageEnv } from "@/lib/env";
 import { createClient } from "@supabase/supabase-js";
+import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -30,7 +30,7 @@ export async function GET() {
     const bucketName = env.SUPABASE_BUCKET_HOMEPAGE_MEDIA || "homepage-media";
 
     // Test 1: Check bucket exists and is public
-    const { data: buckets, error: bucketsError } = await client.storage.listBuckets();
+    const { data: buckets } = await client.storage.listBuckets();
     const bucketInfo = buckets?.find(b => b.name === bucketName);
 
     // Test 2: List files

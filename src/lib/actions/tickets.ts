@@ -1,47 +1,10 @@
+import "server-only";
 import { sql } from "@/lib/db";
 import { getCurrentUser } from "@/lib/actions/auth";
 import { nanoid } from "nanoid";
 
-export type TicketStatus = "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED";
-export type TicketPriority = "LOW" | "MEDIUM" | "HIGH" | "URGENT";
-export type TicketChannel = "EMAIL" | "CHAT" | "IN_APP";
-export type TicketSenderType = "USER" | "ADMIN" | "SYSTEM";
-
-export interface TicketMessage {
-  id: string;
-  ticketId: string;
-  senderType: TicketSenderType;
-  body: string;
-  attachments: string[] | null;
-  createdAt: Date;
-}
-
-export const TICKET_CATEGORIES = [
-  "General",
-  "Payment & Billing",
-  "Account & Security",
-  "Data Bundles",
-  "Foreign Numbers",
-  "Technical Issue",
-  "Reseller",
-  "Other",
-] as const;
-
-export type TicketCategory = (typeof TICKET_CATEGORIES)[number];
-
-export interface Ticket {
-  id: string;
-  userId: string;
-  subject: string;
-  category: string;
-  status: TicketStatus;
-  priority: TicketPriority;
-  channel: TicketChannel;
-  externalRef: string | null;
-  createdAt: Date;
-  updatedAt: Date;
-  messages?: TicketMessage[];
-}
+import type { Ticket, TicketPriority, TicketMessage } from "@/lib/ticket-types";
+export type { Ticket, TicketPriority, TicketMessage } from "@/lib/ticket-types";
 
 export async function getTickets() {
   const user = await getCurrentUser();
@@ -82,12 +45,18 @@ export async function getTicketById(id: string) {
 export async function createTicket(data: {
   subject: string;
   message: string;
+  reference?: string;
   priority?: TicketPriority;
   category?: string;
 }) {
   const user = await getCurrentUser();
   if (!user) throw new Error("Unauthorized");
 
+  if (data.reference) {
+    const owned = await sql`SELECT id FROM transactions WHERE reference = ${data.reference} AND user_id::text = ${user.id}`;
+    if (!owned.length) throw new Error("Order not found or unauthorized");
+    data.message = `Order reference: ${data.reference}\n\n${data.message}`;
+  }
   const ticketId = `TKT-${nanoid(10).toUpperCase()}`;
   const now = new Date();
   const category = data.category || "General";

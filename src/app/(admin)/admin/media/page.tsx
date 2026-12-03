@@ -1,20 +1,20 @@
 "use client"
 
-import React, { useState } from "react"
-import useSWR from "swr"
-import { adminFetcher, formatDateTime } from "@/lib/admin-fetcher"
 import { AdminPageShell, AdminTableShell, AdminTableHeader, EmptyState, StatCard } from "@/components/admin/AdminPageShell"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
-import { Skeleton } from "@/components/ui/skeleton"
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/components/ui/select"
+import { Button } from "@/components/ui/button"
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select"
+import { Skeleton } from "@/components/ui/skeleton"
+import { adminFetcher, formatDateTime } from "@/lib/admin-fetcher"
 import { Image as ImageIcon, RefreshCw, Search, Film, FileIcon, Eye } from "lucide-react"
+import { useState } from "react"
+import useSWR from "swr"
 
 interface MediaItem {
   id: string
@@ -129,7 +129,6 @@ export default function AdminMediaPage() {
               return (
                 <div key={m.id} className="group relative overflow-hidden rounded-xl border border-border bg-muted aspect-square cursor-pointer" onClick={() => setPreview(m)}>
                   {url && isImage(m) ? (
-                    // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={url}
                       alt={m.alt_text || m.file_name || "Media asset"}
@@ -169,7 +168,6 @@ export default function AdminMediaPage() {
           {preview && (
             <div className="space-y-4">
               {getMediaUrl(preview) && isImage(preview) ? (
-                // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={getMediaUrl(preview)!}
                   alt={preview.alt_text || "Asset"}

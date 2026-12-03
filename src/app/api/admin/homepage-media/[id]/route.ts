@@ -1,8 +1,8 @@
-import { NextResponse } from "next/server";
-import { sql } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin-auth";
-import { deleteHomepageMediaObject } from "@/lib/supabase-storage";
+import { sql } from "@/lib/db";
 import { inferSectionFromSlotKey } from "@/lib/homepage-media";
+import { deleteHomepageMediaObject } from "@/lib/supabase-storage";
+import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -78,9 +78,7 @@ export async function PATCH(
   }
 }
 
-export async function DELETE(
-  request: Request,
-  context: { params: Promise<{ id: string }> }
+export async function DELETE(_request: Request, context: { params: Promise<{ id: string }> }
 ) {
   const requestId = crypto.randomUUID();
   const startTime = Date.now();

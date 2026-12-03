@@ -62,7 +62,7 @@ async function register(formData) {
           WHERE reseller_id = ${referrerResellerId}
             AND referral_code = ${referralCode?.toUpperCase()}
         `;
-      } catch { }
+      } catch { void 0; }
     }
 
     const token = uuidv4();

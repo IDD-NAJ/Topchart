@@ -1,6 +1,6 @@
-import { NextResponse } from "next/server";
-import { sql } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin-auth";
+import { sql } from "@/lib/db";
+import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -31,7 +31,7 @@ export async function GET() {
           is_active: true,
           items: services,
         });
-      } catch (e) {
+      } catch  {
         // Silently ignore services fetch errors
       }
     }
@@ -52,7 +52,7 @@ export async function GET() {
           is_active: true,
           items: faqs,
         });
-      } catch (e) {
+      } catch  {
         // Silently ignore FAQs fetch errors
       }
     }
@@ -73,7 +73,7 @@ export async function GET() {
           is_active: true,
           items: testimonials,
         });
-      } catch (e) {
+      } catch  {
         // Silently ignore testimonials fetch errors
       }
     }

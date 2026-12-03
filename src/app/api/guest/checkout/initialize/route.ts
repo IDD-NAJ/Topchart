@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
+import { withRateLimit } from "@/lib/rate-limit";
 import { z } from "zod";
 import {
   createGuestOrder,
@@ -18,15 +19,14 @@ const bodySchema = z.object({
   // Accept the fields the checkout page actually sends.
   email: z.string().email("Invalid email address"),
   full_name: z.string().min(1).max(100).optional(),
-  phone: z.string().min(10).max(20).optional(),
-  product_type: z.enum(["data_bundle", "bill_payment", "foreign_number"]),
+  phone: z.string().regex(/^(?:0|233|\+233)[235]\d{8}$/, "Enter a valid Ghana phone number"),
+  product_type: z.literal("data_bundle"),
   // Data bundle selection (primary key from /api/purchases/plans).
-  bundle_id: z.string().optional(),
-  // Fallback amount for non-bundle products (bill payment / foreign number).
+  bundle_id: z.string().uuid(),
   amount: z.number().positive().optional(),
 });
 
-export async function POST(request: NextRequest) {
+async function initialize(request: NextRequest) {
   try {
     const body = await request.json();
     const parsed = bodySchema.safeParse(body);
@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { email, full_name, phone, product_type, bundle_id, amount } =
+    const { email, full_name, phone, product_type, bundle_id } =
       parsed.data;
 
     // Resolve the canonical base price server-side. Never trust the
@@ -98,16 +98,9 @@ export async function POST(request: NextRequest) {
       productDetails.sizeMb = bundle.sizeMb;
       productDetails.validityHours = bundle.validityHours;
       productDetails.network_id = bundle.network_id;
-    } else {
-      // Non-bundle products: use the client-provided amount.
-      if (!amount || amount <= 0) {
-        return NextResponse.json(
-          { success: false, error: "A valid amount is required" },
-          { status: 400 }
-        );
-      }
-      basePriceGhs = amount;
     }
+
+    if (basePriceGhs === null || !Number.isFinite(basePriceGhs) || basePriceGhs <= 0) return NextResponse.json({ success: false, error: "The selected plan has no valid price" }, { status: 409 });
 
     // Add the service charge (customer pays on top).
     const { base, serviceCharge, total } =
@@ -134,6 +127,8 @@ export async function POST(request: NextRequest) {
     const paystackRef = generatePaystackReference();
     const amountPesewas = Math.round(total * 100);
 
+    await setGuestOrderPaystackRef(order.id, paystackRef);
+
     const paystackResult = await initializePaystackTransaction(
       email,
       amountPesewas,
@@ -156,9 +151,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Store the Paystack reference on the order
-    await setGuestOrderPaystackRef(order.id, paystackRef);
-
     return NextResponse.json({
       success: true,
       tracking_number: order.tracking_number,
@@ -176,3 +168,5 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
+export const POST = withRateLimit({ type: "payment" })(initialize);

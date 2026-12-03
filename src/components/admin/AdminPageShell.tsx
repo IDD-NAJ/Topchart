@@ -19,22 +19,22 @@ export function AdminPageShell({
   className,
 }: AdminPageShellProps) {
   return (
-    <div className={cn("flex flex-col gap-6 p-4 sm:p-6", className)}>
+    <div className={cn("admin-page-shell flex flex-col gap-7 p-4 sm:p-6", className)}>
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex items-start gap-3">
           {Icon && (
             <div
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl mt-0.5"
-              style={{ backgroundColor: "var(--marketing-accent,#F38F20)" }}
+              style={{ backgroundColor: "var(--marketing-accent,#1648a3)" }}
             >
               <Icon className="h-5 w-5 text-white" />
             </div>
           )}
           <div>
-            <h1 className="text-2xl font-black tracking-tight text-foreground">{title}</h1>
+            <h1 className="text-3xl font-semibold tracking-tight text-foreground">{title}</h1>
             {description && (
-              <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>
+              <p className="mt-2 text-base text-muted-foreground">{description}</p>
             )}
           </div>
         </div>
@@ -62,8 +62,8 @@ export function StatCard({ label, value, sub, icon: Icon, accent }: StatCardProp
     <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{label}</p>
-          <p className={cn("mt-1 text-3xl font-black tracking-tight", accent && "text-[color:var(--marketing-accent,#F38F20)]")}>
+          <p className="text-sm font-medium text-muted-foreground">{label}</p>
+          <p className={cn("mt-1 text-3xl font-semibold tracking-tight", accent && "text-[color:var(--marketing-accent,#1648a3)]")}>
             {value}
           </p>
           {sub && <p className="mt-1 text-xs text-muted-foreground">{sub}</p>}
@@ -105,10 +105,10 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
-      {Icon && <Icon className="h-10 w-10 text-muted-foreground/30" />}
+      {Icon && <Icon className="h-10 w-10 text-muted-foreground/70" />}
       <div>
         <p className="font-semibold text-muted-foreground">{title}</p>
-        {description && <p className="mt-1 text-sm text-muted-foreground/70">{description}</p>}
+        {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
       </div>
     </div>
   )

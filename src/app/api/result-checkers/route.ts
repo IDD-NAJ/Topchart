@@ -1,7 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
+import { sql } from "@/lib/db";
 import { cookies } from "next/headers";
-import { sql, sqlUnsafe } from "@/lib/db";
-import { requireAdmin } from "@/lib/admin-auth";
+import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

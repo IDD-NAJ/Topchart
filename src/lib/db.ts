@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { Pool, neonConfig } from "@neondatabase/serverless";
 
 // Query timeout in milliseconds - increased for admin operations
@@ -265,7 +266,7 @@ async function withRetry<T>(fn: () => Promise<T>, operation: string, retries = 4
 }
 
 // Execute query with timeout to prevent hanging
-async function queryWithTimeout<T>(pool: Pool, queryText: string, values: unknown[], timeoutMs: number): Promise<{ rows: T[] }> {
+async function queryWithTimeout<T>(pool: Pick<Pool, "query">, queryText: string, values: unknown[], timeoutMs: number): Promise<{ rows: T[] }> {
   const queryStart = Date.now();
   const queryFingerprint = queryText.substring(0, 100).replace(/\s+/g, ' ').trim();
   
@@ -302,26 +303,45 @@ async function queryWithTimeout<T>(pool: Pool, queryText: string, values: unknow
   }
 }
 
+async function setSessionContext(client: Pick<Pool, "query">) {
+  let token: string | undefined;
+  try { const { cookies } = await import("next/headers"); token = (await cookies()).get("session_token")?.value; } catch { token = undefined; }
+  if (token) await client.query("SELECT set_config('topchart.session_hash',$1,true)", [createHash("sha256").update(token).digest("hex")]);
+}
+async function executeMutation(queryText: string, values: unknown[]) {
+  const client = await getPool().connect();
+  try {
+    await client.query("BEGIN");
+    await setSessionContext(client);
+    const result = await queryWithTimeout(client, queryText, values, QUERY_TIMEOUT_MS);
+    await client.query("COMMIT");
+    return result;
+  } catch (error) { await client.query("ROLLBACK"); throw error; }
+  finally { client.release(); }
+}
+
 function sql(strings: TemplateStringsArray, ...values: unknown[]): Promise<any[]> {
   const queryPreview = strings[0].substring(0, 50).replace(/\s+/g, ' ').trim();
-  return withRetry(async () => {
+  const operation = async () => {
     let queryText = strings[0];
     for (let i = 1; i < strings.length; i++) {
         queryText += `$${i}` + strings[i];
     }
     const pool = getPool();
-    const { rows } = await queryWithTimeout(pool, queryText, values, QUERY_TIMEOUT_MS);
+    const { rows } = /^\s*SELECT\b/i.test(queryText) ? await queryWithTimeout(pool, queryText, values, QUERY_TIMEOUT_MS) : await executeMutation(queryText, values);
     return rows;
-  }, `sql:${queryPreview}`, 4, 1000);
+  };
+  return /^\s*SELECT\b/i.test(strings[0]) ? withRetry(operation, `sql:${queryPreview}`, 4, 1000) : operation();
 }
 
 async function sqlUnsafe(queryText: string, params?: unknown[]): Promise<unknown[]> {
   const queryPreview = queryText.substring(0, 50).replace(/\s+/g, ' ').trim();
-  return withRetry(async () => {
+  const operation = async () => {
     const pool = getPool();
-    const { rows } = await queryWithTimeout(pool, queryText, params || [], QUERY_TIMEOUT_MS);
+    const { rows } = /^\s*SELECT\b/i.test(queryText) ? await queryWithTimeout(pool, queryText, params || [], QUERY_TIMEOUT_MS) : await executeMutation(queryText, params || []);
     return rows;
-  }, `sqlUnsafe:${queryPreview}`, 4, 1000);
+  };
+  return /^\s*SELECT\b/i.test(queryText) ? withRetry(operation, `sqlUnsafe:${queryPreview}`, 4, 1000) : operation();
 }
 
 export function isPgMissingRelation(error: unknown): boolean {
@@ -338,7 +358,7 @@ export function isPgMissingRelation(error: unknown): boolean {
   return false;
 }
 
-export { sql, sqlUnsafe };
+export { sql,sqlUnsafe };
 
 export async function withTransaction<T>(
   callback: (query: (queryText: string, params?: unknown[]) => Promise<unknown[]>) => Promise<T>
@@ -352,6 +372,7 @@ export async function withTransaction<T>(
 
   try {
     await client.query("BEGIN");
+    await setSessionContext(client);
     const result = await callback(query);
     await client.query("COMMIT");
     return result;

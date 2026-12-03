@@ -12,7 +12,7 @@ interface BlogPostMetadata {
 }
 
 export function generateBlogMetadata(metadata: BlogPostMetadata): Metadata {
-  const { title, description, keywords, category, publishedTime, modifiedTime, author, image } = metadata
+  const { title, description, keywords, publishedTime, modifiedTime, author, image } = metadata
 
   return {
     title,

@@ -1,6 +1,6 @@
-import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { Search, LayoutDashboard, Home, HelpCircle } from "lucide-react"
+import { HelpCircle,LayoutDashboard,Search } from "lucide-react"
+import Link from "next/link"
 
 export default function DashboardNotFound() {
   return (

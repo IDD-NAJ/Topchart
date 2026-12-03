@@ -1,3 +1,4 @@
+import { generateTrackingNumber } from "./public-order";
 import { sql, sqlUnsafe } from "@/lib/db";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -41,13 +42,6 @@ export interface CreateGuestOrderInput {
 }
 
 // ─── Tracking Number Generator ───────────────────────────────────────────────
-
-function generateTrackingNumber(): string {
-  const now = new Date();
-  const date = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}`;
-  const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
-  return `TCG-${date}-${rand}`;
-}
 
 // ─── CRUD ─────────────────────────────────────────────────────────────────────
 
@@ -139,14 +133,14 @@ export async function updateGuestOrderPayment(
       SET payment_status = ${paymentStatus},
           paystack_webhook_data = ${JSON.stringify(webhookData)}::jsonb,
           updated_at = NOW()
-      WHERE id = ${id}
+      WHERE id = ${id} AND payment_status <> 'success'
     `;
   } else {
     await sql`
       UPDATE guest_orders
       SET payment_status = ${paymentStatus},
           updated_at = NOW()
-      WHERE id = ${id}
+      WHERE id = ${id} AND payment_status <> 'success'
     `;
   }
 }

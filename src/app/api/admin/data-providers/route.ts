@@ -1,20 +1,17 @@
-import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
 import {
-  getAllProviders,
-  getProviderByName,
-  updateProviderConfig,
-  addProvider,
-  deleteProvider,
-  invalidateCache,
-  type ProviderConfig,
-  type ProviderName,
+addProvider,
+deleteProvider,
+getAllProviders,
+updateProviderConfig,
+type ProviderName
 } from "@/lib/providers/config";
+import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   const adminCheck = await requireAdmin();
   if (!adminCheck.ok) {
     return NextResponse.json(

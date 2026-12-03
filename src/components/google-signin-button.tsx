@@ -1,16 +1,16 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Loader2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 export interface GoogleSignInButtonProps {
   mode?: "signin" | "signup";
   callbackUrl?: string;
 }
 
-export function GoogleSignInButton({ mode = "signin", callbackUrl = "/dashboard" }: GoogleSignInButtonProps) {
+export function GoogleSignInButton({ mode = "signin" }: GoogleSignInButtonProps) {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
 

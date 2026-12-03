@@ -3,7 +3,7 @@
 ## Database Overview
 All data is stored in PostgreSQL (Neon) with real-time access via multiple APIs.
 
-**Database Connection:** `postgresql://authenticator:npg_y9jdOAHcW6BP@ep-divine-frog-ahe05se1-pooler.c-3.us-east-1.aws.neon.tech/neondb`
+**Database Connection:** `Set DATABASE_URL in your environment. Previously exposed credentials must be rotated.`
 
 ---
 

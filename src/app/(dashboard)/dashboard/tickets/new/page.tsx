@@ -7,7 +7,7 @@ import { ArrowLeft, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { TicketCreateForm } from "@/components/dashboard/ticket-create-form"
-import { TICKET_CATEGORIES } from "@/lib/actions/tickets"
+import { TICKET_CATEGORIES } from "@/lib/ticket-types"
 
 function NewTicketPageContent() {
   const router = useRouter()
@@ -22,7 +22,7 @@ function NewTicketPageContent() {
     <div className="max-w-2xl mx-auto space-y-6 animate-in fade-in duration-500">
       <div className="flex items-center gap-3">
         <Button variant="ghost" size="icon" asChild>
-          <Link href="/dashboard/tickets">
+          <Link aria-label="Go back" href="/dashboard/tickets">
             <ArrowLeft className="w-5 h-5" />
           </Link>
         </Button>
@@ -40,6 +40,7 @@ function NewTicketPageContent() {
         <CardContent>
           <TicketCreateForm
             defaultCategory={defaultCategory}
+            defaultReference={searchParams.get("reference") || undefined}
             showCancel={false}
             onSuccess={(ticketId) => router.push(`/dashboard/tickets/${ticketId}`)}
           />

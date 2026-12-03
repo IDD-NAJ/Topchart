@@ -1,12 +1,13 @@
 "use client"
 
-import React, { useEffect, useState } from "react"
-import Link from "next/link"
-import { Header } from "@/components/header"
+import { PublicDataState } from "@/components/public-data-state";
 import { Footer } from "@/components/footer"
-import { Calendar, ArrowRight, Newspaper, Loader2 } from "lucide-react"
+import { Header } from "@/components/header"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
+import { Calendar, ArrowRight, Newspaper, Loader2 } from "lucide-react"
+import Link from "next/link"
+import { useEffect,useState } from "react"
 import { BreadcrumbSchema } from "./breadcrumb-schema"
 import { WebPageSchema } from "./page-schema"
 
@@ -89,7 +90,7 @@ export default function BlogPage() {
               <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
           ) : error ? (
-            <div className="text-center py-20 text-muted-foreground">{error}</div>
+            <PublicDataState />
           ) : posts.length === 0 ? (
             <div className="text-center py-20 text-muted-foreground">
               No blog posts yet. Check back soon!
@@ -125,16 +126,14 @@ export default function BlogPage() {
                           <Calendar className="h-3 w-3" />
                           <span>{formatDate(post.published_at)}</span>
                         </div>
-                        <Link href={`/blog/${post.slug}`}>
-                          <Button
+                        <Button asChild
                             variant="ghost"
                             size="sm"
                             className="group/btn h-8 text-xs transition-colors duration-300 hover:text-[color:var(--marketing-accent)]"
-                          >
+                          ><Link href={`/blog/${post.slug}`}>
                             Read More
                             <ArrowRight className="ml-1.5 h-3.5 w-3.5 group-hover/btn:translate-x-1 transition-transform duration-300" />
-                          </Button>
-                        </Link>
+                          </Link></Button>
                       </div>
                     </div>
                   </CardContent>

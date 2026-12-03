@@ -1,29 +1,24 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { FundWalletModal } from "@/components/fund-wallet-modal"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
 import { useAuth } from "@/lib/auth-context"
 import { formatCurrency } from "@/lib/networks"
-import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
 import { Eye, EyeOff, Plus, Wallet } from "lucide-react"
-import { FundWalletModal } from "@/components/fund-wallet-modal"
+import { useState } from "react"
 
 export function WalletCard() {
-  const { user, refreshUser } = useAuth()
+  const { user } = useAuth()
   const [showBalance, setShowBalance] = useState(true)
   const [fundModalOpen, setFundModalOpen] = useState(false)
 
-  useEffect(() => {
-    if (!fundModalOpen && user) {
-      refreshUser()
-    }
-  }, [fundModalOpen])
 
   if (!user) return null
 
   return (
     <>
-      <Card className="relative overflow-hidden bg-gradient-to-br from-[color:var(--marketing-accent)] to-[color:var(--marketing-accent-hover)] text-white animate-in fade-in slide-in-from-left-4 duration-700 transition-all hover:shadow-xl">
+      <Card className="relative overflow-hidden bg-gradient-to-br from-[#0f2854] via-[#1648a3] to-[#2062bc] text-white animate-in fade-in slide-in-from-left-4 duration-700 transition-all hover:shadow-xl">
         <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2" />
         <div className="absolute bottom-0 left-0 w-32 h-32 bg-white/5 rounded-full translate-y-1/2 -translate-x-1/2" />
         <CardContent className="p-6 relative z-10">

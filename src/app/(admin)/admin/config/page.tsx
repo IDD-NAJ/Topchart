@@ -1,17 +1,16 @@
 "use client"
 
-import React, { useState } from "react"
-import useSWR from "swr"
-import { toast } from "sonner"
-import { adminFetcher, adminMutate } from "@/lib/admin-fetcher"
 import { AdminPageShell, EmptyState, StatCard } from "@/components/admin/AdminPageShell"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Switch } from "@/components/ui/switch"
 import { Separator } from "@/components/ui/separator"
+import { Skeleton } from "@/components/ui/skeleton"
+import { adminFetcher, adminMutate } from "@/lib/admin-fetcher"
 import { ServerCog, RefreshCw, Save, Database, Cpu, Globe, ShieldCheck } from "lucide-react"
+import { useState } from "react"
+import { toast } from "sonner"
+import useSWR from "swr"
 
 interface SeoSettings {
   site_title?: string
@@ -53,7 +52,7 @@ export default function AdminConfigPage() {
   const [savingSeo, setSavingSeo] = useState(false)
   const [seoLoaded, setSeoLoaded] = useState(false)
 
-  const { data: seoData, mutate: mutateSeo } = useSWR<SeoResponse>("/api/admin/seo-settings", adminFetcher, {
+  const { mutate: mutateSeo } = useSWR<SeoResponse>("/api/admin/seo-settings", adminFetcher, {
     onSuccess: (d) => {
       if (!seoLoaded) {
         setSeoForm(d?.settings || d?.data || {})
@@ -194,7 +193,7 @@ export default function AdminConfigPage() {
             </div>
             <div className="space-y-1.5 sm:col-span-2">
               <Label>OG Image URL</Label>
-              <Input value={seoForm.og_image_url || ""} onChange={(e) => setSeoForm((f) => ({ ...f, og_image_url: e.target.value }))} placeholder="https://topchart.com/og-image.png" />
+              <Input value={seoForm.og_image_url || ""} onChange={(e) => setSeoForm((f) => ({ ...f, og_image_url: e.target.value }))} placeholder="https://topchart.com/opengraph-image" />
             </div>
           </div>
         </div>

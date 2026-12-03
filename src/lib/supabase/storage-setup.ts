@@ -33,7 +33,7 @@ export async function setupStorageBuckets() {
         console.log(`✓ Bucket "${bucketConfig.name}" already exists`);
       } else {
         // Create bucket
-        const { data, error } = await supabase.storage.createBucket(bucketConfig.name, {
+        const { error } = await supabase.storage.createBucket(bucketConfig.name, {
           public: bucketConfig.public,
           allowedMimeTypes: bucketConfig.allowedMimeTypes,
           fileSizeLimit: bucketConfig.fileSizeLimit,

@@ -1,6 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
-import { cookies } from "next/headers";
 import { sql } from "@/lib/db";
+import { cookies } from "next/headers";
+import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -206,16 +206,3 @@ function calculateGrowthFromSums(olderSum: number, recentSum: number): number {
 }
 
 // Legacy function for backwards compatibility
-function calculateGrowth(data: any[], field: string): number {
-  if (data.length < 2) return 0;
-  
-  const midPoint = Math.floor(data.length / 2);
-  const firstHalf = data.slice(0, midPoint);
-  const secondHalf = data.slice(midPoint);
-  
-  const firstSum = firstHalf.reduce((sum, item) => sum + parseFloat(item[field] || 0), 0);
-  const secondSum = secondHalf.reduce((sum, item) => sum + parseFloat(item[field] || 0), 0);
-  
-  if (firstSum === 0) return 0;
-  return Math.round(((secondSum - firstSum) / firstSum) * 100);
-}

@@ -1,15 +1,13 @@
 export const dynamic = "force-dynamic";
 
-import { NextRequest, NextResponse } from "next/server";
-import { cookies } from "next/headers";
-import { sql, withTransaction } from "@/lib/db";
 import { getOrderStatus } from "@/lib/datamart";
+import { sql, withTransaction } from "@/lib/db";
+import { cookies } from "next/headers";
+import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }
 ) {
   const correlationId = crypto.randomUUID();
   try {

@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic";
 
+import { withRateLimit } from "@/lib/rate-limit";
 import { NextRequest, NextResponse } from "next/server";
 import { verifyPaystackTransaction } from "@/lib/paystack";
 import { processGuestOrderPayment } from "@/lib/guest-fulfillment";
@@ -13,12 +14,12 @@ import { processGuestOrderPayment } from "@/lib/guest-fulfillment";
  * Paystack webhook, so payments are still verified even if the customer never
  * returns to the callback page.
  */
-export async function POST(request: NextRequest) {
+async function verify(request: NextRequest) {
   try {
     const body = await request.json();
     const { reference } = body;
 
-    if (!reference) {
+    if (typeof reference !== "string" || !/^[a-zA-Z0-9_.=-]{8,150}$/.test(reference)) {
       return NextResponse.json(
         { success: false, error: "reference is required" },
         { status: 400 }
@@ -68,9 +69,11 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         success: false,
-        error: error instanceof Error ? error.message : "An unexpected error occurred",
+        error: "Payment verification is unavailable. Check your order status before retrying.",
       },
       { status: 500 }
     );
   }
 }
+
+export const POST = withRateLimit({ type: "payment" })(verify);

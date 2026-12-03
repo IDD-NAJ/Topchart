@@ -1,9 +1,9 @@
-import { NextRequest, NextResponse } from "next/server";
-import { cookies } from "next/headers";
-import { sql } from "@/lib/db";
 import { ForeignNumbersSummary } from "@/lib/actions/dashboard";
+import { sql } from "@/lib/db";
+import { cookies } from "next/headers";
+import { NextResponse } from "next/server";
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     const cookieStore = await cookies();
     const sessionToken = cookieStore.get("session_token")?.value;

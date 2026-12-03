@@ -1,13 +1,14 @@
-import { NextRequest, NextResponse } from "next/server";
+import { recordLogin } from "@/lib/platform/core";
 import { register } from "@/lib/actions/auth";
-import { shouldUseSecureCookies } from "@/lib/utils";
 import { withRateLimit } from "@/lib/rate-limit";
+import { shouldUseSecureCookies } from "@/lib/utils";
 import { validateRequest, formatZodError, registerSchema } from "@/lib/validation/schemas";
+import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const rateLimitedPOST = withRateLimit({ type: "public" })(POST);
+const rateLimitedPOST = withRateLimit({ type: "public", maxRequests: 5 })(POST);
 
 async function POST(request: NextRequest) {
   try {
@@ -48,8 +49,9 @@ async function POST(request: NextRequest) {
     console.log("Register result: success=", result.success);
 
     if (result.success && result.user) {
+      if (result.token) await recordLogin(result.user.id, result.token, request);
       const response = NextResponse.json(
-        { success: true, user: result.user, token: result.token, expiresAt: result.expiresAt },
+        { success: true, user: result.user, expiresAt: result.expiresAt },
         { status: 201 }
       );
       if (result.token && result.expiresAt) {
@@ -60,7 +62,6 @@ async function POST(request: NextRequest) {
           sameSite: "lax",
           maxAge: 30,
           path: "/",
-          domain: process.env.NODE_ENV === "production" ? ".topchart.store" : undefined,
         });
 
         response.cookies.set("session_token", result.token, {
@@ -69,7 +70,6 @@ async function POST(request: NextRequest) {
           sameSite: "lax",
           maxAge: 24 * 60 * 60,
           path: "/",
-          domain: process.env.NODE_ENV === "production" ? ".topchart.store" : undefined,
         });
       }
       console.log('[Register API] Registration successful, set session_token and auth_loading cookies');
@@ -84,7 +84,7 @@ async function POST(request: NextRequest) {
     console.error("Register API error:", error);
     console.error("Error stack:", error instanceof Error ? error.stack : "No stack");
     return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Internal server error" },
+      { success: false, error: "Registration is temporarily unavailable" },
       { status: 500 }
     );
   }

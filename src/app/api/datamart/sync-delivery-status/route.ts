@@ -1,7 +1,8 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { sql } from '@/lib/db'
+import { requireAdmin } from "@/lib/admin-auth";
 import { getDatamartConfig } from '@/lib/datamart'
+import { sql } from '@/lib/db'
 import { providerRequest } from '@/lib/providers/http-client'
+import { NextResponse } from 'next/server';
 
 interface DatamartOrderStatus {
   orderId: string
@@ -17,7 +18,9 @@ interface DatamartOrderStatus {
   errorMessage?: string
 }
 
-export async function POST(request: NextRequest) {
+export async function POST() {
+  const admin = await requireAdmin();
+  if (!admin.ok) return NextResponse.json({ success: false, error: admin.error }, { status: admin.status });
   try {
     console.log('[DeliverySync] Starting delivery status sync from datamart API')
 

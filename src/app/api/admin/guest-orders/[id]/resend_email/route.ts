@@ -1,16 +1,14 @@
 export const dynamic = "force-dynamic";
 
-import { NextRequest, NextResponse } from "next/server";
-import { getGuestOrderById } from "@/lib/guest-orders";
 import { sendGuestOrderConfirmationEmail } from "@/lib/email";
+import { getGuestOrderById } from "@/lib/guest-orders";
+import { NextRequest, NextResponse } from "next/server";
 
 /**
  * POST /api/admin/guest-orders/[id]/resend_email
  * Admin action to resend confirmation email to guest
  */
-export async function POST(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+export async function POST(_request: NextRequest, { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const { id } = await params;

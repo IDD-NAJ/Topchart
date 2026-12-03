@@ -1,27 +1,27 @@
 "use client"
 
-import React, { useState } from "react"
-import useSWR from "swr"
-import { toast } from "sonner"
-import { adminFetcher, adminMutate, formatDateTime } from "@/lib/admin-fetcher"
 import { AdminPageShell, AdminTableShell, AdminTableHeader, EmptyState, StatCard } from "@/components/admin/AdminPageShell"
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import {
+  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table"
-import {
-  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
-} from "@/components/ui/dialog"
-import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
-  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
+import { adminFetcher, adminMutate, formatDateTime } from "@/lib/admin-fetcher"
 import { Network, RefreshCw, Plus, Pencil, Trash2, CheckCircle } from "lucide-react"
+import { useState } from "react"
+import { toast } from "sonner"
+import useSWR from "swr"
 
 interface NetworkRow {
   id: string
@@ -113,7 +113,7 @@ export default function AdminNetworksPage() {
           <Button
             size="sm"
             onClick={openCreate}
-            style={{ backgroundColor: "var(--marketing-accent,#F38F20)" }}
+            style={{ backgroundColor: "var(--marketing-accent,#1648a3)" }}
             className="text-white"
           >
             <Plus className="h-4 w-4 mr-1.5" /> Add Network
@@ -196,10 +196,10 @@ export default function AdminNetworksPage() {
                     <TableCell className="text-xs text-muted-foreground">{formatDateTime(n.updated_at)}</TableCell>
                     <TableCell>
                       <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEdit(n)}>
+                        <Button aria-label="Edit record" variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEdit(n)}>
                           <Pencil className="h-3.5 w-3.5" />
                         </Button>
-                        <Button
+                        <Button aria-label="Delete record"
                           variant="ghost" size="icon"
                           className="h-7 w-7 text-destructive hover:text-destructive"
                           onClick={() => setDeleteId(n.id)}

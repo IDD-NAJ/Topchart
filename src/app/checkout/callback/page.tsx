@@ -1,11 +1,12 @@
 "use client"
 
-import { useEffect, useState, useRef } from "react"
-import { useRouter, useSearchParams } from "next/navigation"
-import { Suspense } from "react"
-import Link from "next/link"
-import { Loader2, CheckCircle2, XCircle, AlertCircle } from "lucide-react"
+import { BrandLockup } from "@/components/dynamic-header-logo";
+import { CommerceRecoveryState } from "@/components/commerce-recovery-state";
 import { Button } from "@/components/ui/button"
+import { Loader2, CheckCircle2, XCircle, AlertCircle } from "lucide-react"
+import Link from "next/link"
+import { useRouter, useSearchParams } from "next/navigation"
+import { Suspense,useEffect,useRef,useState } from "react"
 
 type VerifyState = "verifying" | "success" | "failed" | "error"
 
@@ -44,13 +45,6 @@ function CallbackContent() {
           })
           setState("success")
 
-          // Trigger auto-verify for all pending DataMart orders in the background
-          fetch("/api/datamart/verify-all", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ maxOrders: 100 }),
-          }).catch(err => console.error("Auto-verify failed:", err))
-
           // Auto-redirect to success page after 2.5s
           setTimeout(() => {
             router.replace(`/checkout/success?tracking=${data.tracking_number}`)
@@ -71,14 +65,13 @@ function CallbackContent() {
   const trackingFromStorage =
     typeof window !== "undefined" ? sessionStorage.getItem("guest_tracking") : null
 
+  if (!reference) return <CommerceRecoveryState message="No payment reference was provided. Use your tracking number or contact support to check your order before paying again." />;
   return (
     <div className="min-h-screen bg-background flex flex-col">
       {/* Header */}
       <header className="border-b bg-card">
         <div className="max-w-2xl mx-auto px-4 py-3">
-          <Link href="/" className="font-bold text-xl text-foreground">
-            Topchart
-          </Link>
+          <Link href="/" className="font-bold text-xl text-foreground"><BrandLockup /></Link>
         </div>
       </header>
 
@@ -100,11 +93,11 @@ function CallbackContent() {
                   <div className="w-2 h-2 rounded-full bg-[color:var(--primary)] animate-pulse" />
                   <span>Verifying payment with Paystack</span>
                 </div>
-                <div className="flex items-center gap-2 text-muted-foreground opacity-50">
+                <div className="flex items-center gap-2 text-muted-foreground">
                   <div className="w-2 h-2 rounded-full bg-muted" />
                   <span>Processing your order</span>
                 </div>
-                <div className="flex items-center gap-2 text-muted-foreground opacity-50">
+                <div className="flex items-center gap-2 text-muted-foreground">
                   <div className="w-2 h-2 rounded-full bg-muted" />
                   <span>Sending confirmation email</span>
                 </div>
@@ -176,7 +169,7 @@ function CallbackContent() {
 
               <div className="flex gap-3">
                 <Button variant="outline" className="flex-1" asChild>
-                  <Link href="/checkout">Try Again</Link>
+                  <Link href="/track">Check order status</Link>
                 </Button>
                 {trackingFromStorage && (
                   <Button className="flex-1" asChild>
@@ -190,10 +183,8 @@ function CallbackContent() {
           <p className="text-xs text-muted-foreground">
             Need help?{" "}
             <a
-              href={`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "233000000000"}`}
+              href="/support"
               className="text-[color:var(--primary)] hover:underline"
-              target="_blank"
-              rel="noreferrer"
             >
               Contact us on WhatsApp
             </a>

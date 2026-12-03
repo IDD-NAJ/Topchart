@@ -1,3 +1,5 @@
+import { sql } from "@/lib/db";
+import { paymentMatchesTransaction } from "@/lib/payment-integrity";
 import {
   getGuestOrderByPaystackRef,
   updateGuestOrderPayment,
@@ -42,6 +44,8 @@ export async function processGuestOrderPayment(
     return { found: false };
   }
 
+  if (psData.reference !== reference || order.paystack_reference !== reference || !paymentMatchesTransaction({ amount: order.amount_ghs }, psData) || psData.customer?.email?.trim().toLowerCase() !== order.customer_email.trim().toLowerCase()) throw new Error("Guest payment does not match the stored order");
+
   // Already processed — do nothing (idempotent).
   if (order.payment_status === "success") {
     return {
@@ -71,14 +75,17 @@ export async function processGuestOrderPayment(
     };
   }
 
-  // Mark payment as succeeded.
-  await updateGuestOrderPayment(order.id, "success", {
-    status: psData.status,
-    gateway_response: psData.gateway_response,
-    paid_at: psData.paid_at,
-    channel: psData.channel,
-    amount: psData.amount,
-  });
+  const claimed = await sql`
+    UPDATE guest_orders SET payment_status = 'success', fulfillment_status = 'processing',
+      paystack_webhook_data = ${JSON.stringify({ status: psData.status, paid_at: psData.paid_at, channel: psData.channel, amount: psData.amount })}::jsonb,
+      updated_at = NOW()
+    WHERE id = ${order.id} AND payment_status <> 'success'
+    RETURNING id
+  `;
+  if (!claimed.length) {
+    const latest = await getGuestOrderByPaystackRef(reference);
+    return { found: true, tracking_number: order.tracking_number, payment_status: latest?.payment_status || "success", fulfillment_status: latest?.fulfillment_status || "processing", already_processed: true };
+  }
 
   // Attempt auto-fulfillment for data bundles when we have delivery details.
   if (order.product_type === "data_bundle") {

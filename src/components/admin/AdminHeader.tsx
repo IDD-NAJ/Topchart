@@ -1,13 +1,13 @@
 "use client"
 
-import React, { useState } from "react"
-import Link from "next/link"
-import { Shield, Users, LogOut, Menu, LayoutDashboard, Activity, ChevronRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
-import { cn } from "@/lib/utils"
-import { usePathname } from "next/navigation"
 import { useAuth } from "@/lib/auth-context"
+import { cn } from "@/lib/utils"
+import { Shield, Users, LogOut, Menu, LayoutDashboard, Activity, ChevronRight } from "lucide-react"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { useState } from "react"
 
 const adminNavItems = [
   { href: "/admin", label: "Overview", icon: Activity },

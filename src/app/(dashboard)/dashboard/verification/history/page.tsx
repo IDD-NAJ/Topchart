@@ -1,40 +1,39 @@
 "use client"
 
-import { useState, useEffect, useCallback, useMemo } from "react"
-import Link from "next/link"
-import Image from "next/image"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Card,CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Separator } from "@/components/ui/separator"
-import {
-  ArrowLeft,
-  Search,
-  Phone,
-  Clock,
-  CheckCircle2,
-  XCircle,
-  AlertCircle,
-  Copy,
-  Check,
-  ChevronDown,
-  ChevronUp,
-  Loader2,
-  MessageSquare,
-  RefreshCw,
-  Inbox,
-  PhoneCall,
-  TrendingUp,
-  Wallet,
-  Calendar,
-  Ban,
-  Flag,
-  Timer,
-} from "lucide-react"
-import { cn } from "@/lib/utils"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useToast } from "@/hooks/use-toast"
+import { cn } from "@/lib/utils"
+import {
+AlertCircle,
+ArrowLeft,
+Calendar,
+Check,
+CheckCircle2,
+ChevronDown,
+ChevronUp,
+Clock,
+Copy,
+Flag,
+Inbox,
+Loader2,
+MessageSquare,
+Phone,
+PhoneCall,
+RefreshCw,
+Search,
+Timer,
+TrendingUp,
+Wallet,
+XCircle
+} from "lucide-react"
+import Image from "next/image"
+import Link from "next/link"
+import { useState, useEffect, useCallback, useMemo } from "react"
 
 interface VerificationRecord {
   id: string
@@ -467,7 +466,7 @@ export default function VerificationHistoryPage() {
   const [error, setError] = useState<string | null>(null)
   const [filter, setFilter] = useState<FilterType>("all")
   const [searchQuery, setSearchQuery] = useState("")
-  const { toast } = useToast()
+  useToast()
 
   const fetchHistory = useCallback(async () => {
     setLoading(true)
@@ -541,11 +540,9 @@ export default function VerificationHistoryPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div className="flex items-center gap-3">
-          <Link href="/dashboard/verification">
-            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full shrink-0">
+          <Button asChild variant="ghost" size="icon" className="h-8 w-8 rounded-full shrink-0"><Link aria-label="Go back" href="/dashboard/verification">
               <ArrowLeft className="h-4 w-4" />
-            </Button>
-          </Link>
+            </Link></Button>
           <div className="min-w-0">
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight">Verification History</h1>
             <p className="text-sm text-muted-foreground mt-0.5">
@@ -558,12 +555,10 @@ export default function VerificationHistoryPage() {
             <RefreshCw className={cn("h-3.5 w-3.5", loading && "animate-spin")} />
             <span className="hidden sm:inline">Refresh</span>
           </Button>
-          <Link href="/dashboard/verification">
-            <Button size="sm" className="gap-2 bg-[color:var(--marketing-accent)] hover:bg-[color:var(--marketing-accent-hover)]">
+          <Button asChild size="sm" className="gap-2 bg-[color:var(--marketing-accent)] hover:bg-[color:var(--marketing-accent-hover)]"><Link href="/dashboard/verification">
               <PhoneCall className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Buy Number</span>
-            </Button>
-          </Link>
+            </Link></Button>
         </div>
       </div>
 
@@ -671,12 +666,10 @@ export default function VerificationHistoryPage() {
               </p>
             </div>
             {filter === "all" && !searchQuery && (
-              <Link href="/dashboard/verification">
-                <Button className="gap-2 bg-[color:var(--marketing-accent)] hover:bg-[color:var(--marketing-accent-hover)]">
+              <Button asChild className="gap-2 bg-[color:var(--marketing-accent)] hover:bg-[color:var(--marketing-accent-hover)]"><Link href="/dashboard/verification">
                   <PhoneCall className="h-4 w-4" />
                   Buy Your First Number
-                </Button>
-              </Link>
+                </Link></Button>
             )}
           </CardContent>
         </Card>

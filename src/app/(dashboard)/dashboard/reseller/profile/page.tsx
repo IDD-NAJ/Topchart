@@ -1,30 +1,27 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { toast } from "sonner";
 import {
-  Building2,
-  Phone,
-  Mail,
-  MapPin,
-  Link as LinkIcon,
-  Percent,
-  Wallet,
-  Save,
-  Loader2,
-  Copy,
-  ArrowLeft,
-  Shield,
-  Trophy,
-  CheckCircle,
-  Banknote
+ArrowLeft,
+Banknote,
+Building2,
+CheckCircle,
+Copy,
+Link as LinkIcon,
+Loader2,
+Percent,
+Save,
+Shield,
+Trophy,
+Wallet
 } from "lucide-react";
 import Link from "next/link";
+import { useState, useEffect } from "react";
+import { toast } from "sonner";
 
 interface ResellerProfile {
   id: string;
@@ -81,7 +78,7 @@ export default function ResellerProfilePage() {
       } else {
         toast.error(data.error || "Failed to load profile");
       }
-    } catch (error) {
+    } catch  {
       toast.error("Network error");
     } finally {
       setLoading(false);
@@ -109,7 +106,7 @@ export default function ResellerProfilePage() {
       } else {
         toast.error(data.error || "Failed to update profile");
       }
-    } catch (error) {
+    } catch  {
       toast.error("Network error");
     } finally {
       setSaving(false);
@@ -138,7 +135,7 @@ export default function ResellerProfilePage() {
       } else {
         toast.error(data.error || 'Failed to upload logo');
       }
-    } catch (error) {
+    } catch  {
       toast.error('Failed to upload logo');
     } finally {
       setUploadingLogo(false);
@@ -159,9 +156,7 @@ export default function ResellerProfilePage() {
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12">
             <p className="text-muted-foreground">No reseller profile found</p>
-            <Link href="/dashboard/reseller">
-              <Button className="mt-4">Back to Reseller Dashboard</Button>
-            </Link>
+            <Button asChild className="mt-4"><Link href="/dashboard/reseller">Back to Reseller Dashboard</Link></Button>
           </CardContent>
         </Card>
       </div>
@@ -173,11 +168,9 @@ export default function ResellerProfilePage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 sm:mb-8">
         <div className="flex items-center gap-4">
-          <Link href="/dashboard/reseller">
-            <Button variant="ghost" size="icon" className="border-slate-200 hover:bg-slate-100">
+          <Button asChild variant="ghost" size="icon" className="border-slate-200 hover:bg-slate-100"><Link aria-label="Go back" href="/dashboard/reseller">
               <ArrowLeft className="h-5 w-5" />
-            </Button>
-          </Link>
+            </Link></Button>
           <div>
             <h1 className="text-2xl sm:text-3xl font-semibold text-slate-900">Reseller Profile</h1>
             <p className="text-sm sm:text-base text-slate-600 mt-1">Manage your business information</p>
@@ -378,7 +371,7 @@ export default function ResellerProfilePage() {
                   <code className="flex-1 p-3 bg-slate-50 rounded-lg border border-slate-200 text-lg font-mono text-slate-900">
                     {profile.reseller_code}
                   </code>
-                  <Button
+                  <Button aria-label="Copy to clipboard"
                     size="icon"
                     variant="outline"
                     className="border-slate-300 hover:bg-slate-100"
@@ -590,8 +583,8 @@ export default function ResellerProfilePage() {
                   </div>
                 </div>
                 {profile.kyc_status !== 'verified' && (
-                  <Button size="sm" className="bg-slate-900 text-white hover:bg-slate-800">
-                    Complete KYC
+                  <Button size="sm" onClick={() => window.location.assign("/dashboard/tickets/new?category=Account%20%26%20Security")} className="bg-slate-900 text-white hover:bg-slate-800">
+                    Request KYC verification
                   </Button>
                 )}
               </div>
@@ -624,7 +617,7 @@ export default function ResellerProfilePage() {
                     <p className="text-xs text-slate-500">Based on your account security settings</p>
                   </div>
                 </div>
-                <Button size="sm" variant="outline" className="border-slate-300 text-slate-700 hover:bg-slate-100">
+                <Button size="sm" variant="outline" onClick={() => window.location.assign("/dashboard/reseller/security")} className="border-slate-300 text-slate-700 hover:bg-slate-100">
                   Improve Security
                 </Button>
               </div>

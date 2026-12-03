@@ -16,8 +16,8 @@ export function TawkChat() {
   const hasValidConfig = Boolean(
     propertyId &&
     widgetId &&
-    propertyId !== "your-tawk-property-id" &&
-    widgetId !== "your-tawk-widget-id"
+    /^[a-f0-9]{24}$/.test(propertyId) &&
+    /^[a-zA-Z0-9]+$/.test(widgetId)
   )
   const isAdminRoute = pathname?.startsWith("/admin")
 
