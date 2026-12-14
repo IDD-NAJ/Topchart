@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
     const { amount } = body;
 
     // Validate amount
-    if (!amount || typeof amount !== "number" || amount < 10) {
+    if (!amount || typeof amount !== "number" || !Number.isFinite(amount) || Math.abs(amount * 100 - Math.round(amount * 100)) > 0.000001 || amount < 10) {
       return NextResponse.json(
         { success: false, error: "Invalid amount - minimum is GH₵10" },
         { status: 400 }
@@ -77,7 +77,7 @@ export async function POST(request: NextRequest) {
     const amountInPesewas = Math.round(chargeAmount * 100);
 
     // Get the callback URL
-    const baseUrl = request.headers.get("origin") || request.nextUrl.origin || process.env.NEXT_PUBLIC_APP_URL || "";
+    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin;
     const callbackUrl = baseUrl ? `${baseUrl}/dashboard?payment=callback&reference=${reference}` : undefined;
 
     // Create pending transaction in database
