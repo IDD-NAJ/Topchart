@@ -1,4 +1,6 @@
-"use server";
+import "server-only";
+
+// Authentication and wallet helpers are internal server functions, not public Server Actions.
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -451,6 +453,9 @@ export async function updateWalletBalance(
   amount: number,
   operation: "add" | "subtract"
 ): Promise<{ success: boolean; newBalance?: number; error?: string }> {
+  if (!Number.isFinite(amount) || amount <= 0 || (operation !== "add" && operation !== "subtract")) {
+    return { success: false, error: "Invalid wallet operation" };
+  }
   try {
     const result = await (operation === "add"
       ? sql`
@@ -462,7 +467,7 @@ export async function updateWalletBalance(
       : sql`
         UPDATE users
         SET wallet_balance = wallet_balance - ${amount}
-        WHERE id = ${userId}
+        WHERE id = ${userId} AND wallet_balance >= ${amount}
         RETURNING wallet_balance
       `);
 
