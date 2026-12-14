@@ -119,7 +119,8 @@ export function ResponsiveMedia({
 }: ResponsiveMediaProps) {
   const [hasError, setHasError] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
-  const [isInView, setIsInView] = useState(loadingPriority === "eager" || priority);
+  const [isInView, setIsInView] = useState(false);
+  const [hasEnteredView, setHasEnteredView] = useState(loadingPriority === "eager" || priority);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(reducedMotion ?? false);
   
   const containerRef = useRef<HTMLDivElement>(null);
@@ -144,37 +145,31 @@ export function ResponsiveMedia({
 
   // Intersection observer for lazy loading
   useEffect(() => {
-    if (loadingPriority === "eager" || priority || isInView) return;
-    
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsInView(true);
-          observer.disconnect();
-        }
-      },
-      { threshold, rootMargin: "50px" }
-    );
-
-    if (containerRef.current) {
-      observer.observe(containerRef.current);
+    if (typeof IntersectionObserver === "undefined") {
+      setIsInView(true);
+      setHasEnteredView(true);
+      return;
     }
-
+    const observer = new IntersectionObserver(([entry]) => {
+      setIsInView(entry.isIntersecting);
+      if (entry.isIntersecting) setHasEnteredView(true);
+    }, { threshold, rootMargin: "0px" });
+    if (containerRef.current) observer.observe(containerRef.current);
     return () => observer.disconnect();
-  }, [loadingPriority, priority, threshold, isInView]);
+  }, [threshold]);
 
   // Handle video autoplay when in view
   useEffect(() => {
-    if (type !== "video" || !videoRef.current || prefersReducedMotion) return;
+    if (type !== "video" || !videoRef.current || !autoPlay) return;
     
-    if (isInView && autoPlay && muted) {
+    if (isInView && muted && !prefersReducedMotion) {
       videoRef.current.play().catch(() => {
         // Autoplay failed, likely due to browser policy
       });
-    } else if (!isInView && videoRef.current) {
+    } else {
       videoRef.current.pause();
     }
-  }, [isInView, type, autoPlay, muted, prefersReducedMotion]);
+  }, [isInView, hasEnteredView, type, autoPlay, muted, prefersReducedMotion]);
 
   const handleError = useCallback(() => {
     setHasError(true);
@@ -206,7 +201,7 @@ export function ResponsiveMedia({
         className={cn("relative overflow-hidden", containerClassName)}
         style={containerStyles}
       >
-        {isInView && (
+        {hasEnteredView && (
           <Image
             src={poster}
             alt={alt}
@@ -235,17 +230,18 @@ export function ResponsiveMedia({
         className={cn("relative overflow-hidden", containerClassName)}
         style={containerStyles}
       >
-        {isInView ? (
+        {hasEnteredView ? (
           <>
             <video
               ref={videoRef}
               src={displaySrc}
               poster={poster}
-              autoPlay={autoPlay && !prefersReducedMotion}
+              autoPlay={autoPlay && isInView && !prefersReducedMotion}
               loop={loop}
               muted={muted}
               playsInline={playsInline}
               controls={controls}
+              aria-label={alt}
               preload={preload}
               className={cn(
                 "w-full h-full object-cover transition-opacity duration-300",
@@ -278,7 +274,7 @@ export function ResponsiveMedia({
       className={cn("relative overflow-hidden", containerClassName)}
       style={containerStyles}
     >
-      {isInView ? (
+      {hasEnteredView ? (
         <Image
           src={displaySrc}
           alt={alt}
@@ -308,7 +304,7 @@ export function ResponsiveMedia({
       )}
       
       {/* Loading state */}
-      {isInView && !isLoaded && (
+      {hasEnteredView && !isLoaded && (
         <div className="absolute inset-0 bg-muted animate-pulse" />
       )}
     </div>
