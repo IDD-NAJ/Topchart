@@ -391,9 +391,10 @@ export default function HomeClient({ initialMedia }: { initialMedia: any[] }) {
 
   return (
     <PageTransition className="min-h-screen flex flex-col bg-[color:var(--marketing-cream)]">
+      <a href="#home-content" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[100] focus:bg-white focus:p-3 focus:text-slate-900">Skip to content</a>
       <Header />
 
-      <main className="flex-1 pt-[72px]">
+      <main id="home-content" tabIndex={-1} className="flex-1 pt-[72px]">
         <section
           className="relative overflow-hidden px-4 pb-32 pt-20 sm:px-6 sm:pb-40 sm:pt-28 lg:pt-36 selection:bg-primary/30 selection:text-white flex min-h-[85vh] flex-col items-center justify-center bg-[#0d1627]"
         >
@@ -426,14 +427,14 @@ export default function HomeClient({ initialMedia }: { initialMedia: any[] }) {
           <div className="relative z-[2] mx-auto flex max-w-4xl flex-col items-center text-center">
 
             <motion.h1
-              initial={{ opacity: 0, y: 30, scale: 0.95 }}
+              initial={false}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-              className="font-serif text-balance text-5xl leading-[1.1] tracking-tight text-white sm:text-6xl lg:text-[5.5rem]"
+              className="font-serif text-balance text-4xl leading-[1.1] tracking-tight text-white sm:text-6xl lg:text-[5.5rem]"
             >
              Complete <br className="hidden md:block" />
               <motion.span
-                initial={{ opacity: 0, x: -20 }}
+                initial={false}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.8, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
                 className="text-sky-200 inline-block"

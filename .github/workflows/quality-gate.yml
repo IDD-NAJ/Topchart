@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
@@ -19,13 +21,21 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
           cache: npm
-      - run: npm ci --legacy-peer-deps
-      - run: npx tsc --noEmit
-      - run: npm run lint
-      - run: npm test -- --runInBand
-      - run: npm run build
-      - run: npm audit --omit=dev --audit-level=high
+      - id: install
+        run: npm ci --legacy-peer-deps
+      - if: always() && steps.install.outcome == 'success'
+        run: npx tsc --noEmit
+      - if: always() && steps.install.outcome == 'success'
+        run: npm run lint
+      - if: always() && steps.install.outcome == 'success'
+        run: npm test -- --runInBand
+      - if: always() && steps.install.outcome == 'success'
+        run: npm run build
+      - if: always() && steps.install.outcome == 'success'
+        run: npm audit --omit=dev --audit-level=high

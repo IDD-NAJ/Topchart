@@ -43,3 +43,26 @@ test("offscreen media and support chat do not silently consume resources", () =>
   assert.doesNotMatch(chat, /window\.onerror\s*=/);
   assert.doesNotMatch(chat, /setAttributes/);
 });
+
+
+test("administrator status APIs reject failed authorization", () => {
+  const src = read("src/app/api/admin/service-status/route.ts");
+  assert.equal((src.match(/if \(!admin\.ok\)/g) || []).length, 3);
+  assert.doesNotMatch(src, /admin\.id\b/);
+  assert.match(src, /admin\.userId/);
+});
+test("wallet deposits require stored amount and currency validation", () => {
+  for (const path of ["src/app/api/payments/verify/route.ts", "src/app/api/payments/webhook/route.ts"]) {
+    const src = read(path);
+    assert.match(src, /expectedAmount/);
+    assert.match(src, /Number\.isSafeInteger/);
+    assert.match(src, /currency/);
+    assert.match(src, /status != 'success'/);
+  }
+  assert.match(read("src/lib/paystack-utils.ts"), /timingSafeEqual/);
+});
+test("service pages and sitemap share their canonical registry", () => {
+  assert.match(read("src/app/[slug]/page.tsx"), /serviceLandingPages/);
+  assert.match(read("src/app/sitemap.ts"), /serviceLandingSlugs/);
+  assert.match(read("src/app/[slug]/page.tsx"), /service\.question/);
+});
