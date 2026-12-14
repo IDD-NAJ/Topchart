@@ -7,7 +7,7 @@ import { validateRequest, formatZodError, registerSchema } from "@/lib/validatio
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const rateLimitedPOST = withRateLimit({ type: "public" })(POST);
+const rateLimitedPOST = withRateLimit({ type: "public", maxRequests: 5, windowMs: 60_000 })(POST);
 
 async function POST(request: NextRequest) {
   try {
@@ -57,6 +57,7 @@ async function POST(request: NextRequest) {
           path: "/",
         });
       }
+      response.headers.set("Cache-Control", "no-store");
       return response;
     } else {
       return NextResponse.json(
