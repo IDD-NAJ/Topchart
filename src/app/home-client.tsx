@@ -35,7 +35,6 @@ import {
 } from "lucide-react"
 import { motion } from "framer-motion"
 import { ScrollReveal, StaggerReveal, StaggerRevealItem, PageTransition } from "@/components/animations"
-import { TestimonialCarousel, type Testimonial } from "@/components/marketing/testimonial-carousel"
 
 const SERVICES = [
   {
@@ -83,7 +82,7 @@ const SERVICES = [
   {
     icon: CreditCard,
     title: "Pay Bills",
-    description: "Electricity, TV, water & internet bill payments in .",
+    description: "Electricity, TV, water and internet bill payments in Ghana.",
     href: "/dashboard/bills",
     label: "Pay now",
   },
@@ -98,7 +97,7 @@ const SERVICES = [
 
 const FAQS = [
   {
-    q: "How fast is airtime ana dirtime and data delivery?",
+    q: "How fast is airtime and data delivery?",
     a: "Most orders complete within seconds. Network congestion may occasionally add a short delay.",
   },
   {
@@ -111,36 +110,6 @@ const FAQS = [
   },
 ]
 
-const TESTIMONIALS: Testimonial[] = [
-  {
-    brand: "North Ridge Fintech",
-    quote:
-      "Topchart cut our recharge turnaround to seconds. Wallet funding and reporting are exactly what we needed for ops.",
-    name: "Kwame A.",
-    role: "Head of Operations",
-  },
-  {
-    brand: "Campus Hub GH",
-    quote:
-      "We sell data ad  airtimitime to students daily. Reliability and the reseller tools have been excellent.",
-    name: "Ama O.",
-    role: "Product Lead",
-  },
-  {
-    brand: "VerifyPro Labs",
-    quote:
-      "Verification numbers for QA saved us from juggling personal SIMs. Support is responsive.",
-    name: "Kofi M.",
-    role: "Engineering Manager",
-  },
-  {
-    brand: "Retail Collective",
-    quote:
-      "Airrime tndiaatadata in one dashboard simplified payouts for our field teams.",
-    name: "Esi T.",
-    role: "Finance Director",
-  },
-]
 
 type NetworkLogoConfig = {
   key: string
@@ -480,7 +449,7 @@ export default function HomeClient({ initialMedia }: { initialMedia: any[] }) {
               transition={{ duration: 0.6, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
               className="mt-6 max-w-2xl text-[15px] sm:text-base leading-relaxed text-[#8a9ba8]"
             >
-              Airtime, dirtime, data bundles, verification numbers, exam results, and a full reseller programme — all in one secure platform.
+              Airtime, data bundles, verification numbers, exam results, and a full reseller programme — all in one secure platform.
             </motion.p>
 
             <motion.div
@@ -803,11 +772,9 @@ export default function HomeClient({ initialMedia }: { initialMedia: any[] }) {
               amount={0.2}
               className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
             >
-              <h2 className="text-3xl font-extrabold tracking-tight text-neutral-900 sm:text-4xl">
-                What people are saying
-              </h2>
+              <h2 className="text-3xl font-extrabold tracking-tight text-neutral-900 sm:text-4xl">Get help when you need it</h2>
             </ScrollReveal>
-            <TestimonialCarousel items={TESTIMONIALS} />
+            <p className="max-w-2xl text-base leading-relaxed text-neutral-700">Have questions about an order, a payment or a reseller account? Use our website support chat for assistance.</p>
           </div>
         </section>
 
