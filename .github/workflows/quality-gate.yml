@@ -1,0 +1,41 @@
+name: Topchart quality gate
+on:
+  pull_request:
+    branches: [main2, master]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-regressions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: node --test scripts/quality-regression.cjs
+  build-and-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - id: install
+        run: npm ci --legacy-peer-deps
+      - if: always() && steps.install.outcome == 'success'
+        run: npx tsc --noEmit
+      - if: always() && steps.install.outcome == 'success'
+        run: npm run lint
+      - if: always() && steps.install.outcome == 'success'
+        run: npm test -- --runInBand
+      - if: always() && steps.install.outcome == 'success'
+        run: npm run build
+      - if: always() && steps.install.outcome == 'success'
+        run: npm audit --omit=dev --audit-level=high

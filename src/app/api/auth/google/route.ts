@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getGoogleAuthEnv } from "@/lib/env";
+import { randomBytes } from "node:crypto";
+import { shouldUseSecureCookies } from "@/lib/utils";
 
 export const runtime = "nodejs";
 
@@ -22,7 +24,12 @@ export async function GET(request: NextRequest) {
     authUrl.searchParams.append("access_type", "online");
     authUrl.searchParams.append("prompt", "select_account");
 
-    return NextResponse.redirect(authUrl.toString());
+    const state = randomBytes(32).toString("hex");
+    authUrl.searchParams.set("state", state);
+    const response = NextResponse.redirect(authUrl.toString());
+    response.cookies.set("topchart_oauth_state", state, { httpOnly: true, secure: shouldUseSecureCookies(), sameSite: "lax", path: "/api/auth/google", maxAge: 600 });
+    response.headers.set("Cache-Control", "no-store");
+    return response;
   } catch (error) {
     console.error("Google Auth error:", error);
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });

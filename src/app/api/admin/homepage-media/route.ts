@@ -65,6 +65,12 @@ export async function POST(request: Request) {
 
     console.log("[UPLOAD] Received request", { requestId, sectionKey, assetType, storageSource, fileSize: file instanceof File ? file.size : 'not a file', fileType: file instanceof File ? file.type : 'unknown' });
 
+    if (storageSource !== 'local' && storageSource !== 'supabase') {
+      return NextResponse.json({ success: false, error: 'Invalid storage source' }, { status: 400 });
+    }
+    if (!Number.isFinite(priority)) {
+      return NextResponse.json({ success: false, error: 'Invalid priority' }, { status: 400 });
+    }
     if (!sectionKey) {
       return NextResponse.json({ success: false, error: "section_key is required" }, { status: 400 });
     }
@@ -77,7 +83,7 @@ export async function POST(request: Request) {
 
     const uploadStartTime = Date.now();
     const uploaded = await Promise.race([
-      uploadMedia(file, inferSectionFromSlotKey(sectionKey), storageSource),
+      uploadMedia(file, inferSectionFromSlotKey(sectionKey), { source: storageSource }),
       new Promise<never>((_, reject) => 
         setTimeout(() => reject(new Error("Upload timeout")), 60000)
       )
@@ -108,6 +114,6 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: "Upload timed out. Please try again with a smaller file." }, { status: 504 });
     }
     
-    return NextResponse.json({ success: false, error: err?.message || "Failed to upload homepage media" }, { status: 500 });
+    return NextResponse.json({ success: false, error: "Failed to upload homepage media" }, { status: 500 });
   }
 }

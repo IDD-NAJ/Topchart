@@ -35,7 +35,6 @@ import {
 } from "lucide-react"
 import { motion } from "framer-motion"
 import { ScrollReveal, StaggerReveal, StaggerRevealItem, PageTransition } from "@/components/animations"
-import { TestimonialCarousel, type Testimonial } from "@/components/marketing/testimonial-carousel"
 
 const SERVICES = [
   {
@@ -83,7 +82,7 @@ const SERVICES = [
   {
     icon: CreditCard,
     title: "Pay Bills",
-    description: "Electricity, TV, water & internet bill payments in .",
+    description: "Electricity, TV, water and internet bill payments in Ghana.",
     href: "/dashboard/bills",
     label: "Pay now",
   },
@@ -98,7 +97,7 @@ const SERVICES = [
 
 const FAQS = [
   {
-    q: "How fast is airtime ana dirtime and data delivery?",
+    q: "How fast is airtime and data delivery?",
     a: "Most orders complete within seconds. Network congestion may occasionally add a short delay.",
   },
   {
@@ -111,36 +110,6 @@ const FAQS = [
   },
 ]
 
-const TESTIMONIALS: Testimonial[] = [
-  {
-    brand: "North Ridge Fintech",
-    quote:
-      "Topchart cut our recharge turnaround to seconds. Wallet funding and reporting are exactly what we needed for ops.",
-    name: "Kwame A.",
-    role: "Head of Operations",
-  },
-  {
-    brand: "Campus Hub GH",
-    quote:
-      "We sell data ad  airtimitime to students daily. Reliability and the reseller tools have been excellent.",
-    name: "Ama O.",
-    role: "Product Lead",
-  },
-  {
-    brand: "VerifyPro Labs",
-    quote:
-      "Verification numbers for QA saved us from juggling personal SIMs. Support is responsive.",
-    name: "Kofi M.",
-    role: "Engineering Manager",
-  },
-  {
-    brand: "Retail Collective",
-    quote:
-      "Airrime tndiaatadata in one dashboard simplified payouts for our field teams.",
-    name: "Esi T.",
-    role: "Finance Director",
-  },
-]
 
 type NetworkLogoConfig = {
   key: string
@@ -422,9 +391,10 @@ export default function HomeClient({ initialMedia }: { initialMedia: any[] }) {
 
   return (
     <PageTransition className="min-h-screen flex flex-col bg-[color:var(--marketing-cream)]">
+      <a href="#home-content" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[100] focus:bg-white focus:p-3 focus:text-slate-900">Skip to content</a>
       <Header />
 
-      <main className="flex-1 pt-[72px]">
+      <main id="home-content" tabIndex={-1} className="flex-1 pt-[72px]">
         <section
           className="relative overflow-hidden px-4 pb-32 pt-20 sm:px-6 sm:pb-40 sm:pt-28 lg:pt-36 selection:bg-primary/30 selection:text-white flex min-h-[85vh] flex-col items-center justify-center bg-[#0d1627]"
         >
@@ -457,14 +427,14 @@ export default function HomeClient({ initialMedia }: { initialMedia: any[] }) {
           <div className="relative z-[2] mx-auto flex max-w-4xl flex-col items-center text-center">
 
             <motion.h1
-              initial={{ opacity: 0, y: 30, scale: 0.95 }}
+              initial={false}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-              className="font-serif text-balance text-5xl leading-[1.1] tracking-tight text-white sm:text-6xl lg:text-[5.5rem]"
+              className="font-serif text-balance text-4xl leading-[1.1] tracking-tight text-white sm:text-6xl lg:text-[5.5rem]"
             >
              Complete <br className="hidden md:block" />
               <motion.span
-                initial={{ opacity: 0, x: -20 }}
+                initial={false}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.8, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
                 className="text-sky-200 inline-block"
@@ -480,7 +450,7 @@ export default function HomeClient({ initialMedia }: { initialMedia: any[] }) {
               transition={{ duration: 0.6, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
               className="mt-6 max-w-2xl text-[15px] sm:text-base leading-relaxed text-[#8a9ba8]"
             >
-              Airtime, dirtime, data bundles, verification numbers, exam results, and a full reseller programme — all in one secure platform.
+              Airtime, data bundles, verification numbers, exam results, and a full reseller programme — all in one secure platform.
             </motion.p>
 
             <motion.div
@@ -803,11 +773,9 @@ export default function HomeClient({ initialMedia }: { initialMedia: any[] }) {
               amount={0.2}
               className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
             >
-              <h2 className="text-3xl font-extrabold tracking-tight text-neutral-900 sm:text-4xl">
-                What people are saying
-              </h2>
+              <h2 className="text-3xl font-extrabold tracking-tight text-neutral-900 sm:text-4xl">Get help when you need it</h2>
             </ScrollReveal>
-            <TestimonialCarousel items={TESTIMONIALS} />
+            <p className="max-w-2xl text-base leading-relaxed text-neutral-700">Have questions about an order, a payment or a reseller account? Use our website support chat for assistance.</p>
           </div>
         </section>
 

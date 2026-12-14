@@ -4,6 +4,7 @@ import { Analytics } from '@vercel/analytics/next'
 import { AuthProvider } from '@/lib/auth-context'
 import { PreloadWrapper } from '@/components/preload-wrapper'
 import { TawkChat } from '@/components/tawk-chat'
+import { JsonLd } from '@/components/seo/json-ld'
 import '@fontsource-variable/inter'
 import '@fontsource/dm-serif-display'
 import './globals.css'
@@ -57,49 +58,6 @@ export const metadata: Metadata = {
     description: 'Complete digital services platform — data, verification numbers, exam results, and reseller programme.',
     images: ['/og-image.png'],
   },
-  other: {
-    'script:ld+json': JSON.stringify([
-      {
-        '@context': 'https://schema.org',
-        '@type': 'Organization',
-        name: 'Topchart',
-        alternateName: 'Topchart Ghana',
-        url: 'https://topchart.store',
-        logo: 'https://topchart.store/logo.svg',
-        description: 'Ghana\'s digital services platform for data bundles, verification numbers, result checkers, and reseller services.',
-        contactPoint: [
-          {
-            '@type': 'ContactPoint',
-            telephone: '+233-20-000-0000',
-            contactType: 'customer service',
-            areaServed: 'GH',
-            availableLanguage: 'English',
-          },
-        ],
-        address: {
-          '@type': 'PostalAddress',
-          addressLocality: 'Accra',
-          addressCountry: 'GH',
-          streetAddress: 'East Legon',
-        },
-        sameAs: [
-          'https://twitter.com/topchartgh',
-          'https://linkedin.com/company/topchartgh',
-        ],
-      },
-      {
-        '@context': 'https://schema.org',
-        '@type': 'WebSite',
-        url: 'https://topchart.store',
-        name: 'Topchart',
-        potentialAction: {
-          '@type': 'SearchAction',
-          target: 'https://topchart.store/search?q={search_term_string}',
-          'query-input': 'required name=search_term_string'
-        }
-      }
-    ]),
-  },
   icons: {
     icon: [
       {
@@ -128,8 +86,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  themeColor: '#146EF5',
+  themeColor: '#F38F20',
 }
 
 export default function RootLayout({
@@ -140,6 +97,8 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth">
       <body className="font-sans antialiased">
+        <JsonLd data={{ "@context": "https://schema.org", "@type": "Organization", name: "Topchart", url: "https://topchart.store", logo: "https://topchart.store/logo.svg" }} />
+        <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: "Topchart", url: "https://topchart.store" }} />
         <AuthProvider>
           <PreloadWrapper>
             {children}

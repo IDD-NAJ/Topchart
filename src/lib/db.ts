@@ -74,12 +74,9 @@ function logDbError(operation: string, error: unknown, attempt: number, duration
     attempt,
     durationMs,
     code: err?.code || "UNKNOWN",
-    message: err?.message || "No error message",
     name: err?.name || "Error",
-    stack: err?.stack?.substring(0, 500),
     cause: err?.cause ? {
       code: err.cause?.code,
-      message: err.cause?.message,
     } : undefined,
     retryable: isRetryableDbError(error),
   };
@@ -253,7 +250,7 @@ async function queryWithTimeout<T>(pool: Pool, queryText: string, values: unknow
   }
 }
 
-function sql(strings: TemplateStringsArray, ...values: unknown[]): Promise<any[]> {
+function sql<T extends any[] = any[]>(strings: TemplateStringsArray, ...values: unknown[]): Promise<T> {
   const queryPreview = strings[0].substring(0, 50).replace(/\s+/g, ' ').trim();
   return withRetry(async () => {
     let queryText = strings[0];
@@ -262,8 +259,8 @@ function sql(strings: TemplateStringsArray, ...values: unknown[]): Promise<any[]
     }
     const pool = getPool();
     const { rows } = await queryWithTimeout(pool, queryText, values, QUERY_TIMEOUT_MS);
-    return rows;
-  }, `sql:${queryPreview}`, 4, 1000);
+    return rows as T;
+  }, `sql:${queryPreview}`, /^\s*SELECT\b/i.test(strings[0]) ? 4 : 0, 1000);
 }
 
 async function sqlUnsafe(queryText: string, params?: unknown[]): Promise<unknown[]> {
@@ -272,7 +269,7 @@ async function sqlUnsafe(queryText: string, params?: unknown[]): Promise<unknown
     const pool = getPool();
     const { rows } = await queryWithTimeout(pool, queryText, params || [], QUERY_TIMEOUT_MS);
     return rows;
-  }, `sqlUnsafe:${queryPreview}`, 4, 1000);
+  }, `sqlUnsafe:${queryPreview}`, /^\s*SELECT\b/i.test(queryText) ? 4 : 0, 1000);
 }
 
 export function isPgMissingRelation(error: unknown): boolean {

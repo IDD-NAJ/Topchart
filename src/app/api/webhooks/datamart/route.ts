@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { sql, withTransaction } from "@/lib/db";
 import { logServiceEvent } from "@/lib/api-utils";
@@ -7,7 +8,6 @@ export const dynamic = "force-dynamic";
 
 function verifySignature(body: string, signature: string, secret: string): boolean {
   try {
-    const crypto = require("crypto");
     const expected = crypto
       .createHmac("sha256", secret)
       .update(body)

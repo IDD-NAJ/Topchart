@@ -1,4 +1,3 @@
-const { neon } = require('@neondatabase/serverless');
 const fs = require('fs');
 const path = require('path');
 
@@ -35,7 +34,6 @@ async function checkAdminPage() {
     process.exit(1);
   }
 
-  const sql = neon(DATABASE_URL);
   
   try {
     console.log('🔍 Checking admin page existence...');

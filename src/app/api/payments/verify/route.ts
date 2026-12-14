@@ -154,7 +154,7 @@ export async function GET(request: NextRequest) {
 
     // Check if transaction exists and belongs to user
     const existingTx = await sql`
-      SELECT id, status, amount, user_id, type, metadata
+      SELECT id, status, amount, user_id, type, metadata, currency, fees
       FROM transactions
       WHERE reference = ${reference}
     `;
@@ -222,6 +222,10 @@ export async function GET(request: NextRequest) {
       });
     }
 
+    if (txType !== "deposit") {
+      return NextResponse.json({ success: false, error: "Unsupported payment type" }, { status: 400 });
+    }
+
     if (transaction.status === "success") {
       return NextResponse.json({
         success: true,
@@ -248,7 +252,11 @@ export async function GET(request: NextRequest) {
     const paystackStatus = paystackData.status;
 
     if (paystackStatus === "success") {
-      const paidAmount = paystackData.amount / 100;
+      const expectedAmount = Math.round(Number(txMetadata.charge_amount ?? (Number(transaction.amount) + Number(transaction.fees ?? 0))) * 100);
+      if (paystackData.reference !== reference || paystackData.currency !== (transaction.currency || "GHS") || !Number.isSafeInteger(paystackData.amount) || !Number.isSafeInteger(expectedAmount) || expectedAmount <= 0 || paystackData.amount !== expectedAmount) {
+        return NextResponse.json({ success: false, error: "Payment details do not match the order" }, { status: 400 });
+      }
+      const paidAmount = Number(transaction.amount);
       
       // Update transaction and credit wallet in a single operation
       // Note: We use user_id instead of userId, and wallet_balance directly in users table
@@ -309,7 +317,7 @@ export async function GET(request: NextRequest) {
               paystack_status: paystackStatus,
               gateway_response: paystackData.gateway_response,
             })}::jsonb
-        WHERE reference = ${reference}
+        WHERE reference = ${reference} AND status != 'success'
       `;
 
       return NextResponse.json({

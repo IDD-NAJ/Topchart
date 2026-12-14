@@ -1,177 +1,82 @@
-import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
+import Link from 'next/link'
+import { notFound, permanentRedirect } from 'next/navigation'
 import { Header } from '@/components/header'
 import { Footer } from '@/components/footer'
 import { JsonLd } from '@/components/seo/json-ld'
+import { serviceLandingPages, serviceLandingSlugs, isServiceLandingSlug } from '@/lib/seo/service-landings'
 
-type Props = {
-  params: Promise<{ slug: string }>
+type Props = { params: Promise<{ slug: string }> }
+
+export function generateStaticParams() {
+  return serviceLandingSlugs.map(slug => ({ slug }))
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  
-  const isProgrammatic = slug.startsWith('buy-') || slug.startsWith('pay-') || slug.startsWith('instant-') || slug.startsWith('cheap-') || slug.startsWith('fast-') || slug.startsWith('secure-') || slug.startsWith('virtual-') || slug.startsWith('dstv-') || slug.startsWith('vodafone-') || slug.startsWith('airtel-')
-  
-  if (!isProgrammatic) {
-    return {}
-  }
-
-  const titleFormat = `${slug.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')} - Instant & Secure | Topchart Ghana`
-  const description = `Get the best deals on ${slug.replace(/-/g, ' ')}. Fast, secure, and reliable digital services platform in Ghana with an active API available.`
-
+  if (!isServiceLandingSlug(slug)) return { robots: { index: false, follow: false } }
+  const service = serviceLandingPages[slug]
   return {
-    title: titleFormat,
-    description: description,
-    alternates: {
-      canonical: `/${slug}`,
-    },
-    openGraph: {
-      title: titleFormat,
-      description: description,
-      url: `https://topchart.store/${slug}`,
-    }
+    title: service.title,
+    description: service.description,
+    alternates: { canonical: '/' + slug },
+    openGraph: { title: service.title, description: service.description, url: 'https://topchart.store/' + slug },
   }
 }
 
 export default async function ProgrammaticPage({ params }: Props) {
   const { slug } = await params
-
-  // Verify slug format to avoid catching random invalid paths
-  const isProgrammatic = slug.startsWith('buy-') || slug.startsWith('pay-') || slug.startsWith('instant-') || slug.startsWith('cheap-') || slug.startsWith('fast-') || slug.startsWith('secure-') || slug.startsWith('virtual-') || slug.startsWith('dstv-') || slug.startsWith('vodafone-') || slug.startsWith('airtel-')
-
-  if (!isProgrammatic) {
+  if (!isServiceLandingSlug(slug)) {
+    const original = slug.replace(/^(instant|cheap|fast|secure)-/, '')
+    if (isServiceLandingSlug(original)) permanentRedirect('/' + original)
     notFound()
   }
-
-  const formattedTitle = slug.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')
-
-  const productSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: formattedTitle,
-    description: `Instant and secure digital services platform providing ${formattedTitle}.`,
-    brand: {
-      '@type': 'Brand',
-      name: 'Topchart'
-    },
-    offers: {
-      '@type': 'AggregateOffer',
-      priceCurrency: 'GHS',
-      lowPrice: '5.00',
-      highPrice: '500.00',
-      offerCount: '10'
-    }
-  }
-
-  const breadcrumbSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      {
-        '@type': 'ListItem',
-        position: 1,
-        name: 'Home',
-        item: 'https://topchart.store'
-      },
-      {
-        '@type': 'ListItem',
-        position: 2,
-        name: formattedTitle,
-        item: `https://topchart.store/${slug}`
-      }
-    ]
-  }
-
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: [
-      {
-        '@type': 'Question',
-        name: `How to ${slug.replace(/-/g, ' ')}?`,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: `You can instantly ${slug.replace(/-/g, ' ')} directly on our dashboard. Simply create an account, open the relevant top-up or payment section, enter your details, and checkout via Mobile Money or API.`
-        }
-      },
-      {
-        '@type': 'Question',
-        name: `Is the delivery for ${formattedTitle} instant?`,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: `Yes! Our platform processes your request within seconds.`
-        }
-      }
-    ]
-  }
-
+  const service = serviceLandingPages[slug]
+  const related = serviceLandingSlugs.filter(key => key !== slug && serviceLandingPages[key].href === service.href).slice(0, 3)
   return (
-    <div className="min-h-screen flex flex-col bg-white">
+    <div className="min-h-screen flex flex-col bg-white text-slate-900">
+      <a href="#service-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:bg-white focus:p-3">Skip to content</a>
       <Header />
-      <JsonLd data={productSchema} />
-      <JsonLd data={breadcrumbSchema} />
-      <JsonLd data={faqSchema} />
-
-      <main className="flex-1 pt-[72px]">
-        {/* HERO SECTION */}
-        <section className="bg-[#0d1627] text-white py-20 px-6">
-          <div className="max-w-4xl mx-auto text-center">
-            <h1 className="text-4xl md:text-6xl font-bold mb-6 text-balance">
-              {formattedTitle}
-            </h1>
-            <p className="text-lg text-white/70 max-w-2xl mx-auto">
-              Looking for fast, cheap, and secure <strong>{slug.replace(/-/g, ' ')}</strong>? You are in the right place. Log in or connect to our API to get started in seconds.
-            </p>
-            <div className="mt-8">
-              <a href="/register" className="inline-block bg-primary text-white font-semibold py-3 px-8 rounded-full shadow-lg hover:shadow-xl transition-all hover:scale-105">
-                Get Started Instantly
-              </a>
+      <JsonLd data={{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://topchart.store' },
+        { '@type': 'ListItem', position: 2, name: service.title, item: 'https://topchart.store/' + slug },
+      ] }} />
+      <JsonLd data={{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: [
+        { '@type': 'Question', name: service.question, acceptedAnswer: { '@type': 'Answer', text: service.answer } },
+      ] }} />
+      <main id="service-content" tabIndex={-1} className="flex-1 pt-[72px]">
+        <section className="bg-[#0d1627] text-white px-5 py-16 md:py-24">
+          <div className="mx-auto max-w-4xl">
+            <nav aria-label="Breadcrumb" className="mb-8 text-sm text-slate-300"><Link href="/" className="underline underline-offset-4">Home</Link> <span aria-hidden="true"> / </span> <span aria-current="page">{service.title}</span></nav>
+            <p className="mb-3 text-sm font-semibold uppercase tracking-wider text-slate-300">Topchart digital services</p>
+            <h1 className="max-w-3xl text-balance text-3xl font-bold leading-tight sm:text-5xl">{service.title}</h1>
+            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-slate-200">{service.description}</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href={service.href} className="inline-flex min-h-12 items-center rounded-lg bg-[#F38F20] px-6 py-3 font-semibold text-[#1C252C] hover:bg-[#ffb45a]">View available options</Link>
+              <Link href="/faq" className="inline-flex min-h-12 items-center rounded-lg border border-slate-400 px-6 py-3 font-semibold text-white hover:bg-white/10">Get help</Link>
             </div>
           </div>
         </section>
-
-        {/* CONTENT & INTERNAL LINKS */}
-        <section className="py-20 px-6 bg-gray-50">
-          <div className="max-w-3xl mx-auto space-y-12">
-            <div>
-              <h2 className="text-3xl font-bold mb-4">Why choose us for {formattedTitle}?</h2>
-              <p className="text-gray-700 leading-relaxed">
-                When you process requests for {slug.replace(/-/g, ' ')}, you need an infrastructure-first platform that guarantees uptime. We provide the lowest latency, explicit success callbacks, and cheap bulk pricing for our digital endpoints.
-              </p>
-            </div>
-
-            {/* FAQs */}
-            <div>
-              <h2 className="text-2xl font-bold mb-4">Frequently Asked Questions</h2>
-              <div className="space-y-4">
-                <div className="bg-white p-6 justify-center rounded-xl border border-gray-200">
-                  <h3 className="font-semibold text-lg">How to {slug.replace(/-/g, ' ')}?</h3>
-                  <p className="text-gray-600 mt-2">You can instantly purchase this directly on our dashboard. Create a free account or use our API directly.</p>
-                </div>
-                <div className="bg-white p-6 justify-center rounded-xl border border-gray-200">
-                  <h3 className="font-semibold text-lg">Is the delivery instant?</h3>
-                  <p className="text-gray-600 mt-2">Yes! We prioritize speed and process your request within seconds.</p>
-                </div>
-              </div>
-            </div>
-
-            {/* INTERNAL LINKING / SILO */}
-            <div className="bg-blue-50 border border-blue-100 p-6 rounded-2xl">
-              <h3 className="font-semibold text-blue-900 mb-4">Quick Links to Related Services</h3>
-              <ul className="grid grid-cols-1 md:grid-cols-2 gap-3 text-blue-700">
-                <li><a href="/buy-airtime-online-ghana" className="hover:underline">buy airtime now</a></li>
-                <li><a href="/cheap-mobile-data-ghana" className="hover:underline">get instant data bundle</a></li>
-                <li><a href="/pay-electricity-bill-online-ghana" className="hover:underline">pay your bills online</a></li>
-                <li><a href="/buy-usa-phone-number-online" className="hover:underline">purchase usa number</a></li>
-                <li><a href="/buy-residential-proxies-africa" className="hover:underline">access premium proxies</a></li>
-                <li><a href="/buy-amazon-gift-card-usa" className="hover:underline">buy gift cards instantly</a></li>
-              </ul>
-            </div>
+        <section className="mx-auto grid max-w-4xl gap-6 px-5 py-12 md:grid-cols-2 md:py-16">
+          <div className="rounded-2xl border border-slate-200 p-6">
+            <h2 className="text-xl font-bold">Before placing an order</h2>
+            <p className="mt-3 leading-relaxed text-slate-700">{service.guide}</p>
           </div>
+          <div className="rounded-2xl border border-slate-200 p-6">
+            <h2 className="text-xl font-bold">How to get started</h2>
+            <ol className="mt-3 list-decimal space-y-2 pl-5 leading-relaxed text-slate-700">
+              <li>Sign in or create an account.</li><li>Review available products, prices and terms.</li><li>Confirm the details before submitting payment.</li><li>Track the transaction from your dashboard.</li>
+            </ol>
+          </div>
+          <div className="rounded-2xl border border-slate-200 p-6 md:col-span-2">
+            <h2 className="text-xl font-bold">Frequently asked question</h2>
+            <h3 className="mt-4 text-base font-semibold">{service.question}</h3>
+            <p className="mt-2 leading-relaxed text-slate-700">{service.answer}</p>
+            <p className="mt-4 text-sm text-slate-600">Availability and prices may change. Review the current terms before you place an order.</p>
+          </div>
+          {related.length > 0 && <div className="md:col-span-2"><h2 className="text-xl font-bold">Related services</h2><ul className="mt-3 space-y-2">{related.map(key => <li key={key}><Link href={'/' + key} className="text-slate-800 underline underline-offset-4">{serviceLandingPages[key].title}</Link></li>)}</ul></div>}
         </section>
       </main>
-
       <Footer />
     </div>
   )

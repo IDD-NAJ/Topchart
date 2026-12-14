@@ -8,7 +8,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-const rateLimitedPOST = withRateLimit({ type: "public" })(POST);
+const rateLimitedPOST = withRateLimit({ type: "public", maxRequests: 10, windowMs: 60_000 })(POST);
 
 async function POST(request: NextRequest) {
   try {
@@ -44,6 +44,7 @@ async function POST(request: NextRequest) {
           path: "/",
         });
       
+      response.headers.set("Cache-Control", "no-store");
       return response;
     } else {
       // Return 200 with success: false so the client
@@ -55,7 +56,7 @@ async function POST(request: NextRequest) {
       );
     }
   } catch (error) {
-    console.error("Login API error:", error);
+    console.error("Login API failed", { type: error instanceof Error ? error.name : "UnknownError" });
     return NextResponse.json(
       { success: false, error: "Internal server error" },
       { status: 500 }

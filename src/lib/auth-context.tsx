@@ -129,7 +129,6 @@ function mapServerUser(serverUser: ServerUser): User {
   };
 }
 
-const MIN_PRELOAD_DURATION = 2500;
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -144,8 +143,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const warningTimerRef = useRef<NodeJS.Timeout | null>(null);
   const countdownIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const lastActivityRef = useRef<number>(Date.now());
-  const preloadTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const authCompleteRef = useRef(false);
 
   const refreshUser = useCallback(async () => {
     try {
@@ -193,28 +190,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let mounted = true;
     
     // Show preload on initial load
-    setShowPreload(true);
-    authCompleteRef.current = false;
+    // Public content remains visible while the session is checked.
+    setShowPreload(false);
 
     refreshUser().then(() => {
       if (mounted) {
         setIsLoading(false);
-        authCompleteRef.current = true;
         
-        // Hide preload after minimum duration
-        setTimeout(() => {
-          setShowPreload(false);
-        }, MIN_PRELOAD_DURATION);
+        setShowPreload(false);
       }
     }).catch(() => {
       if (mounted) {
         setIsLoading(false);
-        authCompleteRef.current = true;
         
-        // Hide preload after minimum duration even on error
-        setTimeout(() => {
-          setShowPreload(false);
-        }, MIN_PRELOAD_DURATION);
+        setShowPreload(false);
       }
     });
     
@@ -268,7 +257,6 @@ const register = async (
           referralCode: data.referralCode,
         };
         
-        console.log("Auth-context register request:", JSON.stringify(requestBody, null, 2));
         
         const response = await fetch("/api/auth/register", {
           method: "POST",
@@ -279,11 +267,9 @@ const register = async (
           body: JSON.stringify(requestBody),
         });
         
-        console.log("Auth-context register response status:", response.status);
         
         const result = await response.json();
         
-        console.log("Auth-context register response:", JSON.stringify(result, null, 2));
 
         if (result.success && result.user) {
           setUser(mapServerUser(result.user));

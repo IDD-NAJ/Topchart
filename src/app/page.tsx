@@ -1,4 +1,7 @@
 import HomeClient from "./home-client";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 import { HomepageMediaItem } from "@/hooks/use-homepage-media";
 
 export const revalidate = 3600; // Cache for 1 hour
