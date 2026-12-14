@@ -13,12 +13,10 @@ async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     
-    console.log("Register request body:", JSON.stringify(body, null, 2));
     
     // Validate input
     const validation = validateRequest(registerSchema, body);
     if (!validation.success) {
-      console.log("Validation failed:", formatZodError(validation.errors!));
       return NextResponse.json(
         {
           success: false,
@@ -41,11 +39,9 @@ async function POST(request: NextRequest) {
       registerData.phone = validation.data!.phone;
     }
     
-    console.log("Calling register with data:", JSON.stringify(registerData, null, 2));
     
     const result = await register(registerData);
 
-    console.log("Register result:", JSON.stringify(result, null, 2));
 
     if (result.success && result.user) {
       const response = NextResponse.json(
@@ -69,10 +65,9 @@ async function POST(request: NextRequest) {
       );
     }
   } catch (error) {
-    console.error("Register API error:", error);
-    console.error("Error stack:", error instanceof Error ? error.stack : "No stack");
+    console.error("Registration API failed", { type: error instanceof Error ? error.name : "UnknownError" });
     return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Internal server error" },
+      { success: false, error: "Internal server error" },
       { status: 500 }
     );
   }
