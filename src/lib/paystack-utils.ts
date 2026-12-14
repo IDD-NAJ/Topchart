@@ -25,7 +25,7 @@ export function validatePaystackWebhook(
     .update(payload)
     .digest("hex");
     
-  return hash === signature;
+  return /^[a-f0-9]{128}$/i.test(signature) && crypto.timingSafeEqual(Buffer.from(hash, 'hex'), Buffer.from(signature, 'hex'));
 }
 
 /**
@@ -51,7 +51,7 @@ export function assertPaystackWebhookValid(
     .update(payload)
     .digest("hex");
     
-  if (hash !== signature) {
+  if (!/^[a-f0-9]{128}$/i.test(signature) || !crypto.timingSafeEqual(Buffer.from(hash, 'hex'), Buffer.from(signature, 'hex'))) {
     throw new Error("Invalid webhook signature");
   }
 }
