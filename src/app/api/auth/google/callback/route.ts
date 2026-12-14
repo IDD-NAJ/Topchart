@@ -10,6 +10,11 @@ export async function GET(request: NextRequest) {
     const searchParams = request.nextUrl.searchParams;
     const code = searchParams.get("code");
     const error = searchParams.get("error");
+    const expectedState = request.cookies.get("topchart_oauth_state")?.value;
+    const state = searchParams.get("state");
+    if (!expectedState || !state || state !== expectedState) {
+      return NextResponse.redirect(new URL("/login?error=Invalid+sign-in+state", request.url));
+    }
 
     if (error) {
       return NextResponse.redirect(new URL(`/login?error=${encodeURIComponent(error)}`, request.url));
@@ -43,8 +48,7 @@ export async function GET(request: NextRequest) {
     });
 
     if (!tokenRes.ok) {
-      const errorData = await tokenRes.text();
-      console.error("Failed to exchange token:", errorData);
+      console.error("Google token exchange failed", { status: tokenRes.status });
       return NextResponse.redirect(new URL("/login?error=Failed+to+exchange+token", request.url));
     }
 
@@ -63,8 +67,8 @@ export async function GET(request: NextRequest) {
 
     const userData = await userRes.json();
 
-    if (!userData.email) {
-      return NextResponse.redirect(new URL("/login?error=Google+account+must+have+an+email", request.url));
+    if (!userData.email || userData.verified_email !== true) {
+      return NextResponse.redirect(new URL("/login?error=Google+account+must+have+a+verified+email", request.url));
     }
 
     // Authenticate / Register with DB
@@ -85,13 +89,15 @@ export async function GET(request: NextRequest) {
         path: "/",
       });
 
+      response.cookies.set("topchart_oauth_state", "", { path: "/api/auth/google", maxAge: 0 });
+      response.headers.set("Cache-Control", "no-store");
       return response;
     } else {
       const errorMsg = result.error || "Authentication+failed";
       return NextResponse.redirect(new URL(`/login?error=${encodeURIComponent(errorMsg)}`, request.url));
     }
   } catch (error) {
-    console.error("Google Callback error:", error);
+    console.error("Google callback failed", { type: error instanceof Error ? error.name : "UnknownError" });
     return NextResponse.redirect(new URL("/login?error=Internal+Server+Error", request.url));
   }
 }
