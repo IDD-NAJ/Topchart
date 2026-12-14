@@ -4,7 +4,6 @@ import { useEffect, useState } from "react"
 import { usePathname } from "next/navigation"
 import dynamic from "next/dynamic"
 
-// @ts-ignore — upstream package does not provide TypeScript declarations
 const TawkMessengerReact = dynamic<{ propertyId: string; widgetId: string }>(() => import("@tawk.to/tawk-messenger-react"), { ssr: false })
 
 export function TawkChat() {

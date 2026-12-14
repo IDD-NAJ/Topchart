@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 /**
  * Airalo eSIM Partner API Client
  * Documentation: https://developers.partners.airalo.com/
@@ -335,7 +336,6 @@ export function verifyWebhookSignature(
   signature: string,
   secret: string
 ): boolean {
-  const crypto = require("crypto");
   const expected = crypto
     .createHmac("sha256", secret)
     .update(payload)

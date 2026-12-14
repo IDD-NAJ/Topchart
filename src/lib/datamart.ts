@@ -400,16 +400,18 @@ export interface DatamartWithdrawalData {
   createdAt: string;
 }
 
-function createHmacSignature(
+async function createHmacSignature(
   timestamp: string,
   method: string,
   path: string,
   rawBody: string,
   signingSecret: string
-): string {
-  const crypto = require("crypto") as typeof import("crypto");
+): Promise<string> {
+  const encoder = new TextEncoder();
+  const key = await globalThis.crypto.subtle.importKey("raw", encoder.encode(signingSecret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const payload = `${timestamp}.${method}.${path}.${rawBody}`;
-  return crypto.createHmac("sha256", signingSecret).update(payload).digest("hex");
+  const signature = await globalThis.crypto.subtle.sign("HMAC", key, encoder.encode(payload));
+  return Array.from(new Uint8Array(signature), byte => byte.toString(16).padStart(2, "0")).join("");
 }
 
 export async function getWithdrawalLimits(): Promise<ApiResponse<DatamartWithdrawalLimits>> {
@@ -444,7 +446,7 @@ export async function createWithdrawal(params: {
 
   if (signingSecret) {
     const timestamp = Date.now().toString();
-    const signature = createHmacSignature(timestamp, "POST", path, rawBody, signingSecret);
+    const signature = await createHmacSignature(timestamp, "POST", path, rawBody, signingSecret);
     headers["X-Signature"] = signature;
     headers["X-Timestamp"] = timestamp;
   }

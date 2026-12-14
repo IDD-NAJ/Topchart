@@ -11,7 +11,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { ErrorBoundary, useErrorHandler } from "@/components/error-boundary";
-import { secureFetch } from "@/lib/csrf";
+import { secureFetch, getCSRFToken } from "@/lib/csrf";
 import { saveFormData, loadFormData, clearFormData, hasCachedData } from "@/lib/form-cache";
 import { useFormCache } from "@/hooks/use-form-cache";
 import { Store, ArrowLeft, ArrowRight, Loader2, CreditCard, CheckCircle, AlertCircle, Circle, Check, RotateCcw, CloudUpload, Wallet, AlertTriangle } from "lucide-react";
@@ -97,7 +97,6 @@ function ResellerApplyContent() {
     loadWalletBalance();
     
     // Initialize CSRF token
-    const { getCSRFToken } = require("@/lib/csrf");
     getCSRFToken();
     
     // Check for cached form data

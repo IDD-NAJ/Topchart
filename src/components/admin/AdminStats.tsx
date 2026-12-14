@@ -14,7 +14,7 @@ import {
   Activity
 } from "lucide-react"
 
-interface AdminStats {
+interface AdminStatsData {
   totalUsers: number
   activeUsers: number
   totalTransactions: number
@@ -22,7 +22,7 @@ interface AdminStats {
   recentSignups: number
 }
 
-export default function AdminStats({ stats }: { stats: AdminStats }) {
+export default function AdminStats({ stats }: { stats: AdminStatsData }) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
       <Card>
