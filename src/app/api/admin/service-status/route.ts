@@ -27,8 +27,8 @@ interface ServiceStatus {
 export async function GET() {
   try {
     const admin = await requireAdmin();
-    if (!admin) {
-      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    if (!admin.ok) {
+      return NextResponse.json({ success: false, error: admin.error }, { status: admin.status });
     }
 
     const services = await sql<ServiceStatus[]>`
@@ -63,8 +63,8 @@ export async function GET() {
 export async function PATCH(request: NextRequest) {
   try {
     const admin = await requireAdmin();
-    if (!admin) {
-      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    if (!admin.ok) {
+      return NextResponse.json({ success: false, error: admin.error }, { status: admin.status });
     }
 
     const body = await request.json();
@@ -108,9 +108,9 @@ export async function PATCH(request: NextRequest) {
       SET 
         is_coming_soon = COALESCE(${updates.is_coming_soon ?? null}::boolean, is_coming_soon),
         coming_soon_message = COALESCE(${updates.coming_soon_message ?? null}::text, coming_soon_message),
-        expected_launch_date = ${updates.expected_launch_date ?? currentService.expected_launch_date}::date,
+        expected_launch_date = ${Object.hasOwn(updates, 'expected_launch_date') ? updates.expected_launch_date : currentService.expected_launch_date}::date,
         is_enabled = COALESCE(${updates.is_enabled ?? null}::boolean, is_enabled),
-        updated_by = ${admin.id}::uuid,
+        updated_by = ${admin.userId}::uuid,
         updated_at = NOW()
       WHERE service_key = ${service_key}
       RETURNING *
@@ -142,7 +142,7 @@ export async function PATCH(request: NextRequest) {
           expected_launch_date: updatedService.expected_launch_date,
           is_enabled: updatedService.is_enabled
         })}::jsonb,
-        ${admin.id}::uuid
+        ${admin.userId}::uuid
       )
     `;
 
@@ -170,8 +170,8 @@ export async function PATCH(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const admin = await requireAdmin();
-    if (!admin) {
-      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    if (!admin.ok) {
+      return NextResponse.json({ success: false, error: admin.error }, { status: admin.status });
     }
 
     const body = await request.json();
@@ -201,7 +201,7 @@ export async function POST(request: NextRequest) {
         UPDATE service_status
         SET 
           is_coming_soon = ${is_coming_soon},
-          updated_by = ${admin.id}::uuid,
+          updated_by = ${admin.userId}::uuid,
           updated_at = NOW()
         WHERE service_key = ${service_key}
         RETURNING *
@@ -217,7 +217,7 @@ export async function POST(request: NextRequest) {
           ${is_coming_soon ? 'coming_soon_enabled' : 'coming_soon_disabled'},
           ${JSON.stringify({ is_coming_soon: currentService.is_coming_soon })}::jsonb,
           ${JSON.stringify({ is_coming_soon: updatedService.is_coming_soon })}::jsonb,
-          ${admin.id}::uuid
+          ${admin.userId}::uuid
         )
       `;
 
