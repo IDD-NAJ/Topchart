@@ -253,7 +253,7 @@ async function queryWithTimeout<T>(pool: Pool, queryText: string, values: unknow
   }
 }
 
-function sql(strings: TemplateStringsArray, ...values: unknown[]): Promise<any[]> {
+function sql<T extends any[] = any[]>(strings: TemplateStringsArray, ...values: unknown[]): Promise<T> {
   const queryPreview = strings[0].substring(0, 50).replace(/\s+/g, ' ').trim();
   return withRetry(async () => {
     let queryText = strings[0];
@@ -262,7 +262,7 @@ function sql(strings: TemplateStringsArray, ...values: unknown[]): Promise<any[]
     }
     const pool = getPool();
     const { rows } = await queryWithTimeout(pool, queryText, values, QUERY_TIMEOUT_MS);
-    return rows;
+    return rows as T;
   }, `sql:${queryPreview}`, 4, 1000);
 }
 
