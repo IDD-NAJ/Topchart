@@ -74,12 +74,9 @@ function logDbError(operation: string, error: unknown, attempt: number, duration
     attempt,
     durationMs,
     code: err?.code || "UNKNOWN",
-    message: err?.message || "No error message",
     name: err?.name || "Error",
-    stack: err?.stack?.substring(0, 500),
     cause: err?.cause ? {
       code: err.cause?.code,
-      message: err.cause?.message,
     } : undefined,
     retryable: isRetryableDbError(error),
   };
@@ -263,7 +260,7 @@ function sql<T extends any[] = any[]>(strings: TemplateStringsArray, ...values: 
     const pool = getPool();
     const { rows } = await queryWithTimeout(pool, queryText, values, QUERY_TIMEOUT_MS);
     return rows as T;
-  }, `sql:${queryPreview}`, 4, 1000);
+  }, `sql:${queryPreview}`, /^\s*SELECT\b/i.test(strings[0]) ? 4 : 0, 1000);
 }
 
 async function sqlUnsafe(queryText: string, params?: unknown[]): Promise<unknown[]> {
@@ -272,7 +269,7 @@ async function sqlUnsafe(queryText: string, params?: unknown[]): Promise<unknown
     const pool = getPool();
     const { rows } = await queryWithTimeout(pool, queryText, params || [], QUERY_TIMEOUT_MS);
     return rows;
-  }, `sqlUnsafe:${queryPreview}`, 4, 1000);
+  }, `sqlUnsafe:${queryPreview}`, /^\s*SELECT\b/i.test(queryText) ? 4 : 0, 1000);
 }
 
 export function isPgMissingRelation(error: unknown): boolean {
