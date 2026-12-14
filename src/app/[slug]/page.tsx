@@ -1,4 +1,5 @@
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
+const primaryKeywords = ['buy-airtime-online-ghana','instant-airtime-top-up-ghana','cheap-mobile-data-ghana','buy-mtn-data-bundle-online-ghana','vodafone-airtime-recharge-ghana','airtel-tigo-data-bundle-ghana','fast-data-bundle-purchase-ghana','buy-usa-phone-number-online','virtual-phone-number-for-verification','buy-residential-proxies-africa','cheap-rotating-proxies-usa','buy-amazon-gift-card-usa','pay-electricity-bill-online-ghana','dstv-subscription-payment-online-ghana']
 import type { Metadata } from 'next'
 import { Header } from '@/components/header'
 import { Footer } from '@/components/footer'
@@ -11,14 +12,14 @@ type Props = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   
-  const isProgrammatic = slug.startsWith('buy-') || slug.startsWith('pay-') || slug.startsWith('instant-') || slug.startsWith('cheap-') || slug.startsWith('fast-') || slug.startsWith('secure-') || slug.startsWith('virtual-') || slug.startsWith('dstv-') || slug.startsWith('vodafone-') || slug.startsWith('airtel-')
+  const isProgrammatic = primaryKeywords.includes(slug)
   
   if (!isProgrammatic) {
     return {}
   }
 
-  const titleFormat = `${slug.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')} - Instant & Secure | Topchart Ghana`
-  const description = `Get the best deals on ${slug.replace(/-/g, ' ')}. Fast, secure, and reliable digital services platform in Ghana with an active API available.`
+  const titleFormat = `${slug.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')} — Ghana`
+  const description = `Explore ${slug.replace(/-/g, ' ')} on Topchart. Check available services, pricing and delivery details before placing an order.`
 
   return {
     title: titleFormat,
@@ -38,31 +39,15 @@ export default async function ProgrammaticPage({ params }: Props) {
   const { slug } = await params
 
   // Verify slug format to avoid catching random invalid paths
-  const isProgrammatic = slug.startsWith('buy-') || slug.startsWith('pay-') || slug.startsWith('instant-') || slug.startsWith('cheap-') || slug.startsWith('fast-') || slug.startsWith('secure-') || slug.startsWith('virtual-') || slug.startsWith('dstv-') || slug.startsWith('vodafone-') || slug.startsWith('airtel-')
+  const isProgrammatic = primaryKeywords.includes(slug)
 
   if (!isProgrammatic) {
+    const original = slug.replace(/^(instant|cheap|fast|secure)-/, '')
+    if (primaryKeywords.includes(original)) permanentRedirect(`/${original}`)
     notFound()
   }
 
   const formattedTitle = slug.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')
-
-  const productSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: formattedTitle,
-    description: `Instant and secure digital services platform providing ${formattedTitle}.`,
-    brand: {
-      '@type': 'Brand',
-      name: 'Topchart'
-    },
-    offers: {
-      '@type': 'AggregateOffer',
-      priceCurrency: 'GHS',
-      lowPrice: '5.00',
-      highPrice: '500.00',
-      offerCount: '10'
-    }
-  }
 
   const breadcrumbSchema = {
     '@context': 'https://schema.org',
@@ -100,7 +85,7 @@ export default async function ProgrammaticPage({ params }: Props) {
         name: `Is the delivery for ${formattedTitle} instant?`,
         acceptedAnswer: {
           '@type': 'Answer',
-          text: `Yes! Our platform processes your request within seconds.`
+          text: `Delivery times depend on the service, provider and network availability.`
         }
       }
     ]
@@ -109,7 +94,6 @@ export default async function ProgrammaticPage({ params }: Props) {
   return (
     <div className="min-h-screen flex flex-col bg-white">
       <Header />
-      <JsonLd data={productSchema} />
       <JsonLd data={breadcrumbSchema} />
       <JsonLd data={faqSchema} />
 
@@ -137,7 +121,7 @@ export default async function ProgrammaticPage({ params }: Props) {
             <div>
               <h2 className="text-3xl font-bold mb-4">Why choose us for {formattedTitle}?</h2>
               <p className="text-gray-700 leading-relaxed">
-                When you process requests for {slug.replace(/-/g, ' ')}, you need an infrastructure-first platform that guarantees uptime. We provide the lowest latency, explicit success callbacks, and cheap bulk pricing for our digital endpoints.
+                When you process requests for {slug.replace(/-/g, ' ')}, you need a platform that explains available services and order details. Check the dashboard for current availability, prices and applicable terms.
               </p>
             </div>
 
@@ -151,7 +135,7 @@ export default async function ProgrammaticPage({ params }: Props) {
                 </div>
                 <div className="bg-white p-6 justify-center rounded-xl border border-gray-200">
                   <h3 className="font-semibold text-lg">Is the delivery instant?</h3>
-                  <p className="text-gray-600 mt-2">Yes! We prioritize speed and process your request within seconds.</p>
+                  <p className="text-gray-600 mt-2">Delivery times depend on the service, provider and network availability.</p>
                 </div>
               </div>
             </div>
