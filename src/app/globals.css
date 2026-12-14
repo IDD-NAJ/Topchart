@@ -37,7 +37,7 @@
   /* Primary - Africa's Talking Orange */
   --primary: #F38F20;
   --primary-rgb: 243, 143, 32;
-  --primary-foreground: #FFFFFF;
+  --primary-foreground: #1C252C;
   --primary-light: #FFDAB9;
   --primary-dark: #cc7414;
   
@@ -51,7 +51,7 @@
   
   /* Accent */
   --accent: #F38F20;
-  --accent-foreground: #FFFFFF;
+  --accent-foreground: #1C252C;
   
   /* Semantic Colors */
   --destructive: #FF5630;
@@ -138,7 +138,7 @@
   
   --primary: #F38F20;
   --primary-rgb: 243, 143, 32;
-  --primary-foreground: #FFFFFF;
+  --primary-foreground: #1C252C;
   --primary-light: #4c2d0f;
   --primary-dark: #cc7414;
   
@@ -149,7 +149,7 @@
   --muted-foreground: #9CA3AF;
   
   --accent: #F38F20;
-  --accent-foreground: #FFFFFF;
+  --accent-foreground: #1C252C;
   
   --destructive: #FF5630;
   --destructive-foreground: #FFFFFF;
@@ -250,8 +250,6 @@
     @apply bg-background text-foreground;
     font-family: var(--font-sans);
     overflow-x: hidden;
-    /* Zoom out all pages by 13% as per user request */
-    zoom: 0.87;
   }
   
   /* Typography - No Serif, all clean tech styling */
@@ -423,4 +421,15 @@
     transition: all var(--duration-fast) ease-out;
   }
   .link-hover:hover::after { width: 100%; }
+}
+
+/* Accessibility: retain visible focus and respect reduced-motion preferences. */
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
