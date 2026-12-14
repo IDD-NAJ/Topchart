@@ -128,12 +128,11 @@ export async function POST(req: NextRequest) {
 
     if (event.event === "charge.success") {
       const data = event.data;
-      const reference = data.reference;
-      const paidAmount = data.amount / 100;
-      const userId = data.metadata?.user_id;
+      const reference = data?.reference;
+      if (!data || typeof reference !== 'string' || data.status !== 'success') return NextResponse.json({ error: 'Invalid payment event' }, { status: 400 });
 
       const existingTx = await sql`
-        SELECT id, status, type, metadata
+        SELECT id, status, type, metadata, user_id, amount, currency, fees
         FROM transactions
         WHERE reference = ${reference}
         LIMIT 1
@@ -145,6 +144,10 @@ export async function POST(req: NextRequest) {
           status: string;
           type?: string;
           metadata?: Record<string, unknown>;
+          user_id: string;
+          amount: number | string;
+          currency?: string;
+          fees?: number | string;
         };
         
         // Idempotency check: Skip if already successfully processed
@@ -159,16 +162,24 @@ export async function POST(req: NextRequest) {
 
         if (paymentType === "reseller_application") {
           console.log(`[Paystack Webhook] Processing reseller application payment: ${reference}`);
-          await finalizeResellerApplicationPayment({
+          const finalized = await finalizeResellerApplicationPayment({
             reference,
             transactionId: transaction.id,
             paystackData: data,
             actor: "system",
             reason: "paystack_webhook_charge_success",
           });
+          if (!finalized.ok) return NextResponse.json({ error: 'Reseller payment reconciliation failed' }, { status: 500 });
           return NextResponse.json({ received: true }, { status: 200 });
         }
 
+        if (paymentType !== 'deposit') return NextResponse.json({ received: true, skipped: true }, { status: 200 });
+        const expectedAmount = Math.round(Number(transaction.metadata?.charge_amount ?? (Number(transaction.amount) + Number(transaction.fees ?? 0))) * 100);
+        if (data.currency !== (transaction.currency || 'GHS') || !Number.isSafeInteger(data.amount) || !Number.isSafeInteger(expectedAmount) || expectedAmount <= 0 || data.amount !== expectedAmount) {
+          return NextResponse.json({ error: 'Payment details do not match the order' }, { status: 400 });
+        }
+        const userId = transaction.user_id;
+        const paidAmount = Number(transaction.amount);
         // Process wallet deposit
         console.log(`[Paystack Webhook] Processing wallet deposit: ${reference}, amount: ${paidAmount}`);
         if (transaction.status !== "success") {
